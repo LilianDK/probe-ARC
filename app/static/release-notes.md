@@ -1,5 +1,6 @@
 ## 0.3.5 (22.12.2026)
 - Zu jeder Version entsteht automatisch eine [Stückliste (SBOM)](https://github.com/LilianDK/probe-ARC/tree/main/sbom) mit allen Paketen, Versionen und Lizenzen
+- Alle Funktionen als User Stories, am Ende dieser Release Notes
 
 ## 0.3.4 (22.12.2026)
 - Code neu aufgeteilt und aufgeräumt. Oberfläche, Prompts und Ergebnisse bleiben gleich.
@@ -21,3 +22,83 @@
 - Management-Bericht mit inhaltlicher und vertraglicher Analyse zum Umblättern
 - Eigener, änderbarer Prompt für jeden Bestandteil des Berichts
 - Link zum Bericht im Eintrag von spotter-ARC
+
+## Funktionsumfang als User Stories
+Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als würden sie als Anforderungen in eine Eigenentwicklung gehen. Die Rollen sind Annahmen, denn die Anwendung kennt keine Benutzerrollen: **Bid-Management** bearbeitet Ausschreibungen, **Vertragsprüfung** liest die Vertragsbedingungen, **Management** entscheidet über die Teilnahme, **Betrieb** stellt die Anwendung bereit.
+
+## A. Unterlagen hochladen
+- **A1 Dateien hochladen:** Als Bid-Management möchte ich PDF, Word, Excel und Textdateien per Ziehen oder Klicken hochladen, damit ich ohne Vorarbeit starten kann. Fertig, wenn .pdf, .docx, .xlsx, .txt, .md und .csv angenommen, andere Dateitypen mit Hinweis abgelehnt werden und die Auswertung von selbst beginnt.
+- **A2 ZIP hochladen:** Als Bid-Management möchte ich ein ZIP-Archiv hochladen, damit ich Vergabeunterlagen nicht einzeln entpacken muss. Fertig, wenn Unterordner und ZIPs im ZIP (bis zwei Ebenen tief) gelesen und übersprungene Dateien mit Grund genannt werden.
+- **A3 Dateien zusammenfassen:** Als Bid-Management möchte ich, dass zusammengehörige Dateien als eine Ausschreibung gelten, damit ich ein gemeinsames Ergebnis bekomme. Fertig, wenn jedes ZIP und jede gemeinsame Auswahl von Einzeldateien genau eine Ausschreibung ergibt.
+- **A4 Text mit Fundstelle auslesen:** Als Bid-Management möchte ich zu jedem Text die Fundstelle sehen, damit ich ihn im Original wiederfinde. Fertig, wenn bei PDF die Seite, bei Word die Überschrift, bei Excel das Blatt und bei Text der Zeilenbereich angegeben ist.
+- **A5 Grenzen beim Upload:** Als Betrieb möchte ich große Uploads begrenzen, damit der Server stabil bleibt. Fertig, wenn Dateien über dem einstellbaren Limit (Standard 50 MB) abgelehnt werden und ein ZIP höchstens 500 Dateien und 100 MB entpackt liefert.
+
+## B. Auswertung steuern
+- **B1 Fortschritt sehen:** Als Bid-Management möchte ich sehen, welcher Schritt gerade läuft, damit ich die Wartezeit einschätzen kann. Fertig, wenn die Tabelle je Ausschreibung Einstufung, Zahl der Textstellen und den aktuellen Schritt zeigt.
+- **B2 Mehrere Ausschreibungen:** Als Bid-Management möchte ich mehrere Ausschreibungen hintereinander hochladen, damit ich nicht auf jede warten muss. Fertig, wenn sie nacheinander abgearbeitet werden und ich zwischen den Ergebnissen wechseln kann.
+- **B3 Teilfehler überstehen:** Als Bid-Management möchte ich trotz einzelner Fehler ein Ergebnis bekommen, damit nicht die ganze Auswertung verloren ist. Fertig, wenn nicht lesbare Dateien und unbrauchbare KI-Antworten als Hinweis erscheinen und der Rest weiterläuft. Nur ein Ausfall des KI-Servers bricht ab.
+- **B4 Wiederholen und leeren:** Als Bid-Management möchte ich eine Auswertung neu starten oder die Liste leeren, damit ich nach Änderungen sauber beginne. Fertig, wenn „Neu auswerten“ alles neu berechnet und „Leeren“ laufende Auswertungen beendet.
+
+## C. Einstufung RFI oder RFP
+- **C1 Einstufen:** Als Bid-Management möchte ich wissen, ob eine Ausschreibung eher RFI oder eher RFP ist, damit ich den Aufwand richtig plane. Fertig, wenn das Ergebnis „eher RFI“, „eher RFP“ oder „nicht eindeutig“ lautet.
+- **C2 Begründung mit Belegen:** Als Bid-Management möchte ich eine Begründung mit zitierten Textstellen, damit ich die Einstufung nachvollziehen kann. Fertig, wenn jeder Beleg Zitat, Dokument, Fundstelle und Richtung nennt und entscheidende von weiteren Belegen getrennt sind.
+- **C3 Zitate prüfen:** Als Bid-Management möchte ich nur echte Zitate sehen, damit ich keiner erfundenen Stelle vertraue. Fertig, wenn jedes Zitat im Original gesucht und sonst verworfen wird und die Zahl der verworfenen Stellen angezeigt wird.
+- **C4 Warnung bei Zweifeln:** Als Bid-Management möchte ich gewarnt werden, wenn die Einstufung wackelt, damit ich genauer hinsehe. Fertig, wenn ein Hinweis erscheint, sobald die Begründung keinen Beleg nennt oder von der Mehrheit der Textstellen abweicht.
+- **C5 Kriterien ändern:** Als Bid-Management möchte ich die Kriterien für RFI und RFP ansehen und ändern, damit sie zu unserem Verständnis passen. Fertig, wenn Änderungen ab der nächsten Auswertung gelten und sich auf den Standard zurücksetzen lassen.
+
+## D. RFx-Anatomie
+- **D1 Abschnittsweise zerlegen:** Als Bid-Management möchte ich die Unterlagen nach Themen aufgeteilt bekommen, damit ich auch in einem einzigen großen Dokument schnell finde, was ich brauche. Fertig, wenn jeder Absatz einem oder mehreren Teilen zugeordnet ist und der Rest unter „Nicht zugeordnet“ steht.
+- **D2 Vorgegebene Teile:** Als Bid-Management möchte ich mit fertigen Teilen starten, damit ich nichts einrichten muss. Fertig, wenn Hinweise zur Teilnahme, Leistungsbeschreibung, Vertragsbedingungen, Preise und Vergütung sowie Eignung und Bewertung vorhanden sind.
+- **D3 Zusammenfassung und Deutung:** Als Bid-Management möchte ich je Teil lesen, was drinsteht und was es bedeutet, damit ich nicht alles selbst lesen muss. Fertig, wenn beides getrennt erscheint und jede Aussage auf ihre Quellen verweist oder als „ohne Quelle“ markiert ist.
+- **D4 Teile und Prompts anpassen:** Als Bid-Management möchte ich Teile hinzufügen, umbenennen und entfernen und ihre Prompts ändern, damit die Auswertung zu unseren Ausschreibungen passt. Fertig, wenn Beschreibung und Prompts für Zusammenfassung, Fragen und Prüfung je Teil bearbeitbar und zurücksetzbar sind.
+- **D5 Einzelnen Teil neu erstellen:** Als Bid-Management möchte ich nach einer Prompt-Änderung nur einen Teil neu erstellen, damit ich nicht auf die ganze Auswertung warte. Fertig, wenn die anderen Teile unverändert bleiben.
+
+## E. Bieterfragen
+- **E1 Fragenkatalog je Teil:** Als Bid-Management möchte ich zu unklaren, widersprüchlichen oder fehlenden Angaben fertige Bieterfragen, damit ich sie nach Prüfung an den Auftraggeber schicken kann. Fertig, wenn jede Frage Thema, Grund und Fundstelle hat und ohne weiteren Zusammenhang verständlich ist.
+- **E2 Unnötige Fragen vermeiden:** Als Bid-Management möchte ich keine doppelten oder schon beantworteten Fragen, damit der Katalog kurz bleibt. Fertig, wenn Aussagen aus den anderen Teilen berücksichtigt und gleiche Fragen aus langen Teilen zusammengefasst werden.
+
+## F. Kritische Vertragsprüfung
+- **F1 Ungünstige Ziffern finden:** Als Vertragsprüfung möchte ich ungünstige Ziffern wie Pönalen und unbegrenzte Haftung markiert bekommen, damit ich weiß, was ich genau lesen muss. Fertig, wenn jeder Befund Risiko (hoch, mittel, niedrig), Problem und geprüften Wortlaut zeigt, dazu die Ziffer, sofern sie im Text steht, und hohe Risiken oben stehen.
+- **F2 Umgang mit dem Risiko:** Als Vertragsprüfung möchte ich zu jedem Befund konkrete Handlungsmöglichkeiten, damit ich nicht nur das Problem kenne. Fertig, wenn Wege zum Vermeiden, Vermindern, Übertragen oder Akzeptieren vorgeschlagen werden.
+- **F3 Prüfung auf andere Teile ausweiten:** Als Vertragsprüfung möchte ich auch andere Teile kritisch prüfen lassen, damit versteckte Risiken auffallen. Fertig, wenn ein Teil geprüft wird, sobald er einen Prüf-Prompt hat, und sonst nicht.
+
+## G. Abgleich mit früheren Legal-Kommentaren
+- **G1 Alte Kommentare einlesen:** Als Vertragsprüfung möchte ich Kommentare aus früheren Prüfungen hochladen, damit bekannte Schmerzpunkte nicht neu gesucht werden müssen. Fertig, wenn Einwände aus Text und PDF-Kommentaren mit geprüftem Zitat gespeichert werden, die Datei selbst aber nicht.
+- **G2 Je Organisation verwalten:** Als Vertragsprüfung möchte ich Einwände je Organisation ansehen und entfernen, weil jede andere Punkte beanstandet. Fertig, wenn ich beim Abgleich alle, eine oder keine Organisation wählen kann.
+- **G3 Einsprüche vorhersagen:** Als Vertragsprüfung möchte ich vorher wissen, bei welchen Ziffern Legal voraussichtlich widerspricht, damit ich früh reagieren kann. Fertig, wenn jede Vorhersage Wahrscheinlichkeit, erwarteten Einwand, Risiko, Handlungsmöglichkeiten und den früheren Einwand nennt, auf dem sie beruht.
+- **G4 Prompt ändern:** Als Vertragsprüfung möchte ich den Prompt für den Abgleich sehen und ändern, damit ich steuern kann, worauf geachtet wird. Fertig, wenn er gespeichert und auf den Standard zurückgesetzt werden kann.
+
+## H. Überblick und Management-Bericht
+- **H1 Worum geht es:** Als Management möchte ich eine kurze Zusammenfassung der ganzen Ausschreibung, damit ich sie schnell einordnen kann. Fertig, wenn sie sagt, wer was wozu, in welchem Umfang und bis wann sucht, soweit das in den Unterlagen steht.
+- **H2 Bericht mit zwei Seiten:** Als Management möchte ich einen Bericht mit einer inhaltlichen und einer vertraglichen Seite, damit ich über die Teilnahme entscheiden kann. Fertig, wenn er sich mit Knöpfen, Pfeiltasten und Wischen umblättern, auf A4 drucken und ohne die Anwendung öffnen lässt.
+- **H3 Inhalte des Berichts:** Als Management möchte ich die entscheidenden Punkte auf einen Blick, damit ich nicht die Einzelauswertungen lesen muss. Fertig, wenn 19 Bestandteile von Aufgabe, Scope und Terminen bis Haftung, Vertragsstrafen und Kündigung mit je höchstens fünf Einträgen und Quellen erscheinen.
+- **H4 Unsichere Zahlen erkennen:** Als Management möchte ich sehen, welche Zahlen nicht belegt sind, damit ich nicht auf falscher Grundlage entscheide. Fertig, wenn „Zahl prüfen“ erscheint, sobald eine Zahl in der angegebenen Quelle nicht vorkommt.
+- **H5 Prompts des Berichts ändern:** Als Bid-Management möchte ich jeden Bestandteil mit eigenem Prompt steuern, damit der Bericht zu unseren Entscheidungen passt. Fertig, wenn sich die Prompts zurücksetzen lassen und der Bericht einzeln neu erstellt werden kann.
+
+## I. Eintrag in spotter-ARC
+- **I1 Eintrag vorschlagen:** Als Bid-Management möchte ich einen ausgefüllten Vorschlag für spotter-ARC, damit ich nichts abtippe. Fertig, wenn Titel, Auftraggeber, Abgabefrist, Volumen und Notiz vorbelegt sind, soweit bekannt, und sich ändern lassen.
+- **I2 Erst nach OK anlegen:** Als Bid-Management möchte ich den Eintrag selbst freigeben, damit nichts Falsches in spotter-ARC landet. Fertig, wenn ohne Klick auf OK nichts angelegt wird und ein schon vorhandener Titel abgelehnt wird.
+- **I3 Bericht verlinken:** Als Management möchte ich den Bericht aus spotter-ARC öffnen, damit ich ihn nicht suchen muss. Fertig, wenn er beim OK unter einer nicht erratbaren Adresse abgelegt und im Eintrag verlinkt wird.
+
+## J. Quellen und Dokumente
+- **J1 Zur Textstelle springen:** Als Bid-Management möchte ich von jeder Quelle direkt ins Original springen, damit ich Aussagen schnell prüfe. Fertig, wenn bei PDF die richtige Seite und bei anderen Dateien der Text mit markierter Stelle erscheint.
+- **J2 Dokumente herunterladen:** Als Bid-Management möchte ich alle Ergebnisse als Dateien, damit ich sie weitergeben und bearbeiten kann. Fertig, wenn ein ZIP mit einem Ordner je Teil und Word-Dateien für Auswertung, Fragenkatalog, kritische Prüfung und Legal-Vorhersage entsteht, dazu Überblick, Einstufung und Management-Bericht.
+
+## K. Oberfläche
+- **K1 Hell und dunkel:** Als Nutzer der Anwendung möchte ich zwischen hellem und dunklem Modus wechseln, damit ich angenehm lesen kann. Fertig, wenn die Wahl im Browser gemerkt wird und anfangs die Einstellung des Systems gilt.
+- **K2 Müllroboter:** Als Nutzer der Anwendung möchte ich den Müllroboter im Hintergrund ausschalten können, damit er mich nicht ablenkt. Fertig, wenn die Wahl im Browser gemerkt wird.
+- **K3 Version und Neuerungen:** Als Nutzer der Anwendung möchte ich Version und Release Notes sehen, damit ich weiß, was sich geändert hat. Fertig, wenn die Version oben steht und das Info-Symbol die Release Notes öffnet.
+- **K4 Aufgeklappte Bereiche:** Als Nutzer der Anwendung möchte ich Einstellungen auf- und zuklappen, damit die Seite übersichtlich bleibt. Fertig, wenn der Zustand nach dem Neuladen gleich ist.
+
+## L. Betrieb
+- **L1 Lokales Sprachmodell:** Als Betrieb möchte ich ein eigenes Sprachmodell über eine OpenAI-kompatible Schnittstelle anbinden, damit wir selbst bestimmen, wohin Dokumentinhalte gehen. Fertig, wenn Adresse, Modell, Schlüssel, Zeitlimit und Paketgröße in der Konfiguration stehen und nicht in der Oberfläche änderbar sind.
+- **L2 Status anzeigen:** Als Betrieb möchte ich sehen, ob Textauslesung und Sprachmodell erreichbar sind, damit ich Störungen schnell eingrenze. Fertig, wenn oben auf der Seite der Status steht und ein fehlendes Modell mit Lösungshinweis gemeldet wird.
+- **L3 Lange Unterlagen:** Als Betrieb möchte ich lange Unterlagen in Pakete teilen, damit sie in das Sprachmodell passen. Fertig, wenn die Paketgröße einstellbar ist und Teilergebnisse zusammengeführt werden.
+- **L4 Einstellungen behalten:** Als Betrieb möchte ich Kriterien, Anatomie, Prompts, Legal-Einwände und Berichte dauerhaft speichern, damit sie einen Neustart überstehen. Fertig, wenn alles ohne Datenbank in einem Datenordner liegt.
+- **L5 Bereitstellen:** Als Betrieb möchte ich die Anwendung mit Docker Compose oder im Kubernetes-Cluster betreiben, damit sie in unsere Umgebung passt. Fertig, wenn Images bei jeder Code-Änderung auf main gebaut werden, Argo CD sie übernehmen kann und die Anwendung auch unter einem Unterpfad läuft.
+- **L6 KI-Aufrufe nachverfolgen:** Als Betrieb möchte ich KI-Aufrufe wahlweise in Langfuse aufzeichnen, damit ich Dauer und Fehler auswerten kann. Fertig, wenn es ohne Schlüssel ausgeschaltet ist und sich Prompts, Dokumenttexte und Antworten ausblenden lassen.
+
+## Bewusst nicht enthalten
+- Keine Anmeldung und keine getrennten Daten je Person. Einstellungen und Legal-Einwände gelten für alle Nutzer der Installation.
+- Keine Texterkennung für eingescannte PDFs, keine alten Formate (.doc, .xls), keine Sprechblasen-Kommentare aus Word.
+- Ergebnisse werden nicht dauerhaft gespeichert. Nach dem Neuladen der Seite sind sie weg, nur abgelegte Berichte bleiben.
