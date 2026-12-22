@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>probe-ARC</title>
+  <script>
+    // Unterpfad-Betrieb (z. B. hinter einem Proxy unter /probe-arc): Alle Pfade in der App sind relativ.
+    // Ohne abschließenden Schrägstrich würden sie gegen den Elternpfad aufgelöst (/css/… statt /probe-arc/css/…).
+    if (!/\/$|\.html$/.test(location.pathname)) {
+      location.replace(location.pathname + "/" + location.search + location.hash);
+    }
+  </script>
+  <script>
+    // Theme vor dem ersten Rendern setzen (verhindert Aufblitzen)
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <!-- Aussehen anpassen: css/theme.css (Schrift, Abstände, Ecken, Farben) -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-name">probe-ARC</span>
+    <span id="version" class="version"></span>
+  </div>
+  <button id="theme-toggle" class="ghost" type="button" aria-label="Farbmodus wechseln"></button>
+</header>
+
+<main class="layout">
+<div class="page-head">
+  <h1>Ausschreibungen einordnen</h1>
+  <p class="lead">probe-ARC liest Ausschreibungsunterlagen und beurteilt, ob sie eher einem RFI (Informationsanfrage) oder einem RFP
+    (Angebotsaufforderung) entsprechen. Danach zerlegt die Anwendung sie abschnittsweise in ihre RFx-Anatomie, zum Beispiel Hinweise zur
+    Teilnahme, Leistungsbeschreibung und Vertragsbedingungen. Zu jedem Teil entsteht ein Dokument mit Zusammenfassung und Deutung sowie ein Fragenkatalog
+    mit Bieterfragen zu unklaren Punkten, jeweils mit Verweis auf die Textstellen in den Unterlagen. Auf Wunsch
+    legt sie danach einen Eintrag in spotter-ARC an. Die Auswertung übernimmt ein lokales Sprachmodell. Es kann Angaben übersehen oder falsch deuten,
+    deshalb sollten die Ergebnisse immer anhand der Quellen geprüft werden.</p>
+</div>
+<section class="work">
+
+  <div id="health" class="notice">Status wird geprüft …</div>
+
+  <div class="acc panel">
+    <section class="acc-item" data-acc="llm">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="llm-box">
+        <span class="acc-caret">▸</span> KI-Verbindung <span id="llm-state" class="acc-meta label">–</span>
+      </button>
+      <div id="llm-box" class="acc-body" hidden>
+        <p class="hint">Hier wird das Sprachmodell angeschlossen, z. B. ein lokales Ollama oder LM Studio oder ein KI-Server im internen Netz. Unterstützt wird jede OpenAI-kompatible Schnittstelle. Die Einstellung gilt für alle Nutzer dieser Installation.</p>
+        <div class="form-grid">
+          <label for="llm-preset">Vorlage</label>
+          <select id="llm-preset" class="input">
+            <option value="">Eigene Adresse</option>
+            <option value="http://host.docker.internal:11434/v1">Ollama auf diesem Rechner</option>
+            <option value="http://ollama:11434/v1">Ollama im Docker-Container (Profil „ollama“)</option>
+            <option value="http://host.docker.internal:1234/v1">LM Studio auf diesem Rechner</option>
+            <option value="http://localhost:11434/v1">Ollama, App ohne Docker gestartet</option>
+          </select>
+
+          <label for="llm-url">Adresse</label>
+          <input id="llm-url" class="input mono" placeholder="http://host.docker.internal:11434/v1" spellcheck="false">
+
+          <label for="llm-model">Modell</label>
+          <div class="with-button">
+            <input id="llm-model" class="input mono" list="llm-models" placeholder="z. B. gemma4" spellcheck="false">
+            <datalist id="llm-models"></datalist>
+            <button id="llm-test" class="secondary" type="button">Verbindung testen</button>
+          </div>
+
+          <label for="llm-key">API-Schlüssel</label>
+          <input id="llm-key" class="input mono" type="password" autocomplete="off" placeholder="leer lassen, wenn nicht nötig">
+
+          <span></span>
+          <div class="checks">
+            <label><input id="llm-json" type="checkbox"> JSON-Modus (abschalten, falls der Server <code>response_format</code> nicht kennt)</label>
+            <label><input id="llm-ssl" type="checkbox"> Zertifikat prüfen (abschalten bei selbstsignierten Zertifikaten)</label>
+          </div>
+        </div>
+        <div id="llm-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="llm-reset" class="ghost" type="button">Werte aus .env verwenden</button>
+          <span class="spacer"></span>
+          <button id="llm-cancel" class="ghost" type="button">Abbrechen</button>
+          <button id="llm-save" class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="criteria">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="criteria-box">
+        <span class="acc-caret">▸</span> Kriterien für RFI und RFP <span id="criteria-state" class="acc-meta label">Standard</span>
+      </button>
+      <div id="criteria-box" class="acc-body" hidden>
+        <p class="hint">Nach diesen Kriterien sucht die KI belegende Textstellen und stuft die Ausschreibung ein. Das Antwortformat ergänzt die App selbst. Änderungen gelten für alle Nutzer dieser Installation und ab der nächsten Auswertung.</p>
+        <textarea id="criteria-text" class="input mono prompt-text" rows="14" spellcheck="false" aria-label="Kriterien für RFI und RFP"></textarea>
+        <div id="criteria-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="criteria-reset" class="ghost" type="button">Auf Standard zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="criteria-cancel" class="ghost" type="button">Abbrechen</button>
+          <button id="criteria-save" class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="anatomy">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="anatomy-box">
+        <span class="acc-caret">▸</span> RFx-Anatomie und Prompts <span id="anatomy-count" class="badge">0</span>
+      </button>
+      <div id="anatomy-box" class="acc-body" hidden>
+        <p class="hint">Jeder Teil wird zu einem Ordner mit eigenem Dokument. „Was gehört hinein“ steuert, welche Absätze der KI zugeordnet werden. Der Prompt bestimmt, wie sie den Teil zusammenfasst und deutet, der zweite, worauf sie beim Formulieren der Bieterfragen achtet. Mit einem Prüf-Prompt sucht sie zusätzlich ungünstige Ziffern, voreingestellt bei den Vertragsbedingungen. Quellenangaben und Antwortformat ergänzt die App selbst. Nach einer Prompt-Änderung lässt sich rechts unter „Anatomie“ der einzelne Teil neu erstellen.</p>
+        <div id="anatomy-list"></div>
+        <button id="anatomy-add" class="secondary" type="button">+ Teil hinzufügen</button>
+        <div id="anatomy-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="anatomy-reset" class="ghost" type="button">Auf Standard zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="anatomy-cancel" class="ghost" type="button">Abbrechen</button>
+          <button id="anatomy-save" class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="legal">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="legal-box">
+        <span class="acc-caret">▸</span> Frühere Legal-Kommentare <span id="legal-count" class="badge">0</span>
+      </button>
+      <div id="legal-box" class="acc-body" hidden>
+        <p class="hint">Laden Sie Kommentare aus früheren Vertragsprüfungen hoch, am besten als PDF. Gelesen werden der Text und die Kommentare im PDF. Die KI sammelt daraus die Einwände je Organisation und sagt bei neuen Verträgen vorher, bei welchen Ziffern Legal Einspruch erhebt. Gespeichert werden nur die Einwände mit Zitat, nicht die Dateien. Sie sind für alle Nutzer dieser Installation sichtbar.</p>
+        <div class="form-grid">
+          <label for="legal-org">Organisation</label>
+          <div class="with-button">
+            <input id="legal-org" class="input" list="legal-names" maxlength="100" placeholder="z. B. Name der Rechtsabteilung oder des Auftraggebers">
+            <datalist id="legal-names"></datalist>
+            <button id="legal-pick" class="secondary" type="button">Kommentare hochladen</button>
+            <input id="legal-file" type="file" accept=".pdf,.docx,.xlsx,.txt,.md,.csv" multiple hidden>
+          </div>
+          <label for="legal-scope">Abgleich mit</label>
+          <select id="legal-scope" class="input"></select>
+        </div>
+        <div id="legal-msg" class="msg"></div>
+        <div id="legal-list"></div>
+        <label class="label" for="legal-prompt">Prompt für den Abgleich</label>
+        <textarea id="legal-prompt" class="input mono prompt-text" rows="9" spellcheck="false"></textarea>
+        <div id="legal-prompt-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="legal-reset" class="ghost" type="button">Prompt zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="legal-cancel" class="ghost" type="button">Abbrechen</button>
+          <button id="legal-save" class="primary" type="button">Prompt speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="report">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="report-box">
+        <span class="acc-caret">▸</span> Management-Bericht
+      </button>
+      <div id="report-box" class="acc-body" hidden>
+        <p class="hint">Der Bericht hat zwei Seiten zum Umblättern: die inhaltliche und die vertragliche Analyse. Jeder Bestandteil hat seinen eigenen Prompt. Ein leeres Feld stellt den Standard wieder her. Nach einer Änderung lässt sich der Bericht rechts unter „Überblick“ neu erstellen.</p>
+        <div id="report-list"></div>
+        <div id="report-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="report-reset" class="ghost" type="button">Alle zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="report-cancel" class="ghost" type="button">Abbrechen</button>
+          <button id="report-save" class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="upload">
+      <button class="acc-head" type="button" aria-expanded="true" aria-controls="upload-box">
+        <span class="acc-caret">▸</span> Unterlagen hochladen
+      </button>
+      <div id="upload-box" class="acc-body">
+        <label id="drop" class="drop">
+          <input id="file-input" type="file" accept=".pdf,.docx,.xlsx,.txt,.md,.csv,.zip" multiple hidden>
+          <strong>Unterlagen oder ZIP hochladen</strong>
+          <span>Dateien hierher ziehen oder klicken: PDF, Word (.docx), Excel (.xlsx), Text oder ZIP. Jedes ZIP-Archiv gilt als eine Ausschreibung. Einzelne Dateien, die Sie zusammen auswählen, gehören ebenfalls zu einer Ausschreibung.</span>
+        </label>
+        <p id="upload-msg" class="upload-msg" hidden></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="panel">
+    <div class="results-head">
+      <div class="count"><strong id="tender-count">0</strong> <span id="tender-word">Ausschreibungen</span></div>
+      <span class="spacer"></span>
+      <button id="clear" class="secondary" type="button">Leeren</button>
+    </div>
+    <div id="table-wrap" class="table-wrap">
+      <table class="results">
+        <thead><tr><th>ID</th><th>Ausschreibung</th><th>Einstufung</th><th>Textstellen</th><th>Status</th></tr></thead>
+        <tbody id="res-rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" class="hint">Noch keine Ausschreibung ausgewertet. Ergebnisse bleiben nur bis zum Neuladen der Seite erhalten.</p>
+  </div>
+</section>
+
+<!-- Ansicht rechts: Einstufung, Anatomie, Dokument -->
+<aside class="viewer" aria-label="Auswertung">
+  <div class="viewer-head">
+    <span class="label">Ausschreibung</span>
+    <span id="viewer-title" class="viewer-title">–</span>
+    <span id="viewer-id" class="mono viewer-id"></span>
+  </div>
+  <div id="viewer-empty" class="viewer-empty">
+    <strong>Keine Auswertung</strong>
+    <span>Laden Sie Unterlagen hoch oder klicken Sie in der Tabelle auf eine Ausschreibung.</span>
+  </div>
+  <div id="tabs" class="tabs" role="tablist" hidden>
+    <button class="tab" type="button" role="tab" data-tab="overview">Überblick</button>
+    <button class="tab" type="button" role="tab" data-tab="verdict">Einstufung</button>
+    <button class="tab" type="button" role="tab" data-tab="anatomy">Anatomie</button>
+    <button class="tab" type="button" role="tab" data-tab="doc">Dokument</button>
+  </div>
+  <div id="pane-overview" class="pane" role="tabpanel" hidden></div>
+  <div id="pane-verdict" class="pane" role="tabpanel" hidden></div>
+  <div id="pane-anatomy" class="pane" role="tabpanel" hidden></div>
+  <div id="pane-doc" class="pane doc" role="tabpanel" hidden></div>
+</aside>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
