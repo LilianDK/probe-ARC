@@ -1,8 +1,9 @@
 """Frühere Legal-Kommentare: einlesen, je Organisation verwalten und mit neuen Verträgen abgleichen."""
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 import defaults
 from api.common import dump, extract_chunks, run_llm
+from auth import admin_only
 from llm import legal
 from models import LegalDocument, PredictRequest, SignalRequest, TextSetting
 from storage import legal as store
@@ -16,7 +17,7 @@ def get_legal():
     return {"prompt": settings.load_legal_prompt(), "default": defaults.LEGAL_PROMPT, "organisations": store.load_organisations()}
 
 
-@router.put("/prompt")
+@router.put("/prompt", dependencies=[Depends(admin_only)])
 def put_prompt(body: TextSetting):
     """Leerer Text setzt auf den Standard zurück."""
     settings.save_legal_prompt(body.text)

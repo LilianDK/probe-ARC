@@ -2,6 +2,7 @@
 import { api } from "./api.js";
 import { onChange, state } from "./state.js";
 import { initAccordion } from "./panels/accordion.js";
+import { renderAccess } from "./panels/access.js";
 import { initCriteria, renderCriteriaState } from "./panels/criteria.js";
 import { initAnatomy, renderAnatomyState } from "./panels/anatomy.js";
 import { initLegal, renderLegal } from "./panels/legal.js";
@@ -25,9 +26,10 @@ initResults();
 initViewer();
 onChange(renderResults);
 
-[state.criteria, state.anatomy, state.legal, state.reportSections] = await Promise.all([
-  api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getReportPrompts(),
+[state.me, state.criteria, state.anatomy, state.legal, state.reportSections] = await Promise.all([
+  api.getMe(), api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getReportPrompts(),
 ]);
+renderAccess();
 renderCriteriaState();
 renderAnatomyState();
 renderLegal();

@@ -2,6 +2,7 @@
 import { $, confirmClick, errorHtml, esc, okHtml } from "../dom.js";
 import { api } from "../api.js";
 import { state } from "../state.js";
+import { locked } from "./access.js";
 import { onOpen, setOpen } from "./accordion.js";
 
 const PAGES = { content: "Seite 1: Inhaltliche Analyse", contract: "Seite 2: Vertragliche Analyse" };
@@ -9,7 +10,7 @@ const PAGES = { content: "Seite 1: Inhaltliche Analyse", contract: "Seite 2: Ver
 function fill() {
   $("report-list").innerHTML = Object.entries(PAGES).map(([kind, title]) => `<span class="label">${title}</span>
     ${state.reportSections.filter((s) => s.kind === kind).map((s) => `<div class="part-edit"><label for="rp-${s.key}"><strong>${esc(s.title)}</strong></label>
-      <textarea id="rp-${s.key}" class="input mono" data-key="${s.key}" rows="3" maxlength="5000" spellcheck="false">${esc(s.prompt)}</textarea></div>`).join("")}`).join("");
+      <textarea id="rp-${s.key}" class="input mono" data-key="${s.key}" rows="3" maxlength="5000" spellcheck="false"${locked()}>${esc(s.prompt)}</textarea></div>`).join("")}`).join("");
   $("report-msg").textContent = "";
 }
 

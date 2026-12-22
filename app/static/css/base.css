@@ -40,6 +40,7 @@ button {
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
+.prompts-locked [data-admin] { display: none; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 button.primary { background: var(--primary); color: var(--on-primary); font-weight: var(--weight-bold); }
 button.primary:hover { background: var(--primary-hover); }
