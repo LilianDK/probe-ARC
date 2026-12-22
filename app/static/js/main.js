@@ -1,15 +1,15 @@
 // Einstieg: alle Bereiche verdrahten und Daten laden
 import { api } from "./api.js";
-import { state } from "./state.js";
-import { initAccordion } from "./accordion.js";
-import { initCriteria, renderCriteriaState } from "./criteria.js";
-import { initAnatomy, renderAnatomyState } from "./anatomy.js";
-import { initLegal, renderLegal } from "./legal.js";
-import { initReport } from "./report.js";
-import { initUpload } from "./upload.js";
+import { onChange, state } from "./state.js";
+import { initAccordion } from "./panels/accordion.js";
+import { initCriteria, renderCriteriaState } from "./panels/criteria.js";
+import { initAnatomy, renderAnatomyState } from "./panels/anatomy.js";
+import { initLegal, renderLegal } from "./panels/legal.js";
+import { initReportPrompts } from "./panels/report-prompts.js";
+import { initUpload } from "./panels/upload.js";
 import { initResults, renderResults } from "./results.js";
-import { initViewer } from "./viewer.js";
-import { initRoamer, initTheme } from "./settings.js";
+import { initViewer } from "./viewer/index.js";
+import { initRoamer, initTheme } from "./appearance.js";
 import { initNotes } from "./notes.js";
 import { checkHealth } from "./health.js";
 
@@ -19,12 +19,15 @@ initNotes();
 initCriteria();
 initAnatomy();
 initLegal();
-initReport();
+initReportPrompts();
 initUpload();
 initResults();
 initViewer();
+onChange(renderResults);
 
-[state.criteria, state.anatomy, state.legal, state.reportSections] = await Promise.all([api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getReportPrompts()]);
+[state.criteria, state.anatomy, state.legal, state.reportSections] = await Promise.all([
+  api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getReportPrompts(),
+]);
 renderCriteriaState();
 renderAnatomyState();
 renderLegal();

@@ -1,18 +1,17 @@
 // Upload von Unterlagen und ZIP-Archiven. Ein ZIP bzw. eine gemeinsame Auswahl ist eine Ausschreibung.
-import { $, esc, base64ToBytes, errorHtml } from "./dom.js";
-import { api } from "./api.js";
-import { state } from "./state.js";
-import { analyze } from "./analyze.js";
-import { showTender } from "./viewer.js";
+import { $, base64ToBytes, count, errorHtml, esc } from "../dom.js";
+import { api } from "../api.js";
+import { newTender, state } from "../state.js";
+import { analyze } from "../analysis/index.js";
+import { showTender } from "../viewer/index.js";
 
 const TYPES = /\.(pdf|docx|xlsx|txt|md|csv)$/i;
 const isZip = (f) => /\.zip$/i.test(f.name);
-let seq = 0;
 
 function setUploadMsg(html) { const el = $("upload-msg"); el.innerHTML = html; el.hidden = !html; }
 
-function addTender(name, docs, skipped = []) {
-  const t = { id: `rfx-${String(++seq).padStart(4, "0")}`, name, docs, skipped, warnings: [], parts: [], passages: [], unassigned: [] };
+function addTender(name, docs, skipped) {
+  const t = newTender(name, docs, skipped);
   state.tenders.push(t);
   if (!state.selectedId || state.tenders.length === 1) showTender(t);
   analyze(t);
@@ -33,7 +32,7 @@ async function handleFiles(fileList) {
     try {
       const { files, skipped } = await api.unzip(zip);
       const docs = files.map((f) => ({ name: f.filename, file: new File([base64ToBytes(f.base64)], f.filename.split("/").at(-1)) }));
-      notes.push(`${esc(zip.name)}: ${docs.length} ${docs.length === 1 ? "Dokument" : "Dokumente"} gefunden`
+      notes.push(`${esc(zip.name)}: ${count(docs.length, "Dokument", "Dokumente")} gefunden`
         + (skipped.length ? `, übersprungen: ${skipped.map(esc).join(", ")}` : ""));
       if (docs.length) addTender(zip.name.replace(/\.zip$/i, ""), docs, skipped);
     } catch (err) {

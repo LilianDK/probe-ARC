@@ -1,21 +1,23 @@
 // Tabelle der Ausschreibungen
-import { $, esc } from "./dom.js";
+import { $, count, esc } from "./dom.js";
 import { state, VERDICTS } from "./state.js";
-import { renderViewer, showTender } from "./viewer.js";
+import { renderViewer, showTender } from "./viewer/index.js";
 
 function statusCell(t) {
   if (t.running) return `<span class="status-run">${esc(t.progress)} …</span>`;
   if (t.error) return `<span class="status-err">${esc(t.error)}</span>`;
   const open = t.warnings.length + t.parts.filter((p) => p.error).length;
-  return '<span class="status-ok">Fertig</span>' + (open ? `<span class="status-note">${open} ${open === 1 ? "Hinweis" : "Hinweise"}</span>` : "");
+  return '<span class="status-ok">Fertig</span>' + (open ? `<span class="status-note">${count(open, "Hinweis", "Hinweise")}</span>` : "");
 }
+
+const NONE = '<span class="null">–</span>';
 
 function row(t) {
   const r = t.result;
   return `<tr class="${t.id === state.selectedId ? "selected" : ""}" data-id="${t.id}"><td class="id">${t.id}</td>`
-    + `<td class="file"><strong>${esc(t.name)}</strong><span class="sub">${t.docs.length} ${t.docs.length === 1 ? "Dokument" : "Dokumente"}</span></td>`
-    + `<td>${r ? `<span class="verdict ${r.verdict}">${VERDICTS[r.verdict]}</span>` : '<span class="null">–</span>'}</td>`
-    + `<td>${r ? `${r.counts.RFI} RFI · ${r.counts.RFP} RFP` : '<span class="null">–</span>'}</td><td>${statusCell(t)}</td></tr>`;
+    + `<td class="file"><strong>${esc(t.name)}</strong><span class="sub">${count(t.docs.length, "Dokument", "Dokumente")}</span></td>`
+    + `<td>${r ? `<span class="verdict ${r.verdict}">${VERDICTS[r.verdict]}</span>` : NONE}</td>`
+    + `<td>${r ? `${r.counts.RFI} RFI · ${r.counts.RFP} RFP` : NONE}</td><td>${statusCell(t)}</td></tr>`;
 }
 
 export function renderResults() {

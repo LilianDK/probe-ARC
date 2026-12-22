@@ -1,7 +1,7 @@
 // Kriterien für RFI und RFP bearbeiten
-import { $, errorHtml } from "./dom.js";
-import { api } from "./api.js";
-import { state } from "./state.js";
+import { $, errorHtml, okHtml } from "../dom.js";
+import { api } from "../api.js";
+import { state } from "../state.js";
 import { onOpen, setOpen } from "./accordion.js";
 
 export function renderCriteriaState() {
@@ -18,7 +18,7 @@ async function save(text) {
   }
   $("criteria-text").value = state.criteria.text;
   renderCriteriaState();
-  $("criteria-msg").innerHTML = '<span class="status-ok">Gespeichert.</span>';
+  $("criteria-msg").innerHTML = okHtml("Gespeichert.");
 }
 
 export function initCriteria() {

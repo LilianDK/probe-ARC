@@ -7,6 +7,20 @@ export const state = {
   anatomy: [],                           // Teile der RFx-Anatomie: {id, name, description, prompt, question_prompt, review_prompt}
   legal: { prompt: "", default: "", organisations: [] },   // frühere Legal-Kommentare
   reportSections: [],                    // Bestandteile des Management-Berichts: {key, kind, title, prompt}
-  tenders: [],                           // ein Eintrag je Ausschreibung (siehe upload.js)
+  tenders: [],                           // ein Eintrag je Ausschreibung (siehe newTender)
   selectedId: null,                      // Ausschreibung in der Ansicht rechts
 };
+
+let seq = 0;
+
+/** Neue Ausschreibung. docs: [{name, file}], skipped: übersprungene Dateien aus dem ZIP. Den Rest füllt analysis/. */
+export const newTender = (name, docs, skipped = []) => (
+  { id: `rfx-${String(++seq).padStart(4, "0")}`, name, docs, skipped, warnings: [], parts: [], passages: [], unassigned: [] });
+
+/** Einstufung einer Ausschreibung: RFI, RFP oder unklar. */
+export const verdictOf = (t) => t.result?.verdict || "unklar";
+
+// Wer den Zustand einer Ausschreibung ändert, ruft changed() auf. Was dann neu gezeichnet wird, legt main.js fest.
+let listener = () => {};
+export const onChange = (fn) => { listener = fn; };
+export const changed = () => listener();

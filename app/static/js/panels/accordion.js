@@ -1,5 +1,5 @@
-// Aufklappbare Abschnitte (Kriterien, Anatomie, Upload). Der Zustand wird im Browser gemerkt.
-import { settings } from "./dom.js";
+// Aufklappbare Abschnitte (Kriterien, Anatomie, Legal, Bericht, Upload). Der Zustand wird im Browser gemerkt.
+import { settings } from "../dom.js";
 
 const openHandlers = {};
 const item = (name) => document.querySelector(`.acc-item[data-acc="${name}"]`);

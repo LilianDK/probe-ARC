@@ -1,10 +1,18 @@
 // Teile der RFx-Anatomie mit ihren Prompts bearbeiten
-import { $, esc, errorHtml } from "./dom.js";
-import { api } from "./api.js";
-import { state } from "./state.js";
+import { $, confirmClick, errorHtml, esc, okHtml } from "../dom.js";
+import { api } from "../api.js";
+import { state } from "../state.js";
 import { onOpen, setOpen } from "./accordion.js";
 
 export function renderAnatomyState() { $("anatomy-count").textContent = state.anatomy.length; }
+
+// Neue Teile beginnen mit diesen Prompts
+const NEW_PART = {
+  name: "",
+  description: "",
+  prompt: "Fasse die wichtigsten Angaben zusammen.\nDeute, was sie für einen Bieter bedeuten und was unklar bleibt.",
+  question_prompt: "Achte auf mehrdeutige, widersprüchliche oder fehlende Angaben.",
+};
 
 const card = (p) => `<div class="part-edit" data-id="${esc(p.id)}">
   <div class="part-edit-head">
@@ -22,7 +30,9 @@ function fill() {
   $("anatomy-msg").textContent = "";
 }
 
-const read = () => [...document.querySelectorAll("#anatomy-list .part-edit")].map((el) => ({
+const cards = () => [...document.querySelectorAll("#anatomy-list .part-edit")];
+
+const read = () => cards().map((el) => ({
   id: el.dataset.id,
   ...Object.fromEntries([...el.querySelectorAll("[data-field]")].map((f) => [f.dataset.field, f.value.trim()])),
 }));
@@ -36,13 +46,13 @@ async function apply(request) {
   }
   fill();
   renderAnatomyState();
-  $("anatomy-msg").innerHTML = '<span class="status-ok">Gespeichert.</span>';
+  $("anatomy-msg").innerHTML = okHtml("Gespeichert.");
 }
 
 /** Vom Ergebnis zum Prompt eines Teils springen. */
 export function editPart(id) {
   setOpen("anatomy", true);
-  const el = [...document.querySelectorAll("#anatomy-list .part-edit")].find((x) => x.dataset.id === id);
+  const el = cards().find((x) => x.dataset.id === id);
   el?.scrollIntoView({ block: "center" });
   el?.querySelector('[data-field="prompt"]').focus({ preventScroll: true });
 }
@@ -51,20 +61,11 @@ export function initAnatomy() {
   $("anatomy-list").addEventListener("click", (e) => { if (e.target.closest("[data-remove]")) e.target.closest(".part-edit").remove(); });
   $("anatomy-add").addEventListener("click", () => {
     const id = `teil-${Date.now().toString(36)}`;
-    $("anatomy-list").insertAdjacentHTML("beforeend", card({ id, name: "", description: "",
-      prompt: "Fasse die wichtigsten Angaben zusammen.\nDeute, was sie für einen Bieter bedeuten und was unklar bleibt.",
-      question_prompt: "Achte auf mehrdeutige, widersprüchliche oder fehlende Angaben." }));
+    $("anatomy-list").insertAdjacentHTML("beforeend", card({ id, ...NEW_PART }));
     $("anatomy-list").lastElementChild.querySelector("input").focus();
   });
   $("anatomy-save").addEventListener("click", () => apply(api.saveAnatomy(read())));
-  $("anatomy-reset").addEventListener("click", () => {
-    // zweiter Klick bestätigt, weil alle eigenen Prompts verloren gehen
-    const b = $("anatomy-reset");
-    if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "Auf Standard zurücksetzen"; apply(api.resetAnatomy()); return; }
-    b.dataset.sure = "1";
-    b.textContent = "Wirklich? Eigene Prompts werden gelöscht";
-    setTimeout(() => { delete b.dataset.sure; b.textContent = "Auf Standard zurücksetzen"; }, 4000);
-  });
+  confirmClick($("anatomy-reset"), () => apply(api.resetAnatomy()));
   $("anatomy-cancel").addEventListener("click", () => setOpen("anatomy", false));
   onOpen("anatomy", fill);
 }
