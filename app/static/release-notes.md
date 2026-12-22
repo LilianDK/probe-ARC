@@ -1,6 +1,7 @@
-## 0.4.0 (22.12.2026)
-- Nur der Admin darf Prompts und Kriterien ändern, alle anderen sehen sie weiterhin. Wer Admin ist, legt eine Rolle in Keycloak fest.
-- Neues Paket: PyJWT mit cryptography, zum Prüfen der Anmeldung
+## 0.4.1 (22.12.2026)
+- Nur der Admin kann Prompts und Kriterien ändern, alle anderen sehen sie weiterhin
+- Der Admin-Modus lässt sich oben rechts mit Benutzername und Passwort ein- und wieder ausschalten
+- Bekannte Schwäche: ein gemeinsames Admin-Konto ohne zweiten Faktor. Für den Prototyp reicht das, vor einem produktiven Einsatz sollte es ersetzt werden.
 
 ## 0.3.6 (22.12.2026)
 - Schreibende Aufrufe von fremden Webseiten werden abgelehnt
@@ -106,9 +107,9 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 - **L5 Bereitstellen:** Als Betrieb möchte ich die Anwendung mit Docker Compose oder im Kubernetes-Cluster betreiben, damit sie in unsere Umgebung passt. Fertig, wenn Images bei jeder Code-Änderung auf main gebaut werden, Argo CD sie übernehmen kann und die Anwendung auch unter einem Unterpfad läuft.
 - **L6 KI-Aufrufe nachverfolgen:** Als Betrieb möchte ich KI-Aufrufe wahlweise in Langfuse aufzeichnen, damit ich Dauer und Fehler auswerten kann. Fertig, wenn es ohne Schlüssel ausgeschaltet ist und sich Prompts, Dokumenttexte und Antworten ausblenden lassen.
 
-- **L7 Prompts schützen:** Als Admin möchte ich als Einziger Prompts und Kriterien ändern, damit die Auswertungen für alle verlässlich bleiben. Fertig, wenn alle anderen sie sehen, aber weder in der Oberfläche noch über die Schnittstelle ändern können.
+- **L7 Prompts schützen:** Als Admin möchte ich als Einziger Prompts und Kriterien ändern, damit die Auswertungen für alle verlässlich bleiben. Fertig, wenn alle anderen sie sehen, aber weder in der Oberfläche noch über die Schnittstelle ändern können, und wenn ich den Admin-Modus mit Benutzername und Passwort ein- und ausschalten kann.
 
 ## Bewusst nicht enthalten
-- Keine eigene Anmeldung und keine getrennten Daten je Person. Einstellungen und Legal-Einwände gelten für alle Nutzer der Installation.
+- Keine getrennten Daten je Person, eine Anmeldung gibt es nur für den Admin. Einstellungen und Legal-Einwände gelten für alle Nutzer der Installation.
 - Keine Texterkennung für eingescannte PDFs, keine alten Formate (.doc, .xls), keine Sprechblasen-Kommentare aus Word.
 - Ergebnisse werden nicht dauerhaft gespeichert. Nach dem Neuladen der Seite sind sie weg, nur abgelegte Berichte bleiben.

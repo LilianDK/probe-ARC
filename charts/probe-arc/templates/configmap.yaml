@@ -11,11 +11,6 @@ data:
   PUBLIC_URL: {{ .Values.publicUrl | quote }}
   SPOTTER_URL: {{ .Values.spotter.baseUrl | quote }}
   SPOTTER_PUBLIC_URL: {{ .Values.spotter.publicUrl | quote }}
-  ADMIN_LOGIN: {{ .Values.admin.login | quote }}
-  ADMIN_ROLE: {{ .Values.admin.role | quote }}
-  KEYCLOAK_ISSUER: {{ .Values.admin.issuer | quote }}
-  KEYCLOAK_CLIENT_ID: {{ .Values.admin.clientId | quote }}
-  KEYCLOAK_JWKS_URL: {{ .Values.admin.jwksUrl | quote }}
   MAX_UPLOAD_MB: {{ .Values.maxUploadMb | quote }}
   LLM_BASE_URL: {{ .Values.llm.baseUrl | quote }}
   LLM_MODEL: {{ .Values.llm.model | quote }}

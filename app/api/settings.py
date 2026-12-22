@@ -1,10 +1,10 @@
-"""Kriterien und RFx-Anatomie ansehen und ändern."""
-from fastapi import APIRouter, Depends, HTTPException, Request
+"""Admin-Anmeldung, Kriterien und RFx-Anatomie ansehen und ändern."""
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 import defaults
 from api.common import dump
-from auth import admin_only, why_not_admin
-from models import Part, TextSetting
+from auth import admin_only, is_admin, login, logout
+from models import Login, Part, TextSetting
 from storage import settings
 
 router = APIRouter(prefix="/api")
@@ -12,9 +12,20 @@ router = APIRouter(prefix="/api")
 
 @router.get("/me")
 def get_me(request: Request):
-    """Darf die angemeldete Person Prompts ändern? Die Oberfläche blendet danach die Knöpfe ein."""
-    reason = why_not_admin(request)
-    return {"admin": reason is None, "reason": reason}
+    """Ist der Admin angemeldet? Die Oberfläche gibt danach die Prompts zum Ändern frei."""
+    return {"admin": is_admin(request)}
+
+
+@router.post("/login")
+def post_login(body: Login, request: Request, response: Response):
+    login(body.user, body.password, request, response)
+    return {"admin": True}
+
+
+@router.post("/logout")
+def post_logout(request: Request, response: Response):
+    logout(request, response)
+    return {"admin": False}
 
 
 @router.get("/criteria")

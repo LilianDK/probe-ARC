@@ -16,6 +16,10 @@ export function setOpen(name, open) {
   settings.set("acc", { ...settings.get("acc", {}), [name]: open });
 }
 
+/** Aufgeklappte Abschnitte neu füllen. */
+export const refreshOpen = () => Object.entries(openHandlers)
+  .forEach(([name, fn]) => { if (!item(name).querySelector(".acc-body").hidden) fn(); });
+
 export function initAccordion() {
   document.querySelectorAll(".acc-item").forEach((el) => {
     const name = el.dataset.acc;

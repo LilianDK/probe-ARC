@@ -67,7 +67,7 @@ function partBody(t, p) {
 /** Knöpfe nur, solange es den Teil in den Einstellungen noch gibt. */
 function partTools(t, p) {
   if (t.running || !state.anatomy.some((a) => a.id === p.id)) return "";
-  return `<div class="part-tools"><button class="secondary" type="button" data-edit="${esc(p.id)}">${state.me.admin ? "Prompt bearbeiten" : "Prompt ansehen"}</button>`
+  return `<div class="part-tools"><button class="secondary" type="button" data-edit="${esc(p.id)}">Zum Prompt</button>`
     + (p.passages.length ? `<button class="secondary" type="button" data-rewrite="${esc(p.id)}">Neu erstellen</button>` : "") + "</div>";
 }
 

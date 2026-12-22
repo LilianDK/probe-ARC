@@ -1,59 +1,47 @@
-"""Prompts ändern darf nur der Admin. Keycloak wird durch ein eigenes Schlüsselpaar ersetzt."""
-import json
+"""Prompts ändern darf nur der angemeldete Admin."""
 import os
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
 sys.path.insert(0, str(Path(__file__).parents[1] / "app"))
 
-import jwt
 import pytest
-from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
 import auth
 import config
 import main
 
-ISSUER = "https://keycloak.example/realms/test"
-KEY, OTHER_KEY = (rsa.generate_private_key(public_exponent=65537, key_size=2048) for _ in range(2))
-ADMIN = {"realm_access": {"roles": ["probe-arc-admin"]}}
-client = TestClient(main.app)
+LOGIN = {"user": "chefin", "password": "Geheim-äöü"}
 
 
-@pytest.fixture(autouse=True)
-def keycloak(monkeypatch):
-    jwk = {**json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(KEY.public_key())), "kid": "k1", "use": "sig", "alg": "RS256"}
-    monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", lambda self: {"keys": [jwk]})
-    for name, value in {"ADMIN_LOGIN": True, "ADMIN_ROLE": "probe-arc-admin", "KEYCLOAK_ISSUER": ISSUER,
-                        "KEYCLOAK_JWKS_URL": "", "KEYCLOAK_CLIENT_ID": ""}.items():
-        monkeypatch.setattr(config, name, value)
-    auth._keys.cache_clear()
+@pytest.fixture
+def client(monkeypatch):
+    monkeypatch.setattr(config, "ADMIN_USER", LOGIN["user"])
+    monkeypatch.setattr(config, "ADMIN_PASSWORD", LOGIN["password"])
+    monkeypatch.setattr(auth, "_sessions", {})
+    monkeypatch.setattr(auth, "_failures", [])
+    return TestClient(main.app)
 
 
-def token(key=KEY, algorithm="RS256", **claims):
-    return jwt.encode({"iss": ISSUER, "exp": time.time() + 300, "azp": "portal", **claims}, key, algorithm=algorithm, headers={"kid": "k1"})
+def writes(client):
+    calls = [("PUT", "/api/criteria", {"text": ""}), ("PUT", "/api/anatomy", client.get("/api/anatomy").json()),
+             ("DELETE", "/api/anatomy", None), ("PUT", "/api/legal/prompt", {"text": ""}), ("PUT", "/api/report/prompts", {})]
+    return [client.request(method, path, json=body).status_code for method, path, body in calls]
 
 
-def is_admin(value, header="X-Forwarded-Access-Token"):
-    return client.get("/api/me", headers={header: value}).json()["admin"]
-
-
-def test_everyone_reads_but_only_admin_writes():
-    parts = client.get("/api/anatomy").json()
-    writes = [("PUT", "/api/criteria", {"text": ""}), ("PUT", "/api/anatomy", parts), ("DELETE", "/api/anatomy", None),
-              ("PUT", "/api/legal/prompt", {"text": ""}), ("PUT", "/api/report/prompts", {})]
-    user, admin = ({"X-Forwarded-Access-Token": token(**c)} for c in ({"realm_access": {"roles": ["user"]}}, ADMIN))
-    for method, path, body in writes:
-        assert client.request(method, path, json=body).status_code == 403, path
-        denied = client.request(method, path, json=body, headers=user)
-        assert denied.status_code == 403 and "probe-arc-admin" in denied.json()["detail"], path
-        assert client.request(method, path, json=body, headers=admin).status_code == 200, path
+def test_everyone_reads_but_only_admin_writes(client):
     for path in ("/api/criteria", "/api/anatomy", "/api/legal", "/api/report/prompts"):
-        assert client.get(path, headers=user).status_code == 200, path
+        assert client.get(path).status_code == 200, path
+    assert client.get("/api/me").json() == {"admin": False} and writes(client) == [401] * 5
+    assert client.post("/api/login", json=LOGIN).json() == {"admin": True}
+    assert client.get("/api/me").json() == {"admin": True} and writes(client) == [200] * 5
+    session = client.cookies[auth.COOKIE]
+    assert client.post("/api/logout").json() == {"admin": False}
+    assert auth.COOKIE not in client.cookies and writes(client) == [401] * 5
+    assert not client.get("/api/me", headers={"Cookie": f"{auth.COOKIE}={session}"}).json()["admin"]   # alte Sitzung gilt nicht mehr
 
 
 def test_all_settings_routes_are_protected():
@@ -64,37 +52,33 @@ def test_all_settings_routes_are_protected():
     assert open_writes == {("DELETE", "/api/legal/documents/{document_id}")}
 
 
-def test_forged_or_expired_tokens_are_rejected():
-    assert is_admin(token(**ADMIN))
-    assert not is_admin(token(key=OTHER_KEY, **ADMIN))
-    assert not is_admin(token(key="x" * 32, algorithm="HS256", **ADMIN))
-    assert not is_admin(token(key=None, algorithm="none", **ADMIN))
-    assert not is_admin(token(**{**ADMIN, "exp": time.time() - 120}))
-    assert not is_admin(token(**{**ADMIN, "iss": "https://keycloak.example/realms/anderer"}))
-    assert not is_admin("kein-token")
-    assert not is_admin("probe-arc-admin", "X-Forwarded-Groups")
+def test_wrong_login_and_too_many_attempts(client):
+    wrong = [{**LOGIN, "password": "falsch"}, {**LOGIN, "user": "admin"}, {**LOGIN, "password": ""}, {"user": "", "password": ""}, {**LOGIN, "password": "x"}]
+    assert [client.post("/api/login", json=body).status_code for body in wrong] == [403] * 5
+    assert client.post("/api/login", json=LOGIN).status_code == 429
+    auth._failures[:] = [t - auth.WAIT_SECONDS for t in auth._failures]
+    assert client.post("/api/login", json=LOGIN).status_code == 200
 
 
-def test_token_headers_and_role_sources(monkeypatch):
-    assert is_admin(f"Bearer {token(**ADMIN)}", "Authorization")
-    assert is_admin(token(**ADMIN), "X-Auth-Request-Access-Token")
-    assert is_admin(token(groups=["/probe-arc-admin"]))
-    assert not is_admin(token(groups=["/andere/probe-arc-admin"]))
-    by_client = token(resource_access={"portal": {"roles": ["probe-arc-admin"]}})
-    assert not is_admin(by_client)
-    monkeypatch.setattr(config, "KEYCLOAK_CLIENT_ID", "portal")
-    assert is_admin(by_client)
-    assert not is_admin(token(**{**ADMIN, "azp": "anderer"}))
+def test_without_password_nobody_is_admin(client, monkeypatch):
+    client.post("/api/login", json=LOGIN)
+    monkeypatch.setattr(config, "ADMIN_PASSWORD", "")
+    assert writes(client) == [401] * 5
+    answer = client.post("/api/login", json={"user": LOGIN["user"], "password": ""})
+    assert answer.status_code == 403 and "ADMIN_PASSWORD" in answer.json()["detail"]
 
 
-def test_missing_setup_locks_and_explains(monkeypatch):
-    def offline(self):
-        raise jwt.PyJWKClientConnectionError("offline")
-    assert "kein Token" in client.get("/api/me").json()["reason"]
-    monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", offline)
-    answer = client.get("/api/me", headers={"X-Forwarded-Access-Token": token(**ADMIN)}).json()
-    assert not answer["admin"] and "nicht erreichbar" in answer["reason"]
-    monkeypatch.setattr(config, "KEYCLOAK_ISSUER", "")
-    assert "nicht eingerichtet" in client.get("/api/me", headers={"X-Forwarded-Access-Token": token(**ADMIN)}).json()["reason"]
-    monkeypatch.setattr(config, "ADMIN_LOGIN", False)
-    assert client.get("/api/me").json() == {"admin": True, "reason": None}
+def test_session_expires_and_forged_cookie_is_rejected(client):
+    assert not client.get("/api/me", headers={"Cookie": f"{auth.COOKIE}=erfunden"}).json()["admin"]
+    client.post("/api/login", json=LOGIN)
+    for session in auth._sessions:
+        auth._sessions[session] -= auth.SESSION_SECONDS + 1
+    assert writes(client) == [401] * 5
+
+
+def test_cookie_is_protected(client):
+    plain, https = (client.post("/api/login", json=LOGIN, headers=h).headers["set-cookie"].lower() for h in ({}, {"X-Forwarded-Proto": "https"}))
+    assert "httponly" in plain and "samesite=strict" in plain and "path=" not in plain and "secure" not in plain
+    assert "secure" in https and LOGIN["password"].lower() not in https
+    foreign = client.post("/api/login", json=LOGIN, headers={"Sec-Fetch-Site": "cross-site"})
+    assert foreign.status_code == 403 and "set-cookie" not in foreign.headers

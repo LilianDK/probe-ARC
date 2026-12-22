@@ -33,6 +33,11 @@ class Located(BaseModel):
 
 
 # ---------- Einstellungen ----------
+class Login(BaseModel):
+    user: str = Field(max_length=200)
+    password: str = Field(max_length=1000)
+
+
 class TextSetting(BaseModel):
     """Kriterien oder Prompt. Leer = Standard."""
     text: Prompt

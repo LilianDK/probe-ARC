@@ -2,7 +2,7 @@
 import { api } from "./api.js";
 import { onChange, state } from "./state.js";
 import { initAccordion } from "./panels/accordion.js";
-import { renderAccess } from "./panels/access.js";
+import { initAccess, renderAccess } from "./panels/access.js";
 import { initCriteria, renderCriteriaState } from "./panels/criteria.js";
 import { initAnatomy, renderAnatomyState } from "./panels/anatomy.js";
 import { initLegal, renderLegal } from "./panels/legal.js";
@@ -17,6 +17,7 @@ import { checkHealth } from "./health.js";
 initTheme();
 initRoamer();
 initNotes();
+initAccess();
 initCriteria();
 initAnatomy();
 initLegal();

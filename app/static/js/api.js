@@ -5,6 +5,7 @@ async function request(path, options = {}) {
   try { r = await fetch(path, options); } catch { throw Object.assign(new Error("Backend nicht erreichbar."), { fatal: true }); }
   const body = await r.json().catch(() => ({}));
   // fatal: Backend oder KI-Server fällt aus, weitere Aufrufe haben keinen Sinn
+  if (r.status === 401) window.dispatchEvent(new Event("login-needed"));   // öffnet die Admin-Anmeldung (panels/access.js)
   if (!r.ok) throw Object.assign(new Error(detailText(body.detail) || `Fehler ${r.status}`), { fatal: r.status >= 500 });
   return body;
 }
@@ -39,6 +40,8 @@ export const api = {
 
   // Einstellungen
   getMe: () => request("api/me"),
+  login: (user, password) => post("api/login", { user, password }),
+  logout: () => post("api/logout", {}),
   getCriteria: () => request("api/criteria"),
   saveCriteria: (text) => put("api/criteria", { text }),
   getAnatomy: () => request("api/anatomy"),
