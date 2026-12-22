@@ -338,3 +338,27 @@ def test_export_has_folder_per_part_with_sources():
     assert "Festpreis [4]" in text and "a.pdf, Seite 9" in text and "Originalstelle" in text
     row = Document(io.BytesIO(z.read(z.namelist()[4]))).tables[0].rows[1]
     assert [c.text for c in row.cells] == ["1", "T", "I", "Was gilt?", "a.pdf, Seite 9"]
+
+
+# ---------- Schreibzugriffe fremder Webseiten ----------
+@pytest.mark.parametrize("headers, status", [
+    ({}, 200),                                                                      # Programm ohne Browser
+    ({"Sec-Fetch-Site": "same-origin", "Origin": "https://firma.example"}, 200),    # Proxy hat den Host geändert
+    ({"Sec-Fetch-Site": "cross-site", "Origin": "https://fremd.example"}, 403),
+    ({"Sec-Fetch-Site": "same-site", "Origin": "https://andere.firma.example"}, 403),
+    ({"Origin": "http://testserver"}, 200),                                         # http im internen Netz
+    ({"Origin": "http://firma.example", "X-Forwarded-Host": "firma.example"}, 200),
+    ({"Origin": "http://fremd.example"}, 403),
+    ({"Origin": "null"}, 403),
+])
+def test_foreign_sites_cannot_write(headers, status):
+    assert client.put("/api/criteria", json={"text": ""}, headers=headers).status_code == status
+
+
+def test_foreign_links_can_still_open_pages():
+    assert client.get("/healthz", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 200
+
+
+def test_json_without_content_type_is_rejected():
+    r = client.post("/api/reports", content=b'{"title": "Fremd"}')
+    assert r.status_code == 422

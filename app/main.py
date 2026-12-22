@@ -10,6 +10,7 @@ Aufbau:
   archive.py           Unterlagen aus ZIP-Archiven holen
   export.py, word.py   Ausgabedokumente als Word-Dateien in Ordnern (ZIP)
   report_html.py       Management-Bericht als HTML (Aussehen: templates/)
+  origin.py            Schreibzugriffe fremder Webseiten ablehnen
   extractor_client.py  Aufrufe an den Extractor-Microservice
   spotter_client.py    Eintrag in spotter-ARC anlegen
   static/              Oberfläche (Aussehen: static/css/theme.css)
@@ -19,12 +20,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 import extractor_client
 import tracing
 from api import legal, processing, reports, settings
 from llm import client as llm_client
+from origin import is_foreign
 from storage.settings import remove_old_llm_settings
 
 ROOT = Path(__file__).parent
@@ -50,6 +53,13 @@ async def no_stale_static(request, call_next):
     if not request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-cache"
     return response
+
+
+@app.middleware("http")
+async def no_foreign_writes(request, call_next):
+    if is_foreign(request.method, request.headers):
+        return JSONResponse({"detail": "Dieser Aufruf kam von einer anderen Webseite und wurde abgelehnt."}, 403)
+    return await call_next(request)
 
 
 @app.get("/healthz")
