@@ -10,7 +10,6 @@ import zipfile
 from pathlib import Path
 
 os.environ["DATA_DIR"] = tempfile.mkdtemp()
-os.environ["ADMIN_PASSWORD"] = "test"
 sys.path.insert(0, str(Path(__file__).parents[1] / "app"))
 
 import httpx
@@ -26,7 +25,6 @@ from llm import client as llm_client
 from passages import blocks, chunk, locate
 
 client = TestClient(main.app)
-client.post("/api/login", json={"user": "admin", "password": "test"})   # als Admin, die Prüfung selbst testet test_auth.py
 SECTIONS = [{"label": "Seite 1", "text": "Die Anfrage ist unver-\nbindlich und dient „nur“ der Information."},
             {"label": "Seite 2", "text": "Ein Zuschlag wird nicht erteilt."}]
 

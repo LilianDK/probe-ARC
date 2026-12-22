@@ -65,7 +65,7 @@
     </button>
   </div>
   <div class="top-actions">
-    <button id="admin-toggle" class="ghost" type="button"></button>
+    <button id="view-toggle" class="ghost" type="button"></button>
     <button id="roamer-toggle" class="ghost" type="button"></button>
     <button id="theme-toggle" class="ghost" type="button" aria-label="Farbmodus wechseln"></button>
   </div>
@@ -91,7 +91,7 @@
         <span class="acc-caret">▸</span> Kriterien für RFI und RFP <span id="criteria-state" class="acc-meta label">Standard</span>
       </button>
       <div id="criteria-box" class="acc-body" hidden>
-        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts den Admin-Modus einschalten.</p>
+        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts zur Admin-Sicht wechseln.</p>
         <p class="hint">Nach diesen Kriterien sucht die KI belegende Textstellen und stuft die Ausschreibung ein. Das Antwortformat ergänzt die App selbst. Änderungen gelten für alle Nutzer dieser Installation und ab der nächsten Auswertung.</p>
         <textarea id="criteria-text" data-prompt class="input mono prompt-text" rows="14" spellcheck="false" aria-label="Kriterien für RFI und RFP"></textarea>
         <div id="criteria-msg" class="msg"></div>
@@ -109,7 +109,7 @@
         <span class="acc-caret">▸</span> RFx-Anatomie und Prompts <span id="anatomy-count" class="badge">0</span>
       </button>
       <div id="anatomy-box" class="acc-body" hidden>
-        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts den Admin-Modus einschalten.</p>
+        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts zur Admin-Sicht wechseln.</p>
         <p class="hint">Jeder Teil wird zu einem Ordner mit eigenem Dokument. „Was gehört hinein“ steuert, welche Absätze der KI zugeordnet werden. Der Prompt bestimmt, wie sie den Teil zusammenfasst und deutet, der zweite, worauf sie beim Formulieren der Bieterfragen achtet. Mit einem Prüf-Prompt sucht sie zusätzlich ungünstige Ziffern, voreingestellt bei den Vertragsbedingungen. Quellenangaben und Antwortformat ergänzt die App selbst. Nach einer Prompt-Änderung lässt sich rechts unter „Anatomie“ der einzelne Teil neu erstellen.</p>
         <div id="anatomy-list"></div>
         <button id="anatomy-add" data-admin class="secondary" type="button">+ Teil hinzufügen</button>
@@ -142,7 +142,7 @@
         </div>
         <div id="legal-msg" class="msg"></div>
         <div id="legal-list"></div>
-        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts den Admin-Modus einschalten.</p>
+        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts zur Admin-Sicht wechseln.</p>
         <label class="label" for="legal-prompt">Prompt für den Abgleich</label>
         <textarea id="legal-prompt" data-prompt class="input mono prompt-text" rows="9" spellcheck="false"></textarea>
         <div id="legal-prompt-msg" class="msg"></div>
@@ -160,7 +160,7 @@
         <span class="acc-caret">▸</span> Management-Bericht
       </button>
       <div id="report-box" class="acc-body" hidden>
-        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts den Admin-Modus einschalten.</p>
+        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts zur Admin-Sicht wechseln.</p>
         <p class="hint">Der Bericht hat zwei Seiten zum Umblättern: die inhaltliche und die vertragliche Analyse. Jeder Bestandteil hat seinen eigenen Prompt. Ein leeres Feld stellt den Standard wieder her. Nach einer Änderung lässt sich der Bericht rechts unter „Überblick“ neu erstellen.</p>
         <div id="report-list"></div>
         <div id="report-msg" class="msg"></div>
@@ -232,21 +232,6 @@
 <dialog id="notes" class="notes" aria-labelledby="notes-title">
   <div class="notes-head"><h2 id="notes-title">Release Notes</h2><button id="notes-close" class="icon" type="button" aria-label="Schließen">✕</button></div>
   <div id="notes-body" class="notes-body"></div>
-</dialog>
-
-<dialog id="login" class="notes" aria-labelledby="login-title">
-  <div class="notes-head"><h2 id="login-title">Admin-Modus einschalten</h2><button id="login-close" class="icon" type="button" aria-label="Schließen">✕</button></div>
-  <form id="login-form" class="notes-body">
-    <p class="hint">Der Admin kann Prompts und Kriterien ändern. Ansehen können sie alle.</p>
-    <div class="form-grid">
-      <label for="login-user">Benutzername</label>
-      <input id="login-user" class="input" autocomplete="username" maxlength="200" required>
-      <label for="login-password">Passwort</label>
-      <input id="login-password" class="input" type="password" autocomplete="current-password" maxlength="1000" required>
-    </div>
-    <div id="login-msg" class="msg" role="alert"></div>
-    <div class="panel-foot"><span class="spacer"></span><button id="login-send" class="primary" type="submit">Anmelden</button></div>
-  </form>
 </dialog>
 
 <script type="module" src="js/main.js"></script>

@@ -45,6 +45,7 @@ selbstsignierten Zertifikaten. Nach einer Änderung `docker compose up -d` ausf�
    spotter-ARC verlinkt. Er liegt auch im heruntergeladenen ZIP. Jeder der 19 Bestandteile hat seinen eigenen, änderbaren Prompt.
 
 Teile, Zuordnung und Prompts sind unter **RFx-Anatomie und Prompts** änderbar, die Merkmale der Einstufung unter **Kriterien für RFI und RFP**.
+Ändern lassen sie sich nur in der Admin-Sicht. Umgeschaltet wird oben rechts, nach jedem Laden gilt die Nicht-Admin-Sicht, die alles nur anzeigt.
 Nach einer Prompt-Änderung lässt sich ein einzelner Teil neu erstellen.
 
 ## Grenzen
@@ -60,9 +61,10 @@ Nach einer Prompt-Änderung lässt sich ein einzelner Teil neu erstellen.
   ohne Nummer, die Fundstelle nennt dann nur die Überschrift.
 - Bei Aussagen in Zusammenfassung und Deutung ist geprüft, dass die Quelle existiert, nicht, ob die KI sie richtig deutet.
 - Ergebnisse liegen nur im Browser und sind nach dem Neuladen weg. Kriterien, Anatomie und Prompts liegen in `data/`.
-- Eine Anmeldung gibt es nur für den Admin, mit einem gemeinsamen Konto. Das ist eine bekannte Schwäche und nur für den Prototyp gedacht
-  (siehe [Prompts nur für den Admin](#prompts-nur-für-den-admin)). Einstellungen gelten für alle Nutzer der Installation. Prompts ändern darf nur der Admin
-  (siehe unten), Legal-Kommentare hochladen und entfernen dürfen alle.
+- Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.
+- **Bekannte Schwäche, für den Prototyp bewusst so gewählt:** Admin-Sicht und Nicht-Admin-Sicht trennen nur die Ansichten, sie sind kein Schutz.
+  Jeder kann ohne Passwort zur Admin-Sicht wechseln, der Server prüft keine Rolle, und es wird nicht festgehalten, wer einen Prompt geändert
+  hat. Vor einem produktiven Einsatz sollte die Rolle aus der Anmeldung der übergeordneten App kommen und auf dem Server geprüft werden.
 - spotter-ARC verlangt keine Anmeldung zum Anlegen. Seine Adresse steht in `SPOTTER_URL`, im Cluster unter `spotter.baseUrl`.
 - Bis Version 0.2.0 ließ sich die Verbindung in der Oberfläche speichern. Diese `data/llm.json` wird nicht mehr gelesen
   und beim Start gelöscht, weil sie einen API-Schlüssel im Klartext enthalten kann.
@@ -75,7 +77,7 @@ Nach einer Prompt-Änderung lässt sich ein einzelner Teil neu erstellen.
 pip install -r extractor/requirements.txt -r app/requirements.txt pytest
 python -m pytest tests
 (cd extractor && uvicorn main:app --port 8001) &
-(cd app && ADMIN_PASSWORD=test DATA_DIR=../data LLM_BASE_URL=http://localhost:11434/v1 uvicorn main:app --port 8765 --reload)
+(cd app && DATA_DIR=../data LLM_BASE_URL=http://localhost:11434/v1 uvicorn main:app --port 8765 --reload)
 ```
 
 Der Code ist nach Aufgaben geordnet:
@@ -105,19 +107,8 @@ GitHub Actions erneuert sie nach jedem Bau auf `main`. In Python-Pakete fest ein
 
 Chart: `charts/probe-arc`, Argo CD: `argocd/application.yaml`. GitHub Actions baut die Images bei Push auf `main`, lädt sie zu Docker Hub
 und trägt den Tag in die Values ein. Nötig sind das Repository, die Secrets `DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` und
-optional das Kubernetes-Secret `probe-arc-secrets` (`ADMIN_USER`, `ADMIN_PASSWORD`, `LLM_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`). Adresse und Modell stehen in den Values unter `llm`.
+optional das Kubernetes-Secret `probe-arc-secrets` (`LLM_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`). Adresse und Modell stehen in den Values unter `llm`.
 Eine Auswertung schickt viele einzelne Anfragen. Das Zeitlimit der Plattform muss für eine einzelne LLM-Antwort reichen.
-
-### Prompts nur für den Admin
-
-Alle sehen die Prompts, ändern kann sie nur der Admin. Das gilt für RFx-Anatomie, Kriterien, Legal-Abgleich und Bericht. Oben rechts schaltet
-der Admin den Admin-Modus mit Benutzername und Passwort ein und wieder aus. Beides steht als `ADMIN_USER` (Standard `admin`) und
-`ADMIN_PASSWORD` im Kubernetes-Secret, bei Docker Compose in der `.env`. Nach einer Änderung die App neu starten. Ohne Passwort kann niemand
-Prompts ändern. Die Anmeldung gilt acht Stunden, höchstens bis zum Neustart der App. Nach fünf Fehlversuchen ist sie eine Minute gesperrt.
-
-**Bekannte Schwäche, für den Prototyp bewusst so gewählt:** Es gibt nur ein gemeinsames Admin-Konto. Das Passwort steht als Klartext in der
-Konfiguration der App, es gibt keinen zweiten Faktor, und die App hält nicht fest, wer einen Prompt geändert hat. Für den Prototyp reicht das.
-Vor einem produktiven Einsatz sollte eine zentrale Anmeldung mit persönlichen Konten und Rollen an diese Stelle treten.
 
 ## Lizenz
 

@@ -1,7 +1,6 @@
 ## 0.4.1 (22.12.2026)
-- Nur der Admin kann Prompts und Kriterien ändern, alle anderen sehen sie weiterhin
-- Der Admin-Modus lässt sich oben rechts mit Benutzername und Passwort ein- und wieder ausschalten
-- Bekannte Schwäche: ein gemeinsames Admin-Konto ohne zweiten Faktor. Für den Prototyp reicht das, vor einem produktiven Einsatz sollte es ersetzt werden.
+- Zwei Sichten, umschaltbar oben rechts: Nicht-Admin (Standard) sieht Prompts und Kriterien, Admin kann sie auch ändern
+- Bekannte Schwäche: Der Wechsel geht ohne Passwort und ist kein Schutz. Für den Prototyp reicht das.
 
 ## 0.3.6 (22.12.2026)
 - Schreibende Aufrufe von fremden Webseiten werden abgelehnt
@@ -98,6 +97,7 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 - **K2 Müllroboter:** Als Nutzer der Anwendung möchte ich den Müllroboter im Hintergrund ausschalten können, damit er mich nicht ablenkt. Fertig, wenn die Wahl im Browser gemerkt wird.
 - **K3 Version und Neuerungen:** Als Nutzer der Anwendung möchte ich Version und Release Notes sehen, damit ich weiß, was sich geändert hat. Fertig, wenn die Version oben steht und das Info-Symbol die Release Notes öffnet.
 - **K4 Aufgeklappte Bereiche:** Als Nutzer der Anwendung möchte ich Einstellungen auf- und zuklappen, damit die Seite übersichtlich bleibt. Fertig, wenn der Zustand nach dem Neuladen gleich ist.
+- **K5 Zwei Sichten:** Als Admin möchte ich Prompts und Kriterien nur in einer eigenen Sicht ändern, damit sie niemand aus Versehen ändert. Fertig, wenn nach jedem Laden die Nicht-Admin-Sicht gilt, sie alles anzeigt, aber nichts ändern lässt, und ich oben rechts wechseln kann.
 
 ## L. Betrieb
 - **L1 Lokales Sprachmodell:** Als Betrieb möchte ich ein eigenes Sprachmodell über eine OpenAI-kompatible Schnittstelle anbinden, damit wir selbst bestimmen, wohin Dokumentinhalte gehen. Fertig, wenn Adresse, Modell, Schlüssel, Zeitlimit und Paketgröße in der Konfiguration stehen und nicht in der Oberfläche änderbar sind.
@@ -107,9 +107,8 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 - **L5 Bereitstellen:** Als Betrieb möchte ich die Anwendung mit Docker Compose oder im Kubernetes-Cluster betreiben, damit sie in unsere Umgebung passt. Fertig, wenn Images bei jeder Code-Änderung auf main gebaut werden, Argo CD sie übernehmen kann und die Anwendung auch unter einem Unterpfad läuft.
 - **L6 KI-Aufrufe nachverfolgen:** Als Betrieb möchte ich KI-Aufrufe wahlweise in Langfuse aufzeichnen, damit ich Dauer und Fehler auswerten kann. Fertig, wenn es ohne Schlüssel ausgeschaltet ist und sich Prompts, Dokumenttexte und Antworten ausblenden lassen.
 
-- **L7 Prompts schützen:** Als Admin möchte ich als Einziger Prompts und Kriterien ändern, damit die Auswertungen für alle verlässlich bleiben. Fertig, wenn alle anderen sie sehen, aber weder in der Oberfläche noch über die Schnittstelle ändern können, und wenn ich den Admin-Modus mit Benutzername und Passwort ein- und ausschalten kann.
 
 ## Bewusst nicht enthalten
-- Keine getrennten Daten je Person, eine Anmeldung gibt es nur für den Admin. Einstellungen und Legal-Einwände gelten für alle Nutzer der Installation.
+- Keine Anmeldung und keine getrennten Daten je Person. Die Admin-Sicht ist kein Zugriffsschutz. Einstellungen und Legal-Einwände gelten für alle Nutzer der Installation.
 - Keine Texterkennung für eingescannte PDFs, keine alten Formate (.doc, .xls), keine Sprechblasen-Kommentare aus Word.
 - Ergebnisse werden nicht dauerhaft gespeichert. Nach dem Neuladen der Seite sind sie weg, nur abgelegte Berichte bleiben.

@@ -29,10 +29,6 @@ SPOTTER_URL = os.getenv("SPOTTER_URL", "").rstrip("/")
 SPOTTER_PUBLIC_URL = os.getenv("SPOTTER_PUBLIC_URL", "").rstrip("/")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
 
-# Admin-Anmeldung in der Oberfläche, nur der Admin darf Prompts ändern (auth.py). Ohne Passwort kann niemand ändern
-ADMIN_USER = os.getenv("ADMIN_USER", "").strip() or "admin"
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
-
 # Langfuse-Tracing (optional; aktiv, sobald Public und Secret Key gesetzt sind)
 LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY", "")
 LANGFUSE_SECRET_KEY = os.getenv("LANGFUSE_SECRET_KEY", "")

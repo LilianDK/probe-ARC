@@ -3,7 +3,7 @@
 export const VERDICTS = { RFI: "eher RFI", RFP: "eher RFP", unklar: "nicht eindeutig" };
 
 export const state = {
-  me: { admin: false },                  // Admin-Modus an? Nur dann lassen sich Prompts ändern
+  admin: false,                          // Sicht: Admin kann Prompts ändern, Standard ist Nicht-Admin (panels/access.js)
   criteria: { text: "", default: "" },   // Kriterien für RFI und RFP
   anatomy: [],                           // Teile der RFx-Anatomie: {id, name, description, prompt, question_prompt, review_prompt}
   legal: { prompt: "", default: "", organisations: [] },   // frühere Legal-Kommentare

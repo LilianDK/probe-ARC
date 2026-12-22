@@ -25,8 +25,7 @@ langfuse:
   baseUrl: ""
   environment: default
   logContent: "true"
-# Optionales Secret mit ADMIN_USER, ADMIN_PASSWORD, LLM_API_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY.
-# Ohne ADMIN_PASSWORD kann niemand Prompts ändern. Ohne ADMIN_USER heißt der Admin „admin“.
+# Optionales Secret mit LLM_API_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY.
 # Wird von Hand angelegt (README), weil das Repo öffentlich ist. Fehlt es, läuft die App ohne diese Werte.
 existingSecret: probe-arc-secrets
 # Adresse von probe-ARC für andere, für den Link zum Management-Bericht in spotter-ARC

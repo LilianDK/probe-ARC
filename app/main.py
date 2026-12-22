@@ -4,7 +4,6 @@ Aufbau:
   api/                 Schnittstellen: Einstellungen, Verarbeitung, Legal-Kommentare, Berichte
   llm/                 Aufgaben für das lokale Sprachmodell
   storage/             Dateien im Datenordner
-  auth.py              Admin-Anmeldung, nur der Admin darf Prompts ändern
   defaults.py          Standardtexte: Kriterien, Anatomie-Teile und Prompts
   passages.py          Text in Abschnitte teilen, Zitate am Original prüfen
   archive.py           Unterlagen aus ZIP-Archiven holen
