@@ -77,7 +77,10 @@ python -m pytest tests
 ```
 
 `tools/mock_llm.py` ersetzt das LLM beim Ausprobieren der Oberfläche. Das Aussehen steht in `app/static/css/theme.css`.
-Die Versionsnummer steht in `app/VERSION` und wird bei jeder Änderung hochgezählt.
+Der Müllroboter im Hintergrund steckt in `app/static/css/roamer.css` und lässt sich oben rechts ausschalten.
+Die Versionsnummer steht in `app/VERSION` und wird bei jeder Änderung hochgezählt. Die Release Notes hinter dem Info-Symbol stehen in
+`app/static/release-notes.md` und lassen sich direkt auf GitHub bearbeiten: `## Überschrift`, darunter Punkte mit `- `. Nach dem Speichern auf
+`main` baut GitHub neue Images.
 
 ## Kubernetes
 

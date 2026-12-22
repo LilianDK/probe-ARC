@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import zipfile
@@ -257,6 +258,11 @@ def test_llm_connection_comes_only_from_environment():
     (Path(config.DATA_DIR) / "llm.json").write_text('{"base_url": "http://alt/v1", "model": "alt", "api_key": "geheim"}')
     health = client.get("/api/health")
     assert health.json()["llm_base_url"] == config.LLM_BASE_URL and "geheim" not in health.text
+
+
+def test_icons_are_served_with_relative_paths():
+    links = re.findall(r'<link rel="[^"]*icon" href="([^"]+)"', client.get("/").text)
+    assert len(links) == 3 and all(not x.startswith("/") and client.get(f"/{x}").status_code == 200 for x in links)
 
 
 def test_old_llm_file_is_removed_on_start():

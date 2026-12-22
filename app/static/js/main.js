@@ -9,10 +9,13 @@ import { initReport } from "./report.js";
 import { initUpload } from "./upload.js";
 import { initResults, renderResults } from "./results.js";
 import { initViewer } from "./viewer.js";
-import { initTheme } from "./settings.js";
+import { initRoamer, initTheme } from "./settings.js";
+import { initNotes } from "./notes.js";
 import { checkHealth } from "./health.js";
 
 initTheme();
+initRoamer();
+initNotes();
 initCriteria();
 initAnatomy();
 initLegal();

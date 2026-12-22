@@ -331,7 +331,7 @@ def get_report(report_id: str):
     if file is None:
         raise HTTPException(404, "Diesen Bericht gibt es nicht.")
     return FileResponse(file, media_type="text/html", headers={
-        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'",
+        "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'",
         "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex"})
 
 

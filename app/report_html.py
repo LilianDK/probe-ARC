@@ -1,9 +1,13 @@
 """Aussehen des Management-Berichts: eine HTML-Datei ohne externe Bestandteile, zwei Seiten zum Umblättern."""
+import base64
 import re
 from html import escape
+from pathlib import Path
 
 from models import ReportItem, ReportRequest
 
+# Icon steckt in der Datei, damit der Bericht auch ohne die App vollständig ist
+ICON = base64.b64encode((Path(__file__).parent / "static/img/favicon.svg").read_bytes()).decode()
 VERDICTS = {"RFI": "eher RFI", "RFP": "eher RFP"}
 
 CSS = """
@@ -162,7 +166,7 @@ def render(req: ReportRequest) -> str:
         f'„{escape(" ".join(x.text.split()))}“</div>' for x in req.passages if x.number in used)
     return (
         '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        f'<meta name="robots" content="noindex"><title>{escape(req.title)}</title><style>{CSS}</style></head><body>'
+        f'<meta name="robots" content="noindex"><title>{escape(req.title)}</title><link rel="icon" href="data:image/svg+xml;base64,{ICON}"><style>{CSS}</style></head><body>'
         '<main class="stage"><div class="sheet">'
         f'<article class="page">{_head(req, "Inhaltliche Analyse")}<div class="body">{_content(req)}</div>{_foot(1)}</article>'
         f'<article class="page back">{_head(req, "Vertragliche Analyse")}<div class="body">{_contract(req)}</div>{_foot(2)}</article>'

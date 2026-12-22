@@ -1,0 +1,78 @@
+/* Müllroboter im Hintergrund: fährt von links herein, kippt seine Mulde aus und fährt weiter.
+   Breite Bildschirme: in der freien Zeile neben der Überschrift. Schmale: am unteren Rand.
+   Liegt hinter allen Inhalten und nimmt keine Klicks an. Steht still, wenn er ausgeschaltet ist
+   oder das System weniger Bewegung verlangt. */
+
+.roamer {
+  --outline: #0b1f3d;
+  --lap: 36s;                 /* Dauer einer Runde */
+  --stop: 62vw;               /* hier wird abgekippt */
+  position: absolute; inset: var(--topbar-height) 0 auto; height: 86px; z-index: -1;
+  overflow: hidden; pointer-events: none; opacity: 0.6;
+}
+.roamer svg { position: absolute; left: 0; bottom: 2px; overflow: visible; }
+.roamer svg * { stroke: var(--outline); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.roamer path { fill: none; }
+.roamer .orange { fill: var(--hit); }
+.roamer .blue { fill: #3b82e6; }
+.roamer .white { fill: #fff; }
+.roamer .load, .roamer .junk > * { fill: #b9c6d9; }
+.roamer .junk > path { fill: none; }
+.roamer .track { fill: #5b6b82; }
+.roamer .tread { fill: none; stroke: #dde4ee; stroke-width: 3; stroke-dasharray: 5 6; }
+.roamer .wheel { fill: #dde4ee; }
+:root[data-theme="dark"] .roamer { --outline: #8ea3c0; opacity: 0.75; }
+:root[data-theme="dark"] .roamer .white { fill: #23406f; }
+:root[data-theme="dark"] .roamer .track, :root[data-theme="dark"] .roamer .load, :root[data-theme="dark"] .roamer .junk > :not(path) { fill: #3a5a8c; }
+.roamer .glint { fill: #fff; stroke: none; }
+
+.roamer-bot { width: 100px; height: auto; transform: translateX(var(--stop)); }
+.roamer-heap { width: 46px; height: auto; margin-left: calc(var(--stop) - 34px); opacity: 0; }
+.bot-bin { transform-origin: 16px 64px; }
+.bot-head { transform-origin: 86px 32px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .roamer-bot { animation: bot-drive var(--lap) linear infinite; }
+  .bot-body { animation: bot-bump 0.5s ease-in-out infinite alternate; }
+  .bot-bin { animation: bot-tip var(--lap) ease-in-out infinite; }
+  .bot-bin .load { animation: bot-load var(--lap) linear infinite; }
+  .bot-head { animation: bot-look var(--lap) ease-in-out infinite; }
+  .roamer .tread { animation: bot-tread var(--lap) linear infinite; }
+  .roamer-heap { animation: heap-fade var(--lap) linear infinite; }
+  .junk { animation: junk-fall var(--lap) ease-in infinite; }
+  .j2 { animation-name: junk-fall-2; }
+  .j3 { animation-name: junk-fall-3; }
+}
+.roamer.off { display: none; }
+
+@keyframes bot-drive {
+  0% { transform: translateX(-150px); }
+  26%, 52% { transform: translateX(var(--stop)); }
+  95%, 100% { transform: translateX(calc(100vw + 20px)); }
+}
+@keyframes bot-tread {   /* ganze Vielfache von 11 = Länge eines Kettenglieds */
+  0% { stroke-dashoffset: 0; }
+  26%, 52% { stroke-dashoffset: -484; }
+  95%, 100% { stroke-dashoffset: -1584; }
+}
+@keyframes bot-bump { from { transform: translateY(0); } to { transform: translateY(-1px); } }
+@keyframes bot-tip {
+  0%, 30% { transform: rotate(0); }
+  35%, 42% { transform: rotate(-62deg); }
+  48%, 100% { transform: rotate(0); }
+}
+@keyframes bot-load { 0%, 34% { opacity: 1; } 35%, 97% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes bot-look {
+  0%, 27% { transform: rotate(0); }
+  31%, 44% { transform: rotate(-12deg); }
+  49%, 100% { transform: rotate(0); }
+}
+@keyframes heap-fade { 0%, 33% { opacity: 0; } 33.5%, 82% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes junk-fall { 0%, 33.5% { transform: translate(14px, -34px) rotate(-30deg); } 36%, 100% { transform: none; } }
+@keyframes junk-fall-2 { 0%, 34.5% { transform: translate(6px, -34px) rotate(40deg); } 37%, 100% { transform: none; } }
+@keyframes junk-fall-3 { 0%, 35.5% { transform: translate(8px, -28px); } 38%, 100% { transform: none; } }
+
+@media (max-width: 1100px) {
+  .roamer { --stop: 34vw; position: fixed; inset: auto 0 0; }
+  .layout { padding-bottom: 100px; }   /* freier Streifen, damit er am Seitenende ganz zu sehen ist */
+}

@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>probe-ARC</title>
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="img/favicon.svg" sizes="any" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <script>
     // Unterpfad-Betrieb (z. B. hinter einem Proxy unter /probe-arc): Alle Pfade in der App sind relativ.
     // Ohne abschließenden Schrägstrich würden sie gegen den Elternpfad aufgelöst (/css/… statt /probe-arc/css/…).
@@ -25,14 +28,46 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/roamer.css">
 </head>
 <body>
+<!-- Hintergrund: ein kleiner Müllroboter fährt vorbei und kippt seine Mulde aus (css/roamer.css) -->
+<div class="roamer" aria-hidden="true">
+  <svg class="roamer-heap" viewBox="0 0 60 60" width="60" height="60">
+    <g class="junk j1"><rect x="8" y="46" width="16" height="13" rx="1"/><path d="M8 50 H24"/></g>
+    <g class="junk j2"><rect x="33" y="43" width="10" height="16" rx="2"/><path d="M33 47 H43 M33 55 H43"/></g>
+    <g class="junk j3"><circle cx="28" cy="40" r="7"/><path d="M24 38 L29 42 L32 37"/></g>
+  </svg>
+  <svg class="roamer-bot" viewBox="0 0 130 100" width="130" height="100">
+    <g class="bot-body">
+      <g class="bot-bin">
+        <rect x="18" y="26" width="15" height="14" rx="1" class="load"/><circle cx="42" cy="32" r="8" class="load"/><rect x="50" y="22" width="9" height="18" rx="2" class="load"/>
+        <path d="M6 36 H66 L62 64 H16 Z" class="orange"/><path d="M12 44 H64"/>
+      </g>
+      <rect x="18" y="64" width="86" height="10" rx="3" class="blue"/>
+      <rect x="72" y="42" width="30" height="24" rx="4" class="white"/><path d="M78 49 H90 M78 55 H86"/>
+      <path d="M102 52 L114 58 L120 52 M114 58 L120 63"/>
+      <path d="M86 42 V32"/>
+      <g class="bot-head"><rect x="68" y="10" width="42" height="22" rx="7" class="white"/><circle cx="98" cy="21" r="7" class="blue"/><circle cx="100" cy="19" r="2" class="glint"/><path d="M78 10 V3"/><circle cx="78" cy="3" r="2" class="orange"/></g>
+    </g>
+    <rect x="14" y="74" width="92" height="24" rx="12" class="track"/>
+    <rect x="14" y="74" width="92" height="24" rx="12" class="tread"/>
+    <circle cx="28" cy="86" r="6" class="wheel"/><circle cx="50" cy="86" r="6" class="wheel"/><circle cx="71" cy="86" r="6" class="wheel"/><circle cx="92" cy="86" r="6" class="wheel"/>
+  </svg>
+</div>
+
 <header class="topbar">
   <div class="brand">
     <span class="brand-name">probe-ARC</span>
     <span id="version" class="version"></span>
+    <button id="notes-open" class="info" type="button" aria-label="Release Notes öffnen" title="Release Notes">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M8 7.2 V11.6 M8 4.6 V4.7"/></svg>
+    </button>
   </div>
-  <button id="theme-toggle" class="ghost" type="button" aria-label="Farbmodus wechseln"></button>
+  <div class="top-actions">
+    <button id="roamer-toggle" class="ghost" type="button"></button>
+    <button id="theme-toggle" class="ghost" type="button" aria-label="Farbmodus wechseln"></button>
+  </div>
 </header>
 
 <main class="layout">
@@ -187,6 +222,12 @@
   <div id="pane-doc" class="pane doc" role="tabpanel" hidden></div>
 </aside>
 </main>
+
+<!-- Inhalt kommt aus release-notes.md -->
+<dialog id="notes" class="notes" aria-labelledby="notes-title">
+  <div class="notes-head"><h2 id="notes-title">Release Notes</h2><button id="notes-close" class="icon" type="button" aria-label="Schließen">✕</button></div>
+  <div id="notes-body" class="notes-body"></div>
+</dialog>
 
 <script type="module" src="js/main.js"></script>
 </body>

@@ -181,3 +181,14 @@ button.ref:hover { text-decoration: underline; }
 .acc-body > label.label { display: block; margin: var(--space-4) 0 var(--space-2); }
 #report-list > .label { display: block; margin: var(--space-4) 0 var(--space-2); }
 .part-edit > label:first-child { margin-top: 0; margin-bottom: var(--space-1); color: var(--text); }
+
+/* ---------- Release Notes ---------- */
+.notes { width: min(560px, calc(100vw - 32px)); max-height: 80vh; padding: 0; color: var(--text); background: var(--surface); border: var(--border-width) solid var(--line); border-radius: var(--radius-md); }
+.notes[open] { display: flex; flex-direction: column; }
+.notes::backdrop { background: rgba(6, 18, 42, 0.5); }
+.notes-head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-5); border-bottom: var(--border-width) solid var(--line); }
+.notes-head h2 { margin: 0; font-size: var(--text-lg); color: var(--heading); }
+.notes-body { overflow: auto; padding: var(--space-2) var(--space-5) var(--space-5); font-size: var(--text-md); }
+.notes-body h3 { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-md); color: var(--heading); }
+.notes-body ul { margin: 0; padding-left: var(--space-5); }
+.notes-body a { color: var(--link); }
