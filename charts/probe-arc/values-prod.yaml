@@ -8,7 +8,7 @@ image:
     repository: docker.io/schiggyldk/probe-arc-app
   extractor:
     repository: docker.io/schiggyldk/probe-arc-extractor
-  tag: sha-e9680fd
+  tag: sha-d0ca104
 llm:
   baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
   model: gemma4
