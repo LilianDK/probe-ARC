@@ -1,6 +1,6 @@
 # Baut die beiden Images und lädt sie auf Docker Hub hoch.
 # Einmalig in GitHub unter Settings > Secrets and variables > Actions anlegen:
-#   DOCKERHUB_USERNAME  Docker-Hub-Benutzername
+#   DOCKERHUB_USERNAME  Docker-Hub-Benutzername (optional, sonst gilt der Wert unter env)
 #   DOCKERHUB_TOKEN     Docker-Hub-Zugriffstoken (Account Settings > Personal access tokens, Recht "Read & Write")
 # Läuft bei jedem Push auf main (Tags "latest" und "sha-xxxxxxx") und bei Versions-Tags wie v1.1.0 (Tag "1.1.0").
 # Danach schreibt er Image-Namen und Tag in charts/probe-arc/values-prod.yaml -> Argo CD synct (GitOps).
@@ -19,6 +19,10 @@ on:
 permissions:
   contents: write    # um den Image-Tag in values-prod.yaml zurückzuschreiben
 
+env:
+  # Der Name ist kein Geheimnis: Secret oder Variable DOCKERHUB_USERNAME geht vor, sonst gilt dieser Wert
+  DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USERNAME || vars.DOCKERHUB_USERNAME || 'schiggyldk' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,14 +38,14 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ env.DOCKERHUB_USER }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Tags bestimmen
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME || 'probe-arc' }}/probe-arc-${{ matrix.service }}
+          images: ${{ env.DOCKERHUB_USER }}/probe-arc-${{ matrix.service }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
@@ -66,7 +70,7 @@ jobs:
       - name: Image-Tag in values.yaml und values-prod.yaml aktualisieren
         env:
           CHART: charts/probe-arc
-          REPO: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/probe-arc
+          REPO: docker.io/${{ env.DOCKERHUB_USER }}/probe-arc
         run: |
           export TAG="sha-${GITHUB_SHA::7}" APP="${REPO}-app" EXTRACTOR="${REPO}-extractor"
           for f in "$CHART/values.yaml" "$CHART/values-prod.yaml"; do
