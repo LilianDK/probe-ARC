@@ -86,7 +86,6 @@ tbody tr.selected { background: var(--input); box-shadow: inset var(--accent-bar
 td.id { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--muted); white-space: nowrap; }
 td.file strong { display: block; }
 td.file .sub { font-size: var(--text-sm); color: var(--link); }
-.method-tag { margin-left: var(--space-1); padding: 0 var(--space-1); border: var(--border-width) solid var(--line); border-radius: 3px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
 .status-note { display: block; margin-top: 2px; font-size: var(--text-xs); font-style: italic; color: var(--muted); }
 
 /* ---------- Ansicht rechts: Einstufung, Anatomie, Dokument ---------- */

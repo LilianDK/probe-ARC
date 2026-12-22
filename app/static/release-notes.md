@@ -1,3 +1,6 @@
+## 0.3.4 (22.12.2026)
+- Code neu aufgeteilt und aufgeräumt. Oberfläche, Prompts und Ergebnisse bleiben gleich.
+
 ## 0.3.3 (22.12.2026)
 - Neues Symbol im Browser-Tab: der Müllroboter im selben Stil wie firefly-ARC
 

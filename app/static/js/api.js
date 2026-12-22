@@ -16,53 +16,72 @@ function detailText(detail) {
 }
 
 const json = (method, data) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+const post = (path, data) => request(path, json("POST", data));
+const put = (path, data) => request(path, json("PUT", data));
+const remove = (path) => request(path, { method: "DELETE" });
 
-function form(file) {
-  const fd = new FormData();
-  fd.append("file", file);
-  return { method: "POST", body: fd };
+function upload(path, file) {
+  const body = new FormData();
+  body.append("file", file);
+  return request(path, { method: "POST", body });
+}
+
+/** Antwort als Datei statt als JSON. */
+async function download(path, data, errorText) {
+  const r = await fetch(path, json("POST", data));
+  if (!r.ok) throw new Error(errorText(r.status));
+  return r;
 }
 
 export const api = {
+  // Status
   health: () => request("api/health"),
-  getCriteria: () => request("api/criteria"),
-  saveCriteria: (text) => request("api/criteria", json("PUT", { text })),
-  getAnatomy: () => request("api/anatomy"),
-  saveAnatomy: (parts) => request("api/anatomy", json("PUT", parts)),
-  resetAnatomy: () => request("api/anatomy", { method: "DELETE" }),
-  unzip: (file) => request("api/unzip", form(file)),
-  extract: (file) => request("api/extract", form(file)),
-  signals: (document, sections) => request("api/signals", json("POST", { document, sections })),
-  classify: (name, signals) => request("api/classify", json("POST", { name, signals })),
-  assign: (document, sections, parts) => request("api/assign", json("POST", { document, sections, parts })),
-  writePart: (name, verdict, part, passages) => request("api/part", json("POST", { name, verdict, part, passages })),
-  mergePart: (name, verdict, part, results) => request("api/part/merge", json("POST", { name, verdict, part, results })),
-  review: (name, verdict, part, passages) => request("api/review", json("POST", { name, verdict, part, passages })),
-  getLegal: () => request("api/legal"),
-  saveLegalPrompt: (text) => request("api/legal/prompt", json("PUT", { text })),
-  extractLegal: (file) => request("api/legal/extract", form(file)),
-  legalPoints: (document, sections) => request("api/legal/points", json("POST", { document, sections })),
-  addLegal: (organisation, name, points) => request("api/legal/documents", json("POST", { organisation, name, points })),
-  removeLegal: (id) => request(`api/legal/documents/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  predict: (name, part, passages, points) => request("api/legal/predict", json("POST", { name, part, passages, points })),
-  questions: (name, verdict, part, passages, known) => request("api/questions", json("POST", { name, verdict, part, passages, known })),
-  mergeQuestions: (name, part, questions) => request("api/questions/merge", json("POST", { name, part, questions })),
-  overview: (name, verdict, points, passages) => request("api/overview", json("POST", { name, verdict, points, passages })),
-  getReportPrompts: () => request("api/report/prompts"),
-  saveReportPrompts: (prompts) => request("api/report/prompts", json("PUT", prompts)),
-  collectAnalysis: (name, kind, passages) => request("api/report/collect", json("POST", { name, kind, passages })),
-  condense: (name, key, items, passages) => request("api/report/condense", json("POST", { name, key, items, passages })),
-  saveReport: (data) => request("api/reports", json("POST", data)),
-  async previewReport(data) {
-    const r = await fetch("api/report", json("POST", data));
-    if (!r.ok) throw new Error(`Der Bericht konnte nicht erstellt werden (${r.status}).`);
-    return r.blob();
-  },
-  createSpotter: (entry) => request("api/spotter", json("POST", entry)),
 
+  // Einstellungen
+  getCriteria: () => request("api/criteria"),
+  saveCriteria: (text) => put("api/criteria", { text }),
+  getAnatomy: () => request("api/anatomy"),
+  saveAnatomy: (parts) => put("api/anatomy", parts),
+  resetAnatomy: () => remove("api/anatomy"),
+
+  // Unterlagen
+  unzip: (file) => upload("api/unzip", file),
+  extract: (file) => upload("api/extract", file),
+
+  // Auswertung
+  signals: (document, sections) => post("api/signals", { document, sections }),
+  classify: (name, signals) => post("api/classify", { name, signals }),
+  assign: (document, sections, parts) => post("api/assign", { document, sections, parts }),
+  writePart: (name, verdict, part, passages) => post("api/part", { name, verdict, part, passages }),
+  mergePart: (name, verdict, part, results) => post("api/part/merge", { name, verdict, part, results }),
+  review: (name, verdict, part, passages) => post("api/review", { name, verdict, part, passages }),
+  questions: (name, verdict, part, passages, known) => post("api/questions", { name, verdict, part, passages, known }),
+  mergeQuestions: (name, part, questions) => post("api/questions/merge", { name, part, questions }),
+  overview: (name, verdict, points, passages) => post("api/overview", { name, verdict, points, passages }),
+
+  // Frühere Legal-Kommentare
+  getLegal: () => request("api/legal"),
+  saveLegalPrompt: (text) => put("api/legal/prompt", { text }),
+  extractLegal: (file) => upload("api/legal/extract", file),
+  legalPoints: (document, sections) => post("api/legal/points", { document, sections }),
+  addLegal: (organisation, name, points) => post("api/legal/documents", { organisation, name, points }),
+  removeLegal: (id) => remove(`api/legal/documents/${encodeURIComponent(id)}`),
+  predict: (name, part, passages, points) => post("api/legal/predict", { name, part, passages, points }),
+
+  // Management-Bericht
+  getReportPrompts: () => request("api/report/prompts"),
+  saveReportPrompts: (prompts) => put("api/report/prompts", prompts),
+  collectAnalysis: (name, kind, passages) => post("api/report/collect", { name, kind, passages }),
+  condense: (name, key, items, passages) => post("api/report/condense", { name, key, items, passages }),
+  saveReport: (data) => post("api/reports", data),
+  async previewReport(data) {
+    return (await download("api/report", data, (status) => `Der Bericht konnte nicht erstellt werden (${status}).`)).blob();
+  },
+
+  // Ergebnis weitergeben
+  createSpotter: (entry) => post("api/spotter", entry),
   async exportZip(data) {
-    const r = await fetch("api/export", json("POST", data));
-    if (!r.ok) throw new Error(`Export fehlgeschlagen (${r.status})`);
+    const r = await download("api/export", data, (status) => `Export fehlgeschlagen (${status})`);
     const name = (r.headers.get("Content-Disposition") || "").match(/filename="(.+)"/)?.[1] || "rfx-anatomie.zip";
     return { blob: await r.blob(), name };
   },

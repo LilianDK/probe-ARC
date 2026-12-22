@@ -76,6 +76,20 @@ python -m pytest tests
 (cd app && DATA_DIR=../data LLM_BASE_URL=http://localhost:11434/v1 uvicorn main:app --port 8765 --reload)
 ```
 
+Der Code ist nach Aufgaben geordnet:
+
+| Ort | Inhalt |
+| --- | --- |
+| `app/api/` | Schnittstellen der App, getrennt nach Einstellungen, Verarbeitung, Legal-Kommentaren und Berichten |
+| `app/llm/` | je Aufgabe an das Sprachmodell eine Datei mit Anfrage, Antwortformat und Prüfung der Antwort |
+| `app/storage/` | alles, was in `data/` gespeichert wird |
+| `app/defaults.py` | Standardtexte: Kriterien, Anatomie-Teile und alle Prompts, die in der Oberfläche änderbar sind |
+| `app/templates/` | Aussehen und Umblättern des Management-Berichts |
+| `app/static/js/panels/` | aufklappbare Bereiche links |
+| `app/static/js/analysis/` | Ablauf einer Auswertung |
+| `app/static/js/viewer/` | Ansicht rechts, je Reiter eine Datei |
+| `extractor/` | Text aus PDF, Word, Excel und Textdateien auslesen |
+
 `tools/mock_llm.py` ersetzt das LLM beim Ausprobieren der Oberfläche. Das Aussehen steht in `app/static/css/theme.css`.
 Der Müllroboter im Hintergrund steckt in `app/static/css/roamer.css` und lässt sich oben rechts ausschalten.
 Die Versionsnummer steht in `app/VERSION` und wird bei jeder Änderung hochgezählt. Die Release Notes hinter dem Info-Symbol stehen in

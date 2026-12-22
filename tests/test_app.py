@@ -1,4 +1,5 @@
 """Tests ohne echtes LLM: python -m pytest tests"""
+import asyncio
 import io
 import json
 import os
@@ -243,6 +244,20 @@ def test_errors_distinguish_outage_from_bad_answer(monkeypatch):
     assert client.post("/api/signals", json=body).status_code == 422
 
 
+def test_llm_client_falls_back_to_plain_json_mode(monkeypatch):
+    formats = []
+
+    def handle(request):
+        formats.append(json.loads(request.content)["response_format"]["type"])
+        if formats[-1] == "json_schema":
+            return httpx.Response(400, json={"error": "unbekannt"})
+        return httpx.Response(200, json={"choices": [{"message": {"content": '<think>{"x": 0}</think>```json\n{"a": 1}\n```'}}]})
+    real = httpx.AsyncClient
+    monkeypatch.setattr(llm_client.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handle), **{**kw, "verify": True}))
+    assert asyncio.run(llm_client.ask("test", "system", "user", {})) == {"a": 1}
+    assert formats == ["json_schema", "json_object"]
+
+
 def test_anatomy_can_be_changed_and_reset():
     parts = client.get("/api/anatomy").json()
     parts[0]["prompt"] = "Neu"
@@ -263,6 +278,16 @@ def test_llm_connection_comes_only_from_environment():
 def test_icons_are_served_with_relative_paths():
     links = re.findall(r'<link rel="[^"]*icon" href="([^"]+)"', client.get("/").text)
     assert len(links) == 3 and all(not x.startswith("/") and client.get(f"/{x}").status_code == 200 for x in links)
+
+
+def test_every_script_import_is_served():
+    root = Path(main.__file__).parent / "static"
+    scripts = list((root / "js").rglob("*.js"))
+    imports = [(f, x) for f in scripts for x in re.findall(r'^import .*? from "([^"]+)"', f.read_text(encoding="utf-8"), re.M)]
+    assert len(imports) > len(scripts)
+    for file, target in imports:
+        path = (file.parent / target).resolve().relative_to(root.resolve())
+        assert client.get(f"/{path.as_posix()}").status_code == 200, f"{file.name} lädt {target}"
 
 
 def test_old_llm_file_is_removed_on_start():

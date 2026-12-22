@@ -1,11 +1,10 @@
 // Frühere Legal-Kommentare: hochladen, je Organisation verwalten, Prompt für den Abgleich
-import { $, esc, errorHtml, settings } from "./dom.js";
-import { api } from "./api.js";
-import { state } from "./state.js";
+import { $, count, errorHtml, esc, okHtml, settings } from "../dom.js";
+import { api } from "../api.js";
+import { state } from "../state.js";
 import { onOpen, setOpen } from "./accordion.js";
 
 const orgs = () => state.legal.organisations;
-const count = (org) => org.documents.reduce((n, d) => n + d.points.length, 0);
 let busy = false;
 
 /** Auswahl für den Abgleich: "all", "none" oder ID einer Organisation. */
@@ -22,16 +21,22 @@ export function selectedPoints() {
     .flatMap((o) => o.documents.flatMap((d) => d.points.map((p) => ({ ...p, organisation: o.name, document: d.name }))));
 }
 
+const option = (value, text) => `<option value="${esc(value)}">${esc(text)}</option>`;
+
+const pointHtml = (p) => `<li><strong>${esc(p.topic)}</strong>: ${esc(p.objection)}${p.position ? ` Verlangt wurde: ${esc(p.position)}` : ""}
+      <span class="question-why">„${esc(p.quote)}“ ${esc(p.location)}</span></li>`;
+
+const documentHtml = (d) => `<details class="part">
+    <summary>${esc(d.name)} <span class="acc-meta label">${count(d.points.length, "Einwand", "Einwände")}</span></summary>
+    <div class="part-body"><ul>${d.points.map(pointHtml).join("")}</ul>
+    <div class="part-tools"><button class="secondary" type="button" data-remove="${esc(d.id)}">Entfernen</button></div></div></details>`;
+
 export function renderLegal() {
-  $("legal-count").textContent = orgs().reduce((n, o) => n + count(o), 0);
+  $("legal-count").textContent = orgs().flatMap((o) => o.documents).reduce((n, d) => n + d.points.length, 0);
   $("legal-names").innerHTML = orgs().map((o) => `<option value="${esc(o.name)}">`).join("");
-  $("legal-scope").innerHTML = `<option value="all">Alle Organisationen</option>${orgs().map((o) => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join("")}<option value="none">Kein Abgleich</option>`;
+  $("legal-scope").innerHTML = option("all", "Alle Organisationen") + orgs().map((o) => option(o.id, o.name)).join("") + option("none", "Kein Abgleich");
   $("legal-scope").value = scope();
-  $("legal-list").innerHTML = orgs().map((o) => `<span class="label">${esc(o.name)}</span>${o.documents.map((d) => `<details class="part">
-    <summary>${esc(d.name)} <span class="acc-meta label">${d.points.length} ${d.points.length === 1 ? "Einwand" : "Einwände"}</span></summary>
-    <div class="part-body"><ul>${d.points.map((p) => `<li><strong>${esc(p.topic)}</strong>: ${esc(p.objection)}${p.position ? ` Verlangt wurde: ${esc(p.position)}` : ""}
-      <span class="question-why">„${esc(p.quote)}“ ${esc(p.location)}</span></li>`).join("")}</ul>
-    <div class="part-tools"><button class="secondary" type="button" data-remove="${esc(d.id)}">Entfernen</button></div></div></details>`).join("")}`).join("")
+  $("legal-list").innerHTML = orgs().map((o) => `<span class="label">${esc(o.name)}</span>${o.documents.map(documentHtml).join("")}`).join("")
     || '<p class="hint">Noch keine Kommentare vorhanden. Ohne sie entfällt der Abgleich.</p>';
 }
 
@@ -56,6 +61,19 @@ async function readFile(file) {
   return { points, rejected, failed };
 }
 
+/** Eine Datei einlesen und ihre Einwände speichern. Liefert die Meldung dazu. */
+async function importFile(organisation, file) {
+  message(`${esc(file.name)} wird gelesen …`);
+  try {
+    const { points, rejected, failed } = await readFile(file);
+    if (points.length) state.legal = await api.addLegal(organisation, file.name, points);
+    const extra = (rejected ? `, ${rejected} ohne nachweisbares Zitat verworfen` : "") + (failed.length ? `, nicht gelesen: ${failed.map(esc).join("; ")}` : "");
+    return (points.length ? okHtml(`${file.name}: ${points.length} Einwände gespeichert`) : errorHtml(`${file.name}: keine Einwände gefunden`)) + extra;
+  } catch (err) {
+    return errorHtml(`${file.name}: ${err.message}`);
+  }
+}
+
 async function upload(files) {
   const organisation = $("legal-org").value.trim();
   if (!organisation) { message(errorHtml("Bitte zuerst die Organisation eintragen.")); $("legal-org").focus(); return; }
@@ -63,17 +81,7 @@ async function upload(files) {
   busy = true;
   $("legal-pick").disabled = true;
   const notes = [];
-  for (const file of files) {
-    message(`${esc(file.name)} wird gelesen …`);
-    try {
-      const { points, rejected, failed } = await readFile(file);
-      if (points.length) state.legal = await api.addLegal(organisation, file.name, points);
-      const extra = (rejected ? `, ${rejected} ohne nachweisbares Zitat verworfen` : "") + (failed.length ? `, nicht gelesen: ${failed.map(esc).join("; ")}` : "");
-      notes.push(points.length ? `<span class="status-ok">${esc(file.name)}: ${points.length} Einwände gespeichert</span>${extra}` : `${errorHtml(`${file.name}: keine Einwände gefunden`)}${extra}`);
-    } catch (err) {
-      notes.push(errorHtml(`${file.name}: ${err.message}`));
-    }
-  }
+  for (const file of files) notes.push(await importFile(organisation, file));
   busy = false;
   $("legal-pick").disabled = false;
   renderLegal();
@@ -84,7 +92,7 @@ async function savePrompt(text) {
   try {
     state.legal = await api.saveLegalPrompt(text);
     $("legal-prompt").value = state.legal.prompt;
-    $("legal-prompt-msg").innerHTML = '<span class="status-ok">Gespeichert.</span>';
+    $("legal-prompt-msg").innerHTML = okHtml("Gespeichert.");
   } catch (err) {
     $("legal-prompt-msg").innerHTML = errorHtml(err.message);
   }
@@ -100,7 +108,13 @@ export function initLegal() {
     const b = e.target.closest("[data-remove]");
     if (!b) return;
     if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Wirklich entfernen?"; return; }   // erst der zweite Klick löscht
-    try { state.legal = await api.removeLegal(b.dataset.remove); renderLegal(); message(""); } catch (err) { message(errorHtml(err.message)); }
+    try {
+      state.legal = await api.removeLegal(b.dataset.remove);
+      renderLegal();
+      message("");
+    } catch (err) {
+      message(errorHtml(err.message));
+    }
   });
   $("legal-save").addEventListener("click", () => savePrompt($("legal-prompt").value));
   $("legal-reset").addEventListener("click", () => savePrompt(""));
