@@ -4,16 +4,17 @@
 #   DOCKERHUB_TOKEN     Docker-Hub-Zugriffstoken (Account Settings > Personal access tokens, Recht "Read & Write")
 # Läuft bei jedem Push auf main (Tags "latest" und "sha-xxxxxxx") und bei Versions-Tags wie v1.1.0 (Tag "1.1.0").
 # Danach schreibt er Image-Namen und Tag in charts/probe-arc/values-prod.yaml -> Argo CD synct (GitOps).
+# Zum Schluss liest er die fertigen Images aus und legt ihre Stückliste (SBOM) unter sbom/ ab.
 name: Docker Hub
 
 on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths-ignore: ["charts/**", "argocd/**", "README.md"]
+    paths-ignore: ["charts/**", "argocd/**", "sbom/**", "README.md", "CLAUDE.md"]
   pull_request:
     branches: [main]
-    paths-ignore: ["charts/**", "argocd/**", "README.md"]
+    paths-ignore: ["charts/**", "argocd/**", "sbom/**", "README.md", "CLAUDE.md"]
   workflow_dispatch:
 
 permissions:
@@ -80,5 +81,35 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$CHART"
           git diff --cached --quiet || git commit -m "deploy: probe-arc ${TAG}"
+          git pull --rebase
+          git push
+
+  # SBOM der veröffentlichten Images. Läuft nach deploy, damit ein Fehler hier keine Auslieferung aufhält.
+  sbom:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # enthält schon den Commit aus deploy
+      - uses: anchore/sbom-action/download-syft@v0
+        id: syft
+        with:
+          syft-version: v1.58.0
+      - name: SBOM erzeugen und ablegen
+        env:
+          SYFT: ${{ steps.syft.outputs.cmd }}
+          SYFT_FILE_METADATA_SELECTION: none   # nur Pakete, keine Liste aller Dateien
+        run: |
+          TAG="sha-${GITHUB_SHA::7}"
+          mkdir -p sbom
+          for s in app extractor; do
+            "$SYFT" scan "registry:docker.io/${DOCKERHUB_USER}/probe-arc-$s:$TAG" --platform linux/amd64 \
+              -o "cyclonedx-json@1.6=sbom/probe-arc-$s.cdx.json"
+          done
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sbom
+          git commit -m "sbom: probe-arc ${TAG}"
           git pull --rebase
           git push

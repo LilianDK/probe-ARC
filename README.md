@@ -96,6 +96,9 @@ Die Versionsnummer steht in `app/VERSION` und wird bei jeder Änderung hochgezä
 `app/static/release-notes.md` und lassen sich direkt auf GitHub bearbeiten: `## Überschrift`, darunter Punkte mit `- `. Nach dem Speichern auf
 `main` baut GitHub neue Images.
 
+Welche Pakete in welcher Version und mit welcher Lizenz in den Images stecken, steht als SBOM (CycloneDX 1.6) in `sbom/`, je Image eine Datei.
+GitHub Actions erneuert sie nach jedem Bau auf `main`. In Python-Pakete fest eingebaute Bibliotheken, etwa PDFium, sind nicht einzeln aufgeführt.
+
 ## Kubernetes
 
 Chart: `charts/probe-arc`, Argo CD: `argocd/application.yaml`. GitHub Actions baut die Images bei Push auf `main`, lädt sie zu Docker Hub
