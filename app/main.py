@@ -49,6 +49,11 @@ app = FastAPI(title="probe-ARC", version=VERSION)
 MAX_BYTES = config.MAX_UPLOAD_MB * 1024 * 1024
 
 
+@app.on_event("startup")
+def _clean_up():
+    storage.remove_old_llm_settings()
+
+
 @app.on_event("shutdown")
 def _flush_traces():
     tracing.flush()

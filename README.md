@@ -62,8 +62,8 @@ Nach einer Prompt-Änderung lässt sich ein einzelner Teil neu erstellen.
 - Ergebnisse liegen nur im Browser und sind nach dem Neuladen weg. Kriterien, Anatomie und Prompts liegen in `data/`.
 - Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.
 - spotter-ARC verlangt keine Anmeldung zum Anlegen. Seine Adresse steht in `SPOTTER_URL`, im Cluster unter `spotter.baseUrl`.
-- Bis Version 0.2.0 ließ sich die Verbindung in der Oberfläche speichern. Diese `data/llm.json` wird nicht mehr gelesen. Sie kann einen
-  API-Schlüssel im Klartext enthalten und sollte gelöscht werden.
+- Bis Version 0.2.0 ließ sich die Verbindung in der Oberfläche speichern. Diese `data/llm.json` wird nicht mehr gelesen
+  und beim Start gelöscht, weil sie einen API-Schlüssel im Klartext enthalten kann.
 - Ist Langfuse aktiviert, gehen Dokumentinhalte dorthin, außer mit `LANGFUSE_LOG_CONTENT=false`.
 - Lange Unterlagen werden in Pakete von `LLM_CHUNK_CHARS` Zeichen geteilt. Bei Ollama sollte `OLLAMA_CONTEXT_LENGTH` mindestens 16384 sein.
 

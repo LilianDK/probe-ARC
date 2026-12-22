@@ -15,6 +15,14 @@ def _write(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def remove_old_llm_settings() -> None:
+    """Bis Version 0.2.0 lag hier die KI-Verbindung samt API-Schlüssel im Klartext. Sie wird nicht mehr gebraucht."""
+    try:
+        (Path(config.DATA_DIR) / "llm.json").unlink(missing_ok=True)
+    except OSError as exc:  # die App soll deshalb nicht ausfallen
+        print(f"Alte Datei llm.json ließ sich nicht löschen: {exc}", flush=True)
+
+
 def load_criteria() -> str:
     if CRITERIA_FILE.exists():
         return CRITERIA_FILE.read_text(encoding="utf-8").strip() or DEFAULT_CRITERIA

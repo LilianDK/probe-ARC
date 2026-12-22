@@ -259,6 +259,17 @@ def test_llm_connection_comes_only_from_environment():
     assert health.json()["llm_base_url"] == config.LLM_BASE_URL and "geheim" not in health.text
 
 
+def test_old_llm_file_is_removed_on_start():
+    old, criteria = (Path(config.DATA_DIR) / name for name in ("llm.json", "criteria.txt"))
+    old.write_text('{"api_key": "geheim"}')
+    criteria.write_text("Eigene Kriterien")
+    with TestClient(main.app):
+        assert not old.exists() and criteria.exists()
+    with TestClient(main.app):  # auch ohne Datei startet die App
+        pass
+    criteria.unlink()
+
+
 def make_zip(files):
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
