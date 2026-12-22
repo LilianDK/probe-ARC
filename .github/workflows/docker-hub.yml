@@ -17,6 +17,12 @@ on:
     paths-ignore: ["charts/**", "argocd/**", "sbom/**", "README.md", "CLAUDE.md"]
   workflow_dispatch:
 
+# Läufe auf main nacheinander: Sonst schreiben zwei kurz aufeinanderfolgende Merges gleichzeitig ihren Image-Tag
+# in die Values, der zweite scheitert am Konflikt oder der ältere Stand gewinnt.
+concurrency:
+  group: docker-hub-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write    # um den Image-Tag in values-prod.yaml zurückzuschreiben
 
@@ -68,6 +74,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # aktueller Stand, enthält den Tag eines vorherigen Laufs
       - name: Image-Tag in values.yaml und values-prod.yaml aktualisieren
         env:
           CHART: charts/probe-arc
