@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 
 os.environ["DATA_DIR"] = tempfile.mkdtemp()
+os.environ["ADMIN_LOGIN"] = "false"   # die Prüfung selbst testet test_auth.py
 sys.path.insert(0, str(Path(__file__).parents[1] / "app"))
 
 import httpx

@@ -4,6 +4,7 @@ Aufbau:
   api/                 Schnittstellen: Einstellungen, Verarbeitung, Legal-Kommentare, Berichte
   llm/                 Aufgaben für das lokale Sprachmodell
   storage/             Dateien im Datenordner
+  auth.py              Prompts ändern darf nur der Admin (Rolle in Keycloak)
   defaults.py          Standardtexte: Kriterien, Anatomie-Teile und Prompts
   passages.py          Text in Abschnitte teilen, Zitate am Original prüfen
   archive.py           Unterlagen aus ZIP-Archiven holen

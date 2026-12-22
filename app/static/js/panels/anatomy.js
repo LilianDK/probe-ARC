@@ -2,6 +2,7 @@
 import { $, confirmClick, errorHtml, esc, okHtml } from "../dom.js";
 import { api } from "../api.js";
 import { state } from "../state.js";
+import { locked } from "./access.js";
 import { onOpen, setOpen } from "./accordion.js";
 
 export function renderAnatomyState() { $("anatomy-count").textContent = state.anatomy.length; }
@@ -16,13 +17,13 @@ const NEW_PART = {
 
 const card = (p) => `<div class="part-edit" data-id="${esc(p.id)}">
   <div class="part-edit-head">
-    <input class="input" data-field="name" value="${esc(p.name)}" maxlength="100" placeholder="Name des Teils" aria-label="Name des Teils">
-    <button class="icon" type="button" data-remove title="Teil entfernen" aria-label="Teil entfernen">✕</button>
+    <input class="input" data-field="name" value="${esc(p.name)}" maxlength="100" placeholder="Name des Teils" aria-label="Name des Teils"${locked()}>
+    <button class="icon" type="button" data-admin data-remove title="Teil entfernen" aria-label="Teil entfernen">✕</button>
   </div>
-  <label>Was gehört hinein?<textarea class="input" data-field="description" rows="2">${esc(p.description)}</textarea></label>
-  <label>Prompt für Zusammenfassung und Deutung<textarea class="input mono" data-field="prompt" rows="5" spellcheck="false">${esc(p.prompt)}</textarea></label>
-  <label>Prompt für den Fragenkatalog (Bieterfragen)<textarea class="input mono" data-field="question_prompt" rows="3" spellcheck="false">${esc(p.question_prompt)}</textarea></label>
-  <label>Prompt für die kritische Prüfung einzelner Ziffern (leer = keine Prüfung)<textarea class="input mono" data-field="review_prompt" rows="${p.review_prompt ? 9 : 2}" spellcheck="false">${esc(p.review_prompt)}</textarea></label>
+  <label>Was gehört hinein?<textarea class="input" data-field="description" rows="2"${locked()}>${esc(p.description)}</textarea></label>
+  <label>Prompt für Zusammenfassung und Deutung<textarea class="input mono" data-field="prompt" rows="5" spellcheck="false"${locked()}>${esc(p.prompt)}</textarea></label>
+  <label>Prompt für den Fragenkatalog (Bieterfragen)<textarea class="input mono" data-field="question_prompt" rows="3" spellcheck="false"${locked()}>${esc(p.question_prompt)}</textarea></label>
+  <label>Prompt für die kritische Prüfung einzelner Ziffern (leer = keine Prüfung)<textarea class="input mono" data-field="review_prompt" rows="${p.review_prompt ? 9 : 2}" spellcheck="false"${locked()}>${esc(p.review_prompt)}</textarea></label>
 </div>`;
 
 function fill() {

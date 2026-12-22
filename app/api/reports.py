@@ -1,12 +1,13 @@
 """Management-Bericht: Prompts, Analysen, Vorschau und abgelegte Berichte."""
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import Field
 
 import config
 from api.common import dump, run_llm
+from auth import admin_only
 from defaults import REPORT_SECTIONS
 from llm import report
 from models import AnalysisRequest, CondenseRequest, ReportRequest
@@ -25,7 +26,7 @@ def get_prompts():
             for kind, sections in REPORT_SECTIONS.items() for key in sections]
 
 
-@router.put("/api/report/prompts")
+@router.put("/api/report/prompts", dependencies=[Depends(admin_only)])
 def put_prompts(prompts: dict[str, Annotated[str, Field(max_length=5000)]]):
     """Schlüssel des Bestandteils -> Prompt. Leerer Text setzt diesen Prompt auf den Standard zurück."""
     settings.save_report_prompts(prompts)

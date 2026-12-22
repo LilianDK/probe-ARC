@@ -60,7 +60,8 @@ Nach einer Prompt-Änderung lässt sich ein einzelner Teil neu erstellen.
   ohne Nummer, die Fundstelle nennt dann nur die Überschrift.
 - Bei Aussagen in Zusammenfassung und Deutung ist geprüft, dass die Quelle existiert, nicht, ob die KI sie richtig deutet.
 - Ergebnisse liegen nur im Browser und sind nach dem Neuladen weg. Kriterien, Anatomie und Prompts liegen in `data/`.
-- Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.
+- Die App hat keine eigene Anmeldung. Einstellungen gelten für alle Nutzer der Installation. Prompts ändern darf im Cluster nur der Admin
+  (siehe unten), Legal-Kommentare hochladen und entfernen dürfen alle.
 - spotter-ARC verlangt keine Anmeldung zum Anlegen. Seine Adresse steht in `SPOTTER_URL`, im Cluster unter `spotter.baseUrl`.
 - Bis Version 0.2.0 ließ sich die Verbindung in der Oberfläche speichern. Diese `data/llm.json` wird nicht mehr gelesen
   und beim Start gelöscht, weil sie einen API-Schlüssel im Klartext enthalten kann.
@@ -73,7 +74,7 @@ Nach einer Prompt-Änderung lässt sich ein einzelner Teil neu erstellen.
 pip install -r extractor/requirements.txt -r app/requirements.txt pytest
 python -m pytest tests
 (cd extractor && uvicorn main:app --port 8001) &
-(cd app && DATA_DIR=../data LLM_BASE_URL=http://localhost:11434/v1 uvicorn main:app --port 8765 --reload)
+(cd app && ADMIN_LOGIN=false DATA_DIR=../data LLM_BASE_URL=http://localhost:11434/v1 uvicorn main:app --port 8765 --reload)
 ```
 
 Der Code ist nach Aufgaben geordnet:
@@ -105,6 +106,21 @@ Chart: `charts/probe-arc`, Argo CD: `argocd/application.yaml`. GitHub Actions ba
 und trägt den Tag in die Values ein. Nötig sind das Repository, die Secrets `DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` und
 optional das Kubernetes-Secret `probe-arc-secrets` (`LLM_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`). Adresse und Modell stehen in den Values unter `llm`.
 Eine Auswertung schickt viele einzelne Anfragen. Das Zeitlimit der Plattform muss für eine einzelne LLM-Antwort reichen.
+
+### Prompts nur für den Admin
+
+Alle sehen die Prompts, ändern darf sie nur, wer in Keycloak die Rolle `probe-arc-admin` hat. Das gilt für RFx-Anatomie, Kriterien,
+Legal-Abgleich und Bericht. Die App prüft die Signatur des Access Tokens, das das Anmeldeportal weiterreicht. Einrichten:
+
+1. **Keycloak:** Realm-Rolle `probe-arc-admin` anlegen und dem Admin zuweisen. Eine gleichnamige Client-Rolle (dann `clientId` setzen)
+   oder Gruppe im Claim `groups` geht auch.
+2. **Portal:** Access Token weiterreichen, in `X-Forwarded-Access-Token`, `X-Auth-Request-Access-Token` oder `Authorization: Bearer`.
+   Bei oauth2-proxy ist das `--pass-access-token`.
+3. **App:** `admin.issuer` in den Values setzen (`https://<keycloak>/realms/<realm>`), oder `KEYCLOAK_ISSUER` im Secret `probe-arc-secrets`.
+   Der Pod muss Keycloak erreichen. Nach einer Änderung am Secret den Pod neu starten.
+
+Danach neu anmelden. Fehlt etwas, bleibt das Ändern gesperrt, und die Oberfläche nennt bei den Prompts den Grund.
+`ADMIN_LOGIN=false` schaltet die Prüfung ab, das ist der Standard bei Docker Compose ohne Portal.
 
 ## Lizenz
 

@@ -1,3 +1,7 @@
+## 0.4.0 (22.12.2026)
+- Nur der Admin darf Prompts und Kriterien ändern, alle anderen sehen sie weiterhin. Wer Admin ist, legt eine Rolle in Keycloak fest.
+- Neues Paket: PyJWT mit cryptography, zum Prüfen der Anmeldung
+
 ## 0.3.5 (22.12.2026)
 - Zu jeder Version entsteht automatisch eine [Stückliste (SBOM)](https://github.com/LilianDK/probe-ARC/tree/main/sbom) mit allen Paketen, Versionen und Lizenzen
 - Alle Funktionen als User Stories, am Ende dieser Release Notes
@@ -98,7 +102,9 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 - **L5 Bereitstellen:** Als Betrieb möchte ich die Anwendung mit Docker Compose oder im Kubernetes-Cluster betreiben, damit sie in unsere Umgebung passt. Fertig, wenn Images bei jeder Code-Änderung auf main gebaut werden, Argo CD sie übernehmen kann und die Anwendung auch unter einem Unterpfad läuft.
 - **L6 KI-Aufrufe nachverfolgen:** Als Betrieb möchte ich KI-Aufrufe wahlweise in Langfuse aufzeichnen, damit ich Dauer und Fehler auswerten kann. Fertig, wenn es ohne Schlüssel ausgeschaltet ist und sich Prompts, Dokumenttexte und Antworten ausblenden lassen.
 
+- **L7 Prompts schützen:** Als Admin möchte ich als Einziger Prompts und Kriterien ändern, damit die Auswertungen für alle verlässlich bleiben. Fertig, wenn alle anderen sie sehen, aber weder in der Oberfläche noch über die Schnittstelle ändern können.
+
 ## Bewusst nicht enthalten
-- Keine Anmeldung und keine getrennten Daten je Person. Einstellungen und Legal-Einwände gelten für alle Nutzer der Installation.
+- Keine eigene Anmeldung und keine getrennten Daten je Person. Einstellungen und Legal-Einwände gelten für alle Nutzer der Installation.
 - Keine Texterkennung für eingescannte PDFs, keine alten Formate (.doc, .xls), keine Sprechblasen-Kommentare aus Word.
 - Ergebnisse werden nicht dauerhaft gespeichert. Nach dem Neuladen der Seite sind sie weg, nur abgelegte Berichte bleiben.
