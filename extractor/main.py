@@ -1,6 +1,7 @@
 """Extractor-Microservice: nimmt eine Unterlage entgegen und liefert ihren Text zurück."""
 import io
 import zipfile
+from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
 import pdfplumber
@@ -13,6 +14,16 @@ from pdfminer.utils import decode_text
 
 app = FastAPI(title="probe-ARC Extractor", version="0.1.0")
 MAX_OFFICE_BYTES = 200 * 1024 * 1024  # entpackte Größe von Word-/Excel-Dateien
+LINES_PER_SECTION = 20                # Textdateien: so viele Zeilen je Fundstelle
+HEADING_STYLES = ("heading", "berschrift", "überschrift", "title", "titel")   # Word-Formatvorlagen, auch deutsche
+
+
+@dataclass
+class Extracted:
+    """Ausgelesener Text: Abschnitte als {"label": Fundstelle, "text"}. Kommentare und Seitenzahl gibt es nur bei PDF."""
+    sections: list[dict]
+    comments: list[dict] = field(default_factory=list)
+    page_count: int | None = None
 
 
 @app.get("/health")
@@ -50,13 +61,13 @@ def _pdf_comments(page, number: int) -> list[dict]:
     return result
 
 
-def _pdf(data: bytes) -> tuple[list[dict], int, list[dict]]:
+def _pdf(data: bytes) -> Extracted:
     comments = []
     with pdfplumber.open(io.BytesIO(data)) as pdf:
         for i, page in enumerate(pdf.pages, 1):
             comments += _pdf_comments(page, i)
         sections = [{"label": f"Seite {i}", "text": page.extract_text() or ""} for i, page in enumerate(pdf.pages, 1)]
-    return sections, len(sections), comments
+    return Extracted(sections, comments, len(sections))
 
 
 def _check_office(data: bytes) -> None:
@@ -65,7 +76,7 @@ def _check_office(data: bytes) -> None:
             raise ValueError("Datei ist entpackt zu groß")
 
 
-def _docx(data: bytes) -> tuple[list[dict], None]:
+def _docx(data: bytes) -> Extracted:
     """Word kennt keine festen Seiten, Fundstelle ist deshalb die letzte Überschrift."""
     _check_office(data)
     sections, label, lines = [], "", []
@@ -76,31 +87,32 @@ def _docx(data: bytes) -> tuple[list[dict], None]:
                 lines.append(" | ".join(c for i, c in enumerate(cells) if i == 0 or c != cells[i - 1]))  # verbundene Zellen
             continue
         style = (block.style.style_id if block.style is not None else "") or ""
-        if style.lower().startswith(("heading", "berschrift", "überschrift", "title", "titel")) and block.text.strip():
+        if style.lower().startswith(HEADING_STYLES) and block.text.strip():
             sections.append(_section(label, lines))
             label, lines = f"Abschnitt „{block.text.strip()[:120]}“", []
         lines.append(block.text)
     sections.append(_section(label, lines))
-    return [s for s in sections if s["text"].strip()], None
+    return Extracted([s for s in sections if s["text"].strip()])
 
 
-def _xlsx(data: bytes) -> tuple[list[dict], None]:
+def _xlsx(data: bytes) -> Extracted:
     _check_office(data)
     sections = []
     for sheet in load_workbook(io.BytesIO(data), read_only=True, data_only=True).worksheets:
         lines = [" | ".join("" if v is None else str(v) for v in row)
                  for row in sheet.iter_rows(values_only=True) if any(v is not None for v in row)]
         sections.append(_section(f"Blatt „{sheet.title}“", lines))
-    return sections, None
+    return Extracted(sections)
 
 
-def _plain(data: bytes) -> tuple[list[dict], None]:
+def _plain(data: bytes) -> Extracted:
     try:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = data.decode("cp1252", errors="replace")  # ältere Windows-Dateien
     lines = text.splitlines()
-    return [_section(f"Zeilen {i + 1}–{min(i + 20, len(lines))}", lines[i:i + 20]) for i in range(0, len(lines), 20)], None
+    return Extracted([_section(f"Zeilen {i + 1}–{min(i + LINES_PER_SECTION, len(lines))}", lines[i:i + LINES_PER_SECTION])
+                      for i in range(0, len(lines), LINES_PER_SECTION)])
 
 
 READERS = {".pdf": _pdf, ".docx": _docx, ".xlsx": _xlsx, ".txt": _plain, ".md": _plain, ".csv": _plain}
@@ -112,9 +124,8 @@ def extract(file: UploadFile = File(...)):
     if not reader:
         raise HTTPException(400, f"Dateityp nicht unterstützt. Möglich sind: {', '.join(READERS)}")
     try:
-        sections, pages, *rest = reader(file.file.read())
+        result = reader(file.file.read())
     except Exception as exc:  # beschädigte oder verschlüsselte Dateien
         raise HTTPException(422, f"Datei konnte nicht gelesen werden ({exc.__class__.__name__}).")
-    return {"filename": file.filename, "page_count": pages, "sections": sections,
-            "comments": rest[0] if rest else [],
-            "char_count": sum(len(s["text"].strip()) for s in sections)}
+    return {"filename": file.filename, "page_count": result.page_count, "sections": result.sections, "comments": result.comments,
+            "char_count": sum(len(s["text"].strip()) for s in result.sections)}

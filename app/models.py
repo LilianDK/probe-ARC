@@ -1,25 +1,70 @@
 """Datenmodelle der API (werden von FastAPI automatisch geprüft)."""
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from passages import place
 
-class Criteria(BaseModel):
-    text: str = Field(max_length=20000)
+Name = Annotated[str, Field(max_length=1000)]      # Ausschreibung oder Dokument
+Verdict = Annotated[str, Field(max_length=20)]     # RFI, RFP oder unklar
+Prompt = Annotated[str, Field(max_length=20000)]
+Risk = Literal["hoch", "mittel", "niedrig"]
+Amount = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
+def verdict_text(verdict: str) -> str:
+    """Einstufung in Worten, für Berichte und Word-Dateien."""
+    return {"RFI": "eher RFI", "RFP": "eher RFP"}.get(verdict, "nicht eindeutig")
+
+
+def not_blank(value: str, message: str) -> str:
+    """Leerraum am Rand entfernen, leere Angaben ablehnen."""
+    if not value.strip():
+        raise ValueError(message)
+    return value.strip()
+
+
+class Located(BaseModel):
+    """Etwas mit Dokument und Fundstelle."""
+    @property
+    def place(self) -> str:
+        return place(self.document, self.location)
+
+
+# ---------- Einstellungen ----------
+class TextSetting(BaseModel):
+    """Kriterien oder Prompt. Leer = Standard."""
+    text: Prompt
+
+
+class Part(BaseModel):
+    """Teil der RFx-Anatomie, wird zu einem Ordner mit eigenem Ausgabedokument."""
+    id: str = Field(min_length=1, max_length=60)
+    name: str = Field(min_length=1, max_length=100)
+    description: str = Field(max_length=2000)            # was hineingehört, steuert die Zuordnung
+    prompt: str = Field(min_length=1, max_length=20000)  # Auftrag für Zusammenfassung und Deutung
+    question_prompt: Prompt = ""                         # worauf bei den Bieterfragen zu achten ist
+    review_prompt: Prompt = ""                           # kritische Prüfung einzelner Ziffern, leer = keine
+
+    @field_validator("name", "prompt")
+    @classmethod
+    def name_and_prompt_not_blank(cls, v: str) -> str:
+        return not_blank(v, "Name und Prompt dürfen nicht leer sein.")
+
+
+# ---------- Unterlagen und Einstufung ----------
 class Section(BaseModel):
     label: str = ""   # Fundstelle, z. B. "Seite 3" oder "Abschnitt „Zuschlag“"
     text: str
 
 
 class SignalRequest(BaseModel):
-    document: str = Field(max_length=1000)
+    document: Name
     sections: list[Section] = Field(min_length=1)
 
 
-class Signal(BaseModel):
+class Signal(Located):
     document: str
     location: str = ""
     direction: Literal["RFI", "RFP"]
@@ -29,36 +74,17 @@ class Signal(BaseModel):
 
 
 class ClassifyRequest(BaseModel):
-    name: str = Field(max_length=1000)
+    name: Name
     signals: list[Signal] = Field(max_length=5000)
 
 
-class Part(BaseModel):
-    """Teil der RFx-Anatomie, wird zu einem Ordner mit eigenem Ausgabedokument."""
-    id: str = Field(min_length=1, max_length=60)
-    name: str = Field(min_length=1, max_length=100)
-    description: str = Field(max_length=2000)            # was hineingehört, steuert die Zuordnung
-    prompt: str = Field(min_length=1, max_length=20000)  # Auftrag für Zusammenfassung und Deutung
-
-    question_prompt: str = Field("", max_length=20000)   # worauf bei den Bieterfragen zu achten ist
-
-    review_prompt: str = Field("", max_length=20000)     # kritische Prüfung einzelner Ziffern, leer = keine
-
-    @field_validator("name", "prompt")
-    @classmethod
-    def not_blank(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("Name und Prompt dürfen nicht leer sein.")
-        return v.strip()
+class Evidence(Signal):
+    number: int
+    key: bool = False
 
 
-class AssignRequest(BaseModel):
-    document: str = Field(max_length=1000)
-    sections: list[Section] = Field(min_length=1)
-    parts: list[Part] = Field(min_length=1)
-
-
-class Passage(BaseModel):
+# ---------- RFx-Anatomie ----------
+class Passage(Located):
     number: int
     document: str
     location: str = ""
@@ -82,12 +108,55 @@ class Question(BaseModel):
     sources: list[int] = []
 
 
+class AssignRequest(BaseModel):
+    document: Name
+    sections: list[Section] = Field(min_length=1)
+    parts: list[Part] = Field(min_length=1)
+
+
+class PartRequest(BaseModel):
+    """Aufgabe zu einem Anatomie-Teil und seinen Absätzen."""
+    name: Name
+    verdict: Verdict
+    part: Part
+    passages: list[Passage] = Field(min_length=1)
+
+
+class MergeRequest(BaseModel):
+    name: Name
+    verdict: Verdict
+    part: Part
+    results: list[PartResult] = Field(min_length=2)
+
+
+class QuestionRequest(PartRequest):
+    known: list[str] = []   # Aussagen aus allen Teilen, damit nichts gefragt wird, was anderswo steht
+
+
+class QuestionMergeRequest(BaseModel):
+    name: Name
+    part: Part
+    questions: list[Question] = Field(min_length=1)
+
+
+# ---------- Kritische Prüfung und Legal-Kommentare ----------
 class Measure(BaseModel):
     kind: str = ""   # vermeiden, vermindern, übertragen, akzeptieren
     text: str
 
 
-class LegalPoint(BaseModel):
+class Finding(BaseModel):
+    """Ungünstige Ziffer aus der kritischen Prüfung."""
+    clause: str = ""     # Ziffer, z. B. "§ 7 Abs. 2"; leer, wenn sie nicht im Text steht
+    topic: str = ""
+    risk: Risk
+    issue: str
+    measures: list[Measure] = []
+    quote: str = ""      # geprüftes wörtliches Zitat
+    sources: list[int] = []
+
+
+class LegalPoint(Located):
     """Einwand aus einem früheren Legal-Kommentar."""
     topic: str = ""
     objection: str = Field(min_length=1)
@@ -106,20 +175,7 @@ class LegalDocument(BaseModel):
     @field_validator("organisation")
     @classmethod
     def organisation_not_blank(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("Bitte eine Organisation angeben.")
-        return v.strip()
-
-
-class Finding(BaseModel):
-    """Ungünstige Ziffer aus der kritischen Prüfung."""
-    clause: str = ""     # Ziffer, z. B. "§ 7 Abs. 2"; leer, wenn sie nicht im Text steht
-    topic: str = ""
-    risk: Literal["hoch", "mittel", "niedrig"]
-    issue: str
-    measures: list[Measure] = []
-    quote: str = ""      # geprüftes wörtliches Zitat
-    sources: list[int] = []
+        return not_blank(v, "Bitte eine Organisation angeben.")
 
 
 class Prediction(Finding):
@@ -128,51 +184,17 @@ class Prediction(Finding):
     precedents: list[LegalPoint] = []
 
 
-class ReviewRequest(BaseModel):
-    name: str = Field(max_length=1000)
-    verdict: str = Field(max_length=20)
-    part: Part
-    passages: list[Passage] = Field(min_length=1)
-
-
 class PredictRequest(BaseModel):
-    name: str = Field(max_length=1000)
+    name: Name
     part: Part
     passages: list[Passage] = Field(min_length=1)
     points: list[LegalPoint] = Field(min_length=1)
 
 
-class QuestionRequest(BaseModel):
-    name: str = Field(max_length=1000)
-    verdict: str = Field(max_length=20)
-    part: Part
-    passages: list[Passage] = Field(min_length=1)
-    known: list[str] = []   # Aussagen aus allen Teilen, damit nichts gefragt wird, was anderswo steht
-
-
-class QuestionMergeRequest(BaseModel):
-    name: str = Field(max_length=1000)
-    part: Part
-    questions: list[Question] = Field(min_length=1)
-
-
-class WriteRequest(BaseModel):
-    name: str = Field(max_length=1000)
-    verdict: str = Field(max_length=20)
-    part: Part
-    passages: list[Passage] = Field(min_length=1)
-
-
-class MergeRequest(BaseModel):
-    name: str = Field(max_length=1000)
-    verdict: str = Field(max_length=20)
-    part: Part
-    results: list[PartResult] = Field(min_length=2)
-
-
+# ---------- Überblick und spotter-ARC ----------
 class OverviewRequest(BaseModel):
-    name: str = Field(max_length=1000)
-    verdict: str = Field(max_length=20)
+    name: Name
+    verdict: Verdict
     points: list[Point] = []        # Zusammenfassungen aller Teile
     passages: list[Passage] = []    # Anfang der Unterlagen, dort stehen meist Titel und Auftraggeber
 
@@ -184,15 +206,13 @@ class SpotterEntry(BaseModel):
     source: str = Field("", max_length=200)
     url: str = Field("", max_length=2000)
     deadline: date | None = None
-    volume_eur: float | None = Field(None, ge=0, allow_inf_nan=False)
+    volume_eur: Amount | None = None
     notes: str = Field("", max_length=10000)
 
     @field_validator("title")
     @classmethod
     def title_not_blank(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("Bitte einen Titel eintragen.")
-        return v.strip()
+        return not_blank(v, "Bitte einen Titel eintragen.")
 
     @field_validator("url")
     @classmethod
@@ -202,11 +222,7 @@ class SpotterEntry(BaseModel):
         return v
 
 
-class Evidence(Signal):
-    number: int
-    key: bool = False
-
-
+# ---------- Management-Bericht ----------
 class ReportItem(BaseModel):
     label: str = ""
     text: str
@@ -215,13 +231,13 @@ class ReportItem(BaseModel):
 
 
 class AnalysisRequest(BaseModel):
-    name: str = Field(max_length=1000)
+    name: Name
     kind: Literal["content", "contract"]
     passages: list[Passage] = Field(min_length=1)
 
 
 class CondenseRequest(BaseModel):
-    name: str = Field(max_length=1000)
+    name: Name
     key: str = Field(max_length=60)
     items: list[ReportItem] = Field(min_length=1)
     passages: list[Passage] = []
@@ -230,7 +246,7 @@ class CondenseRequest(BaseModel):
 class ReportClause(BaseModel):
     clause: str = ""
     topic: str = ""
-    risk: Literal["hoch", "mittel", "niedrig"]
+    risk: Risk
     issue: str
     quote: str = ""
     measure: str = ""
@@ -239,17 +255,18 @@ class ReportClause(BaseModel):
 
 
 class ReportRequest(BaseModel):
-    title: str = Field(max_length=1000)
+    title: Name
     client: str = ""
     verdict: str = ""
     deadline: date | None = None
-    volume_eur: float | None = Field(None, ge=0, allow_inf_nan=False)
+    volume_eur: Amount | None = None
     content: dict[str, list[ReportItem]] = {}
     contract: dict[str, list[ReportItem]] = {}
     clauses: list[ReportClause] = []
     passages: list[Passage] = []
 
 
+# ---------- Export ----------
 class ExportPart(PartResult):
     name: str
     questions: list[Question] = []

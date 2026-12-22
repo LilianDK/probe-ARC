@@ -17,10 +17,10 @@ from docx import Document
 from fastapi.testclient import TestClient
 
 import config
-import llm
 import main
 import spotter_client
 from archive import files_from_zip
+from llm import client as llm_client
 from passages import blocks, chunk, locate
 
 client = TestClient(main.app)
@@ -36,7 +36,7 @@ def fake(monkeypatch, *answers):
         if isinstance(answer, Exception):
             raise answer
         return answer
-    monkeypatch.setattr(llm, "_ask", ask)
+    monkeypatch.setattr(llm_client, "ask", ask)
 
 
 def test_locate_returns_original_text_and_page():
@@ -195,10 +195,10 @@ def test_every_report_section_uses_its_own_prompt(monkeypatch):
     client.put("/api/report/prompts", json={**prompts, "ip": "EIGENER PROMPT"})
     seen = []
 
-    async def ask(name, system, user, schema, s):
+    async def ask(name, system, user, schema):
         seen.append(system + user)
         return {"eintraege": [{"stichwort": "", "text": "x", "quellen": []}], "ip": []}
-    monkeypatch.setattr(llm, "_ask", ask)
+    monkeypatch.setattr(llm_client, "ask", ask)
     client.post("/api/report/collect", json={"name": "A", "kind": "contract", "passages": [{"number": 1, "document": "a", "text": "t"}]})
     client.post("/api/report/condense", json={"name": "A", "key": "ip", "items": [{"text": "t"}]})
     client.post("/api/report/condense", json={"name": "A", "key": "haftung", "items": [{"text": "t"}]})

@@ -12,6 +12,11 @@ _SAME = str.maketrans({"„": '"', "“": '"', "”": '"', "«": '"', "»": '"',
 _HEADING = re.compile(r"^\s*(?:\d{1,2}(?:\.\d{1,2})*\.?\s+[A-ZÄÖÜ]|§\s*\d+|Artikel\s+\d+|[A-Z]\)\s+\S)")
 
 
+def place(document: str, location: str) -> str:
+    """Fundstelle für die Anzeige, z. B. "Vertrag.pdf, Seite 3"."""
+    return f"{document}, {location}" if location else document
+
+
 def _split_long(text: str) -> list[str]:
     parts = []
     while len(text) > MAX_BLOCK:
