@@ -11,13 +11,14 @@ Browser ──► app (FastAPI, :8765) ──► extractor (FastAPI, :8001)   Un
 ## Start
 
 ```bash
-cp .env.example .env        # optional: LLM_BASE_URL und LLM_MODEL vorbelegen
+cp .env.example .env        # LLM_BASE_URL und LLM_MODEL eintragen
 docker compose up -d --build
 ```
 
 Dann http://localhost:8765 öffnen. Läuft quackflow-F14 auf demselben Rechner, in der `.env` einen anderen `APP_PORT` setzen.
-Das LLM wird in der Oberfläche unter **KI-Verbindung** eingestellt (Ollama, LM Studio, vLLM oder jede andere
-OpenAI-kompatible Schnittstelle).
+Das LLM steht in der `.env`: `LLM_BASE_URL`, `LLM_MODEL` und bei Bedarf `LLM_API_KEY` (Ollama, LM Studio, vLLM oder jede andere
+OpenAI-kompatible Schnittstelle). `LLM_JSON_MODE=false` hilft, falls der Server `response_format` nicht kennt, `LLM_VERIFY_SSL=false` bei
+selbstsignierten Zertifikaten. Nach einer Änderung `docker compose up -d` ausführen. In der Oberfläche ist die Verbindung nicht änderbar.
 
 ## Ablauf
 
@@ -58,10 +59,11 @@ Nach einer Prompt-Änderung lässt sich ein einzelner Teil neu erstellen.
 - Automatisch erzeugte Nummern in Word-Dateien (Gliederung, Listen) stehen nicht im ausgelesenen Text. Solche Ziffern erscheinen
   ohne Nummer, die Fundstelle nennt dann nur die Überschrift.
 - Bei Aussagen in Zusammenfassung und Deutung ist geprüft, dass die Quelle existiert, nicht, ob die KI sie richtig deutet.
-- Ergebnisse liegen nur im Browser und sind nach dem Neuladen weg. Kriterien, Anatomie und KI-Verbindung liegen in `data/`.
+- Ergebnisse liegen nur im Browser und sind nach dem Neuladen weg. Kriterien, Anatomie und Prompts liegen in `data/`.
 - Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.
 - spotter-ARC verlangt keine Anmeldung zum Anlegen. Seine Adresse steht in `SPOTTER_URL`, im Cluster unter `spotter.baseUrl`.
-- Ein API-Schlüssel für das LLM wird im Klartext in `data/llm.json` gespeichert.
+- Bis Version 0.2.0 ließ sich die Verbindung in der Oberfläche speichern. Diese `data/llm.json` wird nicht mehr gelesen. Sie kann einen
+  API-Schlüssel im Klartext enthalten und sollte gelöscht werden.
 - Ist Langfuse aktiviert, gehen Dokumentinhalte dorthin, außer mit `LANGFUSE_LOG_CONTENT=false`.
 - Lange Unterlagen werden in Pakete von `LLM_CHUNK_CHARS` Zeichen geteilt. Bei Ollama sollte `OLLAMA_CONTEXT_LENGTH` mindestens 16384 sein.
 
@@ -81,7 +83,7 @@ Die Versionsnummer steht in `app/VERSION` und wird bei jeder Änderung hochgezä
 
 Chart: `charts/probe-arc`, Argo CD: `argocd/application.yaml`. GitHub Actions baut die Images bei Push auf `main`, lädt sie zu Docker Hub
 und trägt den Tag in die Values ein. Nötig sind das Repository, die Secrets `DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` und
-optional das Kubernetes-Secret `probe-arc-secrets` (`LLM_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`).
+optional das Kubernetes-Secret `probe-arc-secrets` (`LLM_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`). Adresse und Modell stehen in den Values unter `llm`.
 Eine Auswertung schickt viele einzelne Anfragen. Das Zeitlimit der Plattform muss für eine einzelne LLM-Antwort reichen.
 
 ## Lizenz

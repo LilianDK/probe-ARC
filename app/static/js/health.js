@@ -8,13 +8,13 @@ function message(h) {
   if (h.llm === "model_missing") {
     const available = (h.llm_models || []).map(code).join(", ") || "keine";
     return { warn: true, html: `Das Modell ${code(h.llm_model)} fehlt im LLM-Server. Bitte einmal ${code(`ollama pull ${h.llm_model}`)} ausführen`
-      + ` oder unter „KI-Verbindung“ ein vorhandenes Modell wählen. Verfügbar: ${available}.` };
+      + ` oder in der Konfiguration ${code("LLM_MODEL")} auf ein vorhandenes Modell setzen. Verfügbar: ${available}.` };
   }
   if (h.extractor === "ok" && h.llm === "ok") {
     return { warn: false, html: `Bereit: Extractor ok · LLM ${code(h.llm_model)} erreichbar${h.tracing ? " · Tracing: Langfuse" : ""}.` };
   }
   return { warn: true, html: `Eingeschränkt: Extractor ${esc(h.extractor)} · LLM ${code(h.llm_model)} ${esc(h.llm)}.`
-    + " Bitte unter „KI-Verbindung“ Adresse und Modell prüfen." };
+    + (h.llm === "ok" ? "" : ` Bitte ${code("LLM_BASE_URL")} und ${code("LLM_API_KEY")} in der Konfiguration prüfen.`) };
 }
 
 export async function checkHealth() {

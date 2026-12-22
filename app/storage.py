@@ -1,6 +1,5 @@
-"""Gespeicherte Einstellungen im Datenordner: Kriterien, RFx-Anatomie und KI-Verbindung."""
+"""Gespeicherte Einstellungen im Datenordner: Kriterien und RFx-Anatomie."""
 import json
-from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import config
@@ -9,7 +8,6 @@ from llm import DEFAULT_CRITERIA
 
 CRITERIA_FILE = Path(config.DATA_DIR) / "criteria.txt"
 ANATOMY_FILE = Path(config.DATA_DIR) / "anatomy.json"
-LLM_FILE = Path(config.DATA_DIR) / "llm.json"
 
 
 def _write(path: Path, text: str) -> None:
@@ -43,33 +41,3 @@ def save_anatomy(parts: list[dict]) -> list[dict]:
 def reset_anatomy() -> list[dict]:
     ANATOMY_FILE.unlink(missing_ok=True)
     return DEFAULT_PARTS
-
-
-@dataclass
-class LLMSettings:
-    """Verbindung zur KI. Werte aus der Oberfläche (data/llm.json) haben Vorrang vor der .env."""
-    base_url: str
-    model: str
-    api_key: str = ""
-    json_mode: bool = True
-    verify_ssl: bool = True
-
-
-def load_llm_settings() -> LLMSettings:
-    settings = asdict(LLMSettings(config.LLM_BASE_URL, config.LLM_MODEL, config.LLM_API_KEY,
-                                  config.LLM_JSON_MODE, config.LLM_VERIFY_SSL))
-    if LLM_FILE.exists():
-        saved = json.loads(LLM_FILE.read_text(encoding="utf-8"))
-        settings.update({k: v for k, v in saved.items() if k in settings and v is not None})
-    return LLMSettings(**settings)
-
-
-def save_llm_settings(settings: LLMSettings) -> LLMSettings:
-    _write(LLM_FILE, json.dumps(asdict(settings), ensure_ascii=False, indent=2))
-    return load_llm_settings()
-
-
-def reset_llm_settings() -> LLMSettings:
-    """Zurück zu den Werten aus der .env."""
-    LLM_FILE.unlink(missing_ok=True)
-    return load_llm_settings()

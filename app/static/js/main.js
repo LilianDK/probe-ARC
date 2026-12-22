@@ -11,19 +11,17 @@ import { initResults, renderResults } from "./results.js";
 import { initViewer } from "./viewer.js";
 import { initTheme } from "./settings.js";
 import { checkHealth } from "./health.js";
-import { initLLM, loadLLM } from "./llm.js";
 
 initTheme();
 initCriteria();
 initAnatomy();
 initLegal();
 initReport();
-initLLM();
 initUpload();
 initResults();
 initViewer();
 
-[state.criteria, state.anatomy, state.legal, state.reportSections] = await Promise.all([api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getReportPrompts(), loadLLM()]);
+[state.criteria, state.anatomy, state.legal, state.reportSections] = await Promise.all([api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getReportPrompts()]);
 renderCriteriaState();
 renderAnatomyState();
 renderLegal();

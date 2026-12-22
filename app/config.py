@@ -1,4 +1,5 @@
 import os
+from dataclasses import dataclass
 
 EXTRACTOR_URL = os.getenv("EXTRACTOR_URL", "http://localhost:8001")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1").rstrip("/")
@@ -10,6 +11,20 @@ LLM_CHUNK_CHARS = max(2000, int(os.getenv("LLM_CHUNK_CHARS", "12000")))
 # "true": sendet response_format (vLLM, Ollama, LM Studio unterstützen das)
 LLM_JSON_MODE = os.getenv("LLM_JSON_MODE", "true").lower() == "true"
 LLM_VERIFY_SSL = os.getenv("LLM_VERIFY_SSL", "true").lower() == "true"
+
+
+@dataclass(frozen=True)
+class LLMSettings:
+    """Verbindung zum Sprachmodell. Sie kommt nur aus der Umgebung (.env bzw. Helm-Values und Secret)."""
+    base_url: str
+    model: str
+    api_key: str = ""
+    json_mode: bool = True
+    verify_ssl: bool = True
+
+
+LLM = LLMSettings(LLM_BASE_URL, LLM_MODEL, LLM_API_KEY, LLM_JSON_MODE, LLM_VERIFY_SSL)
+
 DATA_DIR = os.getenv("DATA_DIR", "./data")
 # Adresse dieser App für andere (Link zum Bericht in spotter-ARC). Leer = Adresse, unter der die Oberfläche geöffnet ist
 PUBLIC_URL = os.getenv("PUBLIC_URL", "").rstrip("/")

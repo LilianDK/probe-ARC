@@ -1,4 +1,4 @@
-// Aufklappbare Abschnitte (KI-Verbindung, Kriterien, Anatomie, Upload). Der Zustand wird im Browser gemerkt.
+// Aufklappbare Abschnitte (Kriterien, Anatomie, Upload). Der Zustand wird im Browser gemerkt.
 import { settings } from "./dom.js";
 
 const openHandlers = {};

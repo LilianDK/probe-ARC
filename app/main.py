@@ -11,7 +11,7 @@ Aufbau:
   report_html.py       Aussehen des Berichts
   spotter_client.py    Eintrag in spotter-ARC anlegen
   archive.py           Unterlagen aus ZIP-Archiven holen
-  storage.py           Kriterien, Anatomie und KI-Verbindung speichern
+  storage.py           Kriterien und Anatomie speichern
   static/              Oberfläche (Aussehen: static/css/theme.css)
 """
 import base64
@@ -37,7 +37,7 @@ import tracing
 from archive import files_from_zip
 from export import build_archive
 from models import (AnalysisRequest, AssignRequest, ClassifyRequest, CondenseRequest, Criteria, ExportRequest, LegalDocument,
-                    LLMSettingsIn, MergeRequest, OverviewRequest, Part, PredictRequest, QuestionMergeRequest, QuestionRequest,
+                    MergeRequest, OverviewRequest, Part, PredictRequest, QuestionMergeRequest, QuestionRequest,
                     ReportRequest, ReviewRequest, SignalRequest, SpotterEntry, WriteRequest)
 from passages import blocks, chunk
 from report_html import render
@@ -71,7 +71,7 @@ def healthz():
 @app.get("/api/health")
 async def health():
     return {"app": "ok", "version": app.version, "build": BUILD, "tracing": tracing.enabled(),
-            "extractor": await extractor_client.check(), **await llm.check(storage.load_llm_settings())}
+            "extractor": await extractor_client.check(), **await llm.check(config.LLM)}
 
 
 # ---------- Einstellungen ----------
@@ -110,43 +110,6 @@ def put_anatomy(parts: list[Part]):
 def reset_anatomy():
     """Zurück zu den Standard-Teilen und -Prompts."""
     return storage.reset_anatomy()
-
-
-def _llm_response(s: storage.LLMSettings) -> dict:
-    """Schlüssel nie zurückgeben, nur ob einer gesetzt ist."""
-    return {"base_url": s.base_url, "model": s.model, "has_api_key": bool(s.api_key),
-            "json_mode": s.json_mode, "verify_ssl": s.verify_ssl}
-
-
-def _merge_llm(body: LLMSettingsIn) -> storage.LLMSettings:
-    current = storage.load_llm_settings()
-    if body.api_key is not None:
-        key = body.api_key.strip()
-    else:  # gespeicherten Schlüssel nie an eine andere Adresse schicken
-        key = current.api_key if body.base_url == current.base_url else ""
-    return storage.LLMSettings(body.base_url, body.model, key, body.json_mode, body.verify_ssl)
-
-
-@app.get("/api/llm-settings")
-def get_llm_settings():
-    return _llm_response(storage.load_llm_settings())
-
-
-@app.put("/api/llm-settings")
-def put_llm_settings(body: LLMSettingsIn):
-    return _llm_response(storage.save_llm_settings(_merge_llm(body)))
-
-
-@app.delete("/api/llm-settings")
-def reset_llm_settings():
-    """Zurück zu den Werten aus der .env."""
-    return _llm_response(storage.reset_llm_settings())
-
-
-@app.post("/api/llm-settings/test")
-async def test_llm_settings(body: LLMSettingsIn):
-    """Verbindung mit den eingegebenen Werten prüfen, ohne sie zu speichern."""
-    return await llm.check(_merge_llm(body))
 
 
 # ---------- Verarbeitung ----------
@@ -198,7 +161,7 @@ async def _run(call):
 async def signals(body: SignalRequest):
     """Textstellen für RFI oder RFP in einem Textpaket suchen. Nur wörtlich belegte Zitate kommen zurück."""
     found, rejected = await _run(llm.find_signals(
-        body.document, [s.model_dump() for s in body.sections], storage.load_criteria(), storage.load_llm_settings()))
+        body.document, [s.model_dump() for s in body.sections], storage.load_criteria(), config.LLM))
     return {"signals": found, "rejected": rejected}
 
 
@@ -206,14 +169,14 @@ async def signals(body: SignalRequest):
 async def classify(body: ClassifyRequest):
     """Ausschreibung anhand aller gefundenen Textstellen einstufen und begründen."""
     return await _run(llm.classify(
-        body.name, [s.model_dump() for s in body.signals], storage.load_criteria(), storage.load_llm_settings()))
+        body.name, [s.model_dump() for s in body.signals], storage.load_criteria(), config.LLM))
 
 
 @app.post("/api/assign")
 async def assign(body: AssignRequest):
     """Absätze eines Textpakets den Teilen der RFx-Anatomie zuordnen."""
     result = await _run(llm.assign(body.document, [s.model_dump() for s in body.sections],
-                                   [p.model_dump() for p in body.parts], storage.load_llm_settings()))
+                                   [p.model_dump() for p in body.parts], config.LLM))
     return {"parts": [[body.parts[i].id for i in indices] for indices in result]}
 
 
@@ -221,20 +184,20 @@ async def assign(body: AssignRequest):
 async def write_part(body: WriteRequest):
     """Zusammenfassung und Deutung eines Anatomie-Teils mit dessen Prompt erstellen."""
     return await _run(llm.write_part(body.name, body.verdict, body.part.model_dump(),
-                                     [p.model_dump() for p in body.passages], storage.load_llm_settings()))
+                                     [p.model_dump() for p in body.passages], config.LLM))
 
 
 @app.post("/api/part/merge")
 async def merge_part(body: MergeRequest):
     return await _run(llm.merge_part(body.name, body.verdict, body.part.model_dump(),
-                                     [r.model_dump() for r in body.results], storage.load_llm_settings()))
+                                     [r.model_dump() for r in body.results], config.LLM))
 
 
 @app.post("/api/review")
 async def review(body: ReviewRequest):
     """Ziffern eines Anatomie-Teils kritisch prüfen, z. B. Pönalen und Haftung in den Vertragsbedingungen."""
     findings, rejected = await _run(llm.review(body.name, body.verdict, body.part.model_dump(),
-                                               [p.model_dump() for p in body.passages], storage.load_llm_settings()))
+                                               [p.model_dump() for p in body.passages], config.LLM))
     return {"findings": findings, "rejected": rejected}
 
 
@@ -261,7 +224,7 @@ async def extract_legal(file: UploadFile = File(...)):
 async def legal_points(body: SignalRequest):
     """Einwände aus einem Textpaket herauslesen. Speichert nichts."""
     points, rejected = await _run(legal.find_points(body.document, [s.model_dump() for s in body.sections],
-                                                    storage.load_llm_settings()))
+                                                    config.LLM))
     return {"points": points, "rejected": rejected}
 
 
@@ -282,7 +245,7 @@ def delete_legal_document(document_id: str):
 async def predict_objections(body: PredictRequest):
     """Vorhersagen, bei welchen Ziffern Legal Einspruch erhebt, mit Wegen zur Risikobehandlung."""
     found, rejected = await _run(legal.predict(body.name, body.part.model_dump(), [p.model_dump() for p in body.passages],
-                                               [p.model_dump() for p in body.points], legal.load_prompt(), storage.load_llm_settings()))
+                                               [p.model_dump() for p in body.points], legal.load_prompt(), config.LLM))
     return {"predictions": found, "rejected": rejected}
 
 
@@ -290,20 +253,20 @@ async def predict_objections(body: PredictRequest):
 async def ask_questions(body: QuestionRequest):
     """Unklare Themen eines Anatomie-Teils finden und Bieterfragen formulieren."""
     return await _run(llm.ask_questions(body.name, body.verdict, body.part.model_dump(),
-                                        [p.model_dump() for p in body.passages], body.known, storage.load_llm_settings()))
+                                        [p.model_dump() for p in body.passages], body.known, config.LLM))
 
 
 @app.post("/api/questions/merge")
 async def merge_questions(body: QuestionMergeRequest):
     return await _run(llm.merge_questions(body.name, body.part.model_dump(),
-                                          [q.model_dump() for q in body.questions], storage.load_llm_settings()))
+                                          [q.model_dump() for q in body.questions], config.LLM))
 
 
 @app.post("/api/overview")
 async def overview(body: OverviewRequest):
     """Gesamtzusammenfassung und Vorschlag für den Eintrag in spotter-ARC. Legt nichts an."""
     return await _run(llm.overview(body.name, body.verdict, [p.model_dump() for p in body.points],
-                                   [p.model_dump() for p in body.passages], storage.load_llm_settings()))
+                                   [p.model_dump() for p in body.passages], config.LLM))
 
 
 @app.post("/api/spotter", status_code=201)
@@ -332,7 +295,7 @@ def put_report_prompts(prompts: dict[str, Annotated[str, Field(max_length=5000)]
 @app.post("/api/report/collect")
 async def collect_analysis(body: AnalysisRequest):
     """Angaben für die inhaltliche oder vertragliche Analyse aus einer Portion Absätze sammeln."""
-    return await _run(report.collect(body.name, body.kind, [p.model_dump() for p in body.passages], storage.load_llm_settings()))
+    return await _run(report.collect(body.name, body.kind, [p.model_dump() for p in body.passages], config.LLM))
 
 
 @app.post("/api/report/condense")
@@ -341,7 +304,7 @@ async def condense_section(body: CondenseRequest):
     if not any(body.key in sections for sections in report.SECTIONS.values()):
         raise HTTPException(404, "Diesen Bestandteil gibt es nicht.")
     return await _run(report.condense(body.name, body.key, [i.model_dump() for i in body.items],
-                                      [p.model_dump() for p in body.passages], storage.load_llm_settings()))
+                                      [p.model_dump() for p in body.passages], config.LLM))
 
 
 @app.post("/api/report")

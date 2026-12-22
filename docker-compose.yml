@@ -41,7 +41,7 @@ services:
   # Optional: lokales Sprachmodell direkt mitstarten
   #   docker compose --profile ollama up -d
   #   docker compose exec ollama ollama pull gemma4
-  # Danach in der Oberfläche unter „KI-Verbindung“ die Vorlage „Ollama im Docker-Container“ wählen.
+  # Danach in der .env LLM_BASE_URL=http://ollama:11434/v1 setzen und neu starten.
   ollama:
     image: ollama/ollama:0.40.24
     profiles: [ollama]

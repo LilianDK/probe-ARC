@@ -251,12 +251,12 @@ def test_anatomy_can_be_changed_and_reset():
     assert client.delete("/api/anatomy").json()[0]["prompt"] != "Neu"
 
 
-def test_api_key_is_never_returned_or_sent_to_other_address():
-    base = {"base_url": "http://a/v1", "model": "m", "api_key": "geheim"}
-    assert "geheim" not in client.put("/api/llm-settings", json=base).text
-    assert main._merge_llm(main.LLMSettingsIn(base_url="http://a/v1", model="m")).api_key == "geheim"
-    assert main._merge_llm(main.LLMSettingsIn(base_url="http://b/v1", model="m")).api_key == ""
-    client.delete("/api/llm-settings")
+def test_llm_connection_comes_only_from_environment():
+    assert client.get("/api/llm-settings").status_code == 404
+    # Datei früherer Versionen: darf nicht mehr wirken
+    (Path(config.DATA_DIR) / "llm.json").write_text('{"base_url": "http://alt/v1", "model": "alt", "api_key": "geheim"}')
+    health = client.get("/api/health")
+    assert health.json()["llm_base_url"] == config.LLM_BASE_URL and "geheim" not in health.text
 
 
 def make_zip(files):
