@@ -1,3 +1,7 @@
+## 0.3.6 (22.12.2026)
+- Schreibende Aufrufe von fremden Webseiten werden abgelehnt
+- Pakete aktualisiert: FastAPI mit Starlette, python-multipart und pdfplumber mit pdfminer.six
+
 ## 0.3.5 (22.12.2026)
 - Zu jeder Version entsteht automatisch eine [Stückliste (SBOM)](https://github.com/LilianDK/probe-ARC/tree/main/sbom) mit allen Paketen, Versionen und Lizenzen
 - Alle Funktionen als User Stories, am Ende dieser Release Notes
