@@ -1,3 +1,6 @@
+## 0.3.3 (22.12.2026)
+- Neues Symbol im Browser-Tab: der Müllroboter im selben Stil wie firefly-ARC
+
 ## 0.3.2 (22.12.2026)
 - Ein Müllroboter fährt durch den Hintergrund und ist auch das neue Symbol im Browser-Tab. Oben rechts lässt er sich ausschalten.
 - Release Notes über das Info-Symbol neben der Versionsnummer
