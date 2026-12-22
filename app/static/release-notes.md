@@ -1,3 +1,6 @@
+## 0.3.5 (22.12.2026)
+- Zu jeder Version entsteht automatisch eine [Stückliste (SBOM)](https://github.com/LilianDK/probe-ARC/tree/main/sbom) mit allen Paketen, Versionen und Lizenzen
+
 ## 0.3.4 (22.12.2026)
 - Code neu aufgeteilt und aufgeräumt. Oberfläche, Prompts und Ergebnisse bleiben gleich.
 
