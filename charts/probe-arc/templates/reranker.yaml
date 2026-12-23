@@ -27,17 +27,27 @@ spec:
           image: {{ .Values.reranker.image | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           args:
-            - --hf-repo={{ .Values.reranker.hfRepo }}
-            - --hf-file={{ .Values.reranker.hfFile }}
-            - --alias={{ .Values.reranker.model }}
+            # llama.cpp nimmt Werte nur als eigenes Argument, nicht als --name=wert
+            - --hf-repo
+            - {{ .Values.reranker.hfRepo | quote }}
+            - --hf-file
+            - {{ .Values.reranker.hfFile | quote }}
+            - --alias
+            - {{ .Values.reranker.model | quote }}
             - --reranking
             # Frage und Chunk müssen zusammen in ein Paket passen
-            - --ctx-size=8192
-            - --batch-size=8192
-            - --ubatch-size=8192
-            - --parallel=1
-            - --host=0.0.0.0
-            - --port=8080
+            - --ctx-size
+            - "8192"
+            - --batch-size
+            - "8192"
+            - --ubatch-size
+            - "8192"
+            - --parallel
+            - "1"
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
           env:
             - {name: LLAMA_CACHE, value: /models}
           ports:
