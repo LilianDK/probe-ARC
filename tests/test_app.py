@@ -257,6 +257,15 @@ def test_categories_and_own_entries_are_kept_per_opportunity():
     assert client.put(paths[0] + "/categories", json={"id": "x", "selected": True}).status_code == 404
 
 
+def test_ticks_from_version_0_6_count_as_done():
+    opportunity_id = client.post("/api/opportunities", json=report_body()).json()["id"]
+    old = [{"section": "muss", "text": "A", "done": True, "note": ""}, {"section": "fragen", "text": "B", "done": False, "note": "Kim"}]
+    (Path(config.DATA_DIR) / "opportunities" / opportunity_id / "progress.json").write_text(json.dumps(old), encoding="utf-8")
+    progress = client.get(f"/api/opportunities/{opportunity_id}").json()["progress"]
+    assert [(x["text"], x["status"], x["note"], x["category"]) for x in progress] == [("A", 100, "", ""), ("B", 0, "Kim", "")]
+    client.delete(f"/api/opportunities/{opportunity_id}")
+
+
 def test_checks_keep_only_known_categories_and_sources(monkeypatch):
     fake(monkeypatch, {"stellen": [{"kategorie": 1, "beschreibung": "AVV prüfen", "quellen": [4, 99]}, {"kategorie": 1, "beschreibung": "ohne Quelle", "quellen": [99]},
                                    {"kategorie": 7, "beschreibung": "unbekannt", "quellen": [4]}, {"kategorie": 1, "beschreibung": " ", "quellen": [4]}]},

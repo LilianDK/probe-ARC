@@ -1,15 +1,19 @@
-## 0.6.0 (23.12.2026)
-- Neu: Zu jeder Ausschreibung entsteht nach der Auswertung ein Opportunity File, eine eigene Seite als Arbeitsgrundlage für das Angebot: Deckblatt, Auftrag, Termine, Bewertungskriterien, Arbeitsliste, Vertragsrisiken und RFx-Anatomie
-- Jeder Eintrag hat einen Status mit Farbe: 0 % identifiziert, 25 % in Arbeit, 50 % in QS, 80 % in Freigabe, 100 % fertig. Dazu Zuständigkeit oder Notiz, gemeinsam für alle. Daraus ergibt sich der Fortschritt je Kategorie, der Excel-Export übernimmt die Farben
+## 0.7.0 (23.12.2026)
 - Jedes Opportunity File beginnt mit einem Deckblatt: Der Admin legt die Felder an, je mit einer Frage. Der Chat füllt sie aus den Unterlagen, mit Quelle und von Hand änderbar. Zu Beginn gibt es keine Felder
-- Arbeitsliste nach Kategorien mit Fortschritt oder als Tabelle, Export als Excel-Datei. Name und Kategorien sind in der Admin-Sicht änderbar
-- Kategorien je Ausschreibung hinzufügen und entfernen, ohne dass Bearbeitetes verloren geht: Vertragliche Bedingungen, Informationssicherheit, Qualitätsmanagement, Datenschutz, Referenzen, Profile, Angebotsdokument, Kalkulation und Sonstiges, dazu bei Bedarf Partnereinbindung
+- Arbeitsliste nach Kategorien, von „Vertragliche Bedingungen“ bis „Sonstiges“, oder als Tabelle. Kategorien lassen sich je Ausschreibung hinzufügen und entfernen, ohne dass Bearbeitetes verloren geht. Name und Kategorien ändert der Admin
 - Je Kategorie listet die KI betroffene Dokumente und Stellen und beschreibt, was zu prüfen und zu klären ist, mit Quelle und von Hand änderbar. Die Auswertung dauert dadurch länger, weil die KI alle Unterlagen ein weiteres Mal liest
+- Status mit Farbe statt Haken: 0 % identifiziert, 25 % in Arbeit, 50 % in QS, 80 % in Freigabe, 100 % fertig. Daraus ergibt sich der Fortschritt je Kategorie. Vorhandene Haken werden zu 100 %
 - Eigene Zeilen in jeder Kategorie, zum Beispiel Partner, Referenzen, Personen oder Aufgaben
+- Export der Arbeitsliste als Excel-Datei, mit den Farben des Status
+- Neues Paket in der App: openpyxl 3.1.5 für den Excel-Export, bisher nur im Extractor
+
+## 0.6.0 (23.12.2026)
+- Neu: Zu jeder Ausschreibung entsteht nach der Auswertung ein Opportunity File, eine eigene Seite als Arbeitsgrundlage für das Angebot: Auftrag, Termine, Bewertungskriterien, Arbeitsliste, Bieterfragen, Vertragsrisiken und RFx-Anatomie
+- Anforderungen, Nachweise und Bieterfragen lassen sich dort abhaken und mit Zuständigkeit oder Notiz versehen, gemeinsam für alle
 - Der Chat mit den Unterlagen ist auch im Opportunity File da
 - Neues Menü „Ausschreibungen“ in der Kopfzeile mit allen bisher ausgewerteten Ausschreibungen, auch nach dem Neuladen
 - Neu gespeichert wird dafür der ausgelesene Text der Unterlagen, sichtbar für alle Nutzer der Installation. Die Originaldateien werden nicht gespeichert.
-- Neues Paket in der App: openpyxl 3.1.5 für den Excel-Export, bisher nur im Extractor
+- Pakete unverändert
 
 ## 0.5.0 (23.12.2026)
 - Neuer Reiter „Chat“: Fragen zu den hochgeladenen Unterlagen stellen, jede Aussage verweist auf ihre Textstelle

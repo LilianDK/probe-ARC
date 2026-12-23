@@ -44,7 +44,7 @@ def load(opportunity_id: str) -> dict | None:
     if folder is None or not (folder / "summary.json").exists():
         return None
     return {"id": opportunity_id, "saved_at": read_json(folder / "summary.json", {})["saved_at"],
-            "data": read_json(folder / "data.json", {}), "progress": read_json(folder / "progress.json", []), "cover": read_json(folder / "cover.json", {}),
+            "data": read_json(folder / "data.json", {}), "progress": _progress(folder), "cover": read_json(folder / "cover.json", {}),
             "categories": read_json(folder / "categories.json", {}), "checks": _checks(folder)}
 
 
@@ -71,6 +71,12 @@ def set_category(opportunity_id: str, category: str, selected: bool) -> dict[str
         return chosen
 
 
+def _progress(folder: Path) -> list[dict]:
+    """Bearbeitungsstände. Bis Version 0.6.0 gab es nur einen Haken (done), er zählt als fertig."""
+    return [{"section": x["section"], "text": x["text"], "status": x.get("status", 100 if x.get("done") else 0), "note": x["note"],
+             "category": x.get("category", "")} for x in read_json(folder / "progress.json", [])]
+
+
 def _checks(folder: Path) -> dict:
     """items: Dokumente und Stellen mit Beschreibung, checked: je Kategorie die durchsuchten Dokumente."""
     return read_json(folder / "checks.json", {"items": [], "checked": {}})
@@ -88,7 +94,7 @@ def save_checks(opportunity_id: str, document: str, categories: list[str], items
         if folder is None:
             return None
         checks = _checks(folder)
-        used = {x["text"] for x in read_json(folder / "progress.json", []) if x["section"] == CHECKS}
+        used = {x["text"] for x in _progress(folder) if x["section"] == CHECKS}
         fresh = {_check_key(x): {**x, "edited": False} for x in items}
         others = []
         for x in checks["items"]:
@@ -144,7 +150,7 @@ def set_progress(opportunity_id: str, entry: dict) -> bool:
             return False
         # Eigene Einträge gibt es nur hier, sie bleiben bis zum Löschen. Alles andere entsteht aus der Auswertung neu
         keep = not entry.pop("remove") and (entry["section"].startswith(OWN) or entry["status"] or entry["note"] or entry["category"])
-        entries = {(x["section"], x["text"]): x for x in read_json(folder / "progress.json", [])}
+        entries = {(x["section"], x["text"]): x for x in _progress(folder)}
         entries[entry["section"], entry["text"]] = entry   # ein vorhandener Eintrag behält seinen Platz
         if not keep:
             del entries[entry["section"], entry["text"]]
