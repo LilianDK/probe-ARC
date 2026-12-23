@@ -28,6 +28,13 @@ export function confirmClick(button, action) {
   });
 }
 
+/** Datei im Browser speichern. */
+export function saveBlob(blob, name) {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 // Einstellungen im Browser merken. Kann in privaten Fenstern fehlen, daher immer abgesichert.
 // Texte werden unverändert gespeichert (das Farbschema liest index.html direkt), alles andere als JSON.
 export const settings = {

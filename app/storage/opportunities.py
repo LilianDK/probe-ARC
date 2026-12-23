@@ -9,6 +9,8 @@ from uuid import uuid4
 from storage.files import DATA, read_json, write_json
 
 OPPORTUNITY_DIR = DATA / "opportunities"
+OWN = "eigen:"        # Anfang des Bereichs von Einträgen, die das Team selbst ergänzt hat, danach die Kennung der Kategorie
+CHECKS = "pruefung"   # Bereich der Dokumente und Stellen aus der Prüfliste
 _lock = Lock()   # Bearbeitungsstände werden gelesen, geändert und zurückgeschrieben
 
 
@@ -42,13 +44,111 @@ def load(opportunity_id: str) -> dict | None:
     if folder is None or not (folder / "summary.json").exists():
         return None
     return {"id": opportunity_id, "saved_at": read_json(folder / "summary.json", {})["saved_at"],
-            "data": read_json(folder / "data.json", {}), "progress": read_json(folder / "progress.json", [])}
+            "data": read_json(folder / "data.json", {}), "progress": _progress(folder), "cover": read_json(folder / "cover.json", {}),
+            "answers": read_json(folder / "answers.json", {}),
+            "categories": read_json(folder / "categories.json", {}), "checks": _checks(folder)}
 
 
 def listing() -> list[dict]:
     """Kurzfassungen, zuletzt gespeicherte zuerst."""
-    files = OPPORTUNITY_DIR.glob("*/summary.json")
-    return sorted(({"id": f.parent.name, **read_json(f, {})} for f in files), key=lambda x: x["saved_at"], reverse=True)
+    found = [{"id": f.parent.name, **read_json(f, {}), **_own_title(f.parent)} for f in OPPORTUNITY_DIR.glob("*/summary.json")]
+    return sorted(found, key=lambda x: x["saved_at"], reverse=True)
+
+
+def _own_title(folder: Path) -> dict:
+    """Auf dem Deckblatt geänderter Titel."""
+    title = read_json(folder / "cover.json", {}).get("title")
+    return {"title": title["text"]} if title else {}
+
+
+def set_category(opportunity_id: str, category: str, selected: bool) -> dict[str, bool] | None:
+    """Kategorie der Arbeitsliste hinzunehmen oder weglassen. Liefert alle Entscheidungen, für die übrigen gilt die Vorauswahl."""
+    with _lock:
+        folder = _folder(opportunity_id)
+        if folder is None:
+            return None
+        chosen = {**read_json(folder / "categories.json", {}), category: selected}
+        write_json(folder / "categories.json", chosen)
+        return chosen
+
+
+def _progress(folder: Path) -> list[dict]:
+    """Bearbeitungsstände. Bis Version 0.6.0 gab es nur einen Haken (done), er zählt als fertig."""
+    return [{"section": x["section"], "text": x["text"], "status": x.get("status", 100 if x.get("done") else 0), "note": x["note"],
+             "category": x.get("category", "")} for x in read_json(folder / "progress.json", [])]
+
+
+def _checks(folder: Path) -> dict:
+    """items: Dokumente und Stellen mit Beschreibung, checked: je Kategorie die durchsuchten Dokumente."""
+    return read_json(folder / "checks.json", {"items": [], "checked": {}})
+
+
+def _check_key(item: dict) -> str:
+    """Daran hängen Status und Notiz. Gleich wie checkKey in static/js/opportunity/worklist.js."""
+    return f'{item["category"]}|{item["document"]}|{"*" if item["whole"] else item["location"]}'
+
+
+def save_checks(opportunity_id: str, document: str, categories: list[str], items: list[dict]) -> dict | None:
+    """Vorschläge der KI zu einem Dokument übernehmen. Von Hand geänderte Beschreibungen bleiben, ebenso Einträge mit Status oder Notiz."""
+    with _lock:
+        folder = _folder(opportunity_id)
+        if folder is None:
+            return None
+        checks = _checks(folder)
+        used = {x["text"] for x in _progress(folder) if x["section"] == CHECKS}
+        fresh = {_check_key(x): {**x, "edited": False} for x in items}
+        others = []
+        for x in checks["items"]:
+            if x["document"] != document or x["category"] not in categories:
+                others.append(x)
+            elif x["edited"]:
+                fresh[_check_key(x)] = {**x, "sources": fresh.get(_check_key(x), x)["sources"]}
+            elif _check_key(x) in used:
+                fresh.setdefault(_check_key(x), x)
+        for c in categories:
+            checks["checked"][c] = sorted({*checks["checked"].get(c, []), document})
+        checks["items"] = others + list(fresh.values())
+        write_json(folder / "checks.json", checks)
+        return checks
+
+
+def edit_check(opportunity_id: str, item: dict) -> dict | None:
+    """Beschreibung von Hand ändern. Eine geleerte darf die KI wieder füllen."""
+    with _lock:
+        folder = _folder(opportunity_id)
+        if folder is None:
+            return None
+        checks = _checks(folder)
+        for x in checks["items"]:
+            if _check_key(x) == _check_key(item):
+                x.update(text=item["text"].strip(), edited=bool(item["text"].strip()))
+        write_json(folder / "checks.json", checks)
+        return checks
+
+
+def set_cover(opportunity_id: str, value: dict) -> dict | None:
+    return _set_value(opportunity_id, "cover.json", value)
+
+
+def set_answer(opportunity_id: str, value: dict) -> dict | None:
+    return _set_value(opportunity_id, "answers.json", value)
+
+
+def _set_value(opportunity_id: str, file: str, value: dict) -> dict | None:
+    """Wert auf dem Deckblatt oder Antwort im Fragenkatalog speichern und alle Werte der Datei liefern. Von Hand Eingetragenes ersetzt nur eine neue Eingabe von Hand.
+    Ein von Hand geleertes Feld ist wieder unbefüllt."""
+    with _lock:
+        folder = _folder(opportunity_id)
+        if folder is None:
+            return None
+        values = read_json(folder / file, {})
+        field = value.pop("field")
+        if value["edited"] and not value["text"].strip():
+            values.pop(field, None)
+        elif value["edited"] or not values.get(field, {}).get("edited"):
+            values[field] = value
+        write_json(folder / file, values)
+        return values
 
 
 def set_progress(opportunity_id: str, entry: dict) -> bool:
@@ -57,8 +157,13 @@ def set_progress(opportunity_id: str, entry: dict) -> bool:
         folder = _folder(opportunity_id)
         if folder is None:
             return False
-        others = [x for x in read_json(folder / "progress.json", []) if (x["section"], x["text"]) != (entry["section"], entry["text"])]
-        write_json(folder / "progress.json", others + ([entry] if entry["done"] or entry["note"] else []))
+        # Eigene Einträge gibt es nur hier, sie bleiben bis zum Löschen. Alles andere entsteht aus der Auswertung neu
+        keep = not entry.pop("remove") and (entry["section"].startswith(OWN) or entry["status"] or entry["note"] or entry["category"])
+        entries = {(x["section"], x["text"]): x for x in _progress(folder)}
+        entries[entry["section"], entry["text"]] = entry   # ein vorhandener Eintrag behält seinen Platz
+        if not keep:
+            del entries[entry["section"], entry["text"]]
+        write_json(folder / "progress.json", list(entries.values()))
         return True
 
 

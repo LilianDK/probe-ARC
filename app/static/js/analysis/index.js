@@ -8,9 +8,11 @@ import { summarize } from "./overview.js";
 import { askQuestions, newPart, predict, review, writeDocument } from "./parts.js";
 import { analyzeReport } from "./report.js";
 import { saveFile } from "../opportunity-file.js";
+import { fillCatalog, fillCover } from "../cover.js";
+import { fillChecks, isActive } from "../checks.js";
 
-/** Auswertung einreihen und danach das Opportunity File ablegen oder erneuern. */
-const enqueueAndSave = (t, job) => enqueue(t, async () => {
+/** Auswertung einreihen und danach das Opportunity File ablegen oder erneuern. full: auch Fragenkatalog und Prüfliste neu erstellen. */
+const enqueueAndSave = (t, job, full = false) => enqueue(t, async () => {
   try {
     await job();
   } catch (err) {
@@ -22,9 +24,30 @@ const enqueueAndSave = (t, job) => enqueue(t, async () => {
   }
   progress(t, "Opportunity File ablegen");
   await saveFile(t);
+  if (!t.fileId || t.fileError) return;
+  await complete(t, "Deckblatt", () => fillCover(t.fileId, t, { onStep: (text) => progress(t, text) }));
+  if (!full) return;
+  await complete(t, "Fragenkatalog", () => fillCatalog(t.fileId, t, { onStep: (text) => progress(t, text) }));
+  await complete(t, "Prüfliste", () => writeChecks(t));
 });
 
-export const analyze = (t) => enqueueAndSave(t, () => run(t));
+/** Opportunity File ergänzen. Scheitert das, bleibt die Auswertung gültig, auf seiner Seite lässt es sich nachholen.
+    job liefert die Hinweise. */
+async function complete(t, what, job) {
+  try {
+    t.warnings.push(...await job());
+  } catch (err) {
+    stopIfGone(t);
+    t.warnings.push(`${what}: ${err.message}`);
+  }
+}
+
+async function writeChecks(t) {
+  const [{ categories, chunk_chars: limit }, file] = await Promise.all([api.getWorklist(), api.getOpportunity(t.fileId)]);
+  return fillChecks(t.fileId, t, categories.filter((c) => c.task && isActive(c, file.categories)), { limit, onStep: (text) => progress(t, text) });
+}
+
+export const analyze = (t) => enqueueAndSave(t, () => run(t), true);
 
 /** Nur den Bericht mit den gespeicherten Prompts neu erstellen. */
 export const rebuildReport = (t) => enqueueAndSave(t, () => analyzeReport(t));

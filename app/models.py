@@ -10,6 +10,7 @@ Name = Annotated[str, Field(max_length=1000)]      # Ausschreibung oder Dokument
 Verdict = Annotated[str, Field(max_length=20)]     # RFI, RFP oder unklar
 Prompt = Annotated[str, Field(max_length=20000)]
 Risk = Literal["hoch", "mittel", "niedrig"]
+Status = Literal[0, 25, 50, 80, 100]               # Stufen aus defaults.STATUSES
 Amount = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
@@ -169,6 +170,7 @@ class ChatRequest(BaseModel):
     passages: list[ChatPassage] = Field(min_length=1)
     parts: list[ChatPart] = []     # Teile, denen die Frage zugeordnet werden kann, leer = nicht zuordnen
     only: str = Field("", max_length=60)   # von Hand gewählt: nur in diesem Teil suchen
+    half: bool = False             # nur halb so viel Text liefern, wenn noch Text aus einem Referenzdokument dazukommt
 
     @field_validator("question")
     @classmethod
@@ -322,12 +324,162 @@ class Opportunity(ReportRequest):
     warnings: list[str] = []
 
 
+class Category(BaseModel):
+    """Kategorie der Arbeitsliste."""
+    id: str = Field(min_length=1, max_length=60)
+    name: str = Field(max_length=100)
+    description: str = Field("", max_length=200)   # Kurzbeschreibung in der Auswahl
+    preset: bool = False                      # in neuen Opportunity Files ausgewählt
+    sources: list[str] = []                   # Einträge der Auswertung: wie in defaults.py
+    task: str = Field("", max_length=2000)    # wonach die KI die Unterlagen durchsucht, leer = nicht durchsuchen
+    entry: str = Field("", max_length=40)     # Bezeichnung einer selbst ergänzten Zeile, z. B. "Partner"
+
+    @field_validator("name")
+    @classmethod
+    def category_not_blank(cls, v: str) -> str:
+        return not_blank(v, "Jede Kategorie braucht einen Namen.")
+
+
+class WorklistSettings(BaseModel):
+    text: str = Field("", max_length=100)       # Name der Arbeitsliste, leer = Standard
+    categories: list[Category] | None = None    # None = Standard
+
+
+class CategoryChoice(BaseModel):
+    """Kategorie für eine Ausschreibung hinzunehmen oder weglassen."""
+    id: str = Field(min_length=1, max_length=60)
+    selected: bool
+
+
+class CheckCategory(BaseModel):
+    id: str = Field(min_length=1, max_length=60)
+    name: str = Field(max_length=100)
+    task: str = Field(min_length=1, max_length=2000)
+
+
+class CheckFindRequest(BaseModel):
+    name: Name
+    categories: list[CheckCategory] = Field(min_length=1)
+    passages: list[Passage] = Field(min_length=1)
+
+
+class CheckedDocument(BaseModel):
+    """Kategorie mit den Beschreibungen der Stellen, die in einem Dokument gefunden wurden."""
+    id: str = Field(min_length=1, max_length=60)
+    name: str = Field(max_length=100)
+    texts: list[str] = Field(min_length=1)
+
+
+class CheckDescribeRequest(BaseModel):
+    name: Name
+    document: Name
+    categories: list[CheckedDocument] = Field(min_length=1)
+
+
+class CheckKey(BaseModel):
+    """Ein Dokument oder eine Stelle darin, je Kategorie höchstens einmal."""
+    category: str = Field(min_length=1, max_length=60)
+    document: Name
+    whole: bool = False   # das ganze Dokument, sonst die Stelle location
+    location: str = Field("", max_length=1000)
+
+
+class CheckItem(CheckKey):
+    text: str = Field("", max_length=5000)   # was zu prüfen und zu klären ist
+    sources: list[int] = []
+
+
+class CheckResult(BaseModel):
+    """Ergebnis der KI für ein Dokument. Es ersetzt die früheren Vorschläge zu diesen Kategorien."""
+    document: Name
+    categories: list[str] = Field(min_length=1)
+    items: list[CheckItem]
+
+
+class WorklistRow(BaseModel):
+    category: str = ""
+    kind: str = ""      # z. B. Muss-Anforderungen
+    text: str
+    status: Status = 0
+    note: str = ""
+    source: str = ""
+
+
+class WorklistExport(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    title: Name
+    rows: list[WorklistRow] = Field(max_length=10000)
+
+
+class CoverField(BaseModel):
+    """Feld auf dem Deckblatt, vom Admin angelegt. Die Frage geht beim Befüllen an den Chat mit den Unterlagen."""
+    id: str = Field(min_length=1, max_length=60)
+    name: str = Field(max_length=100)
+    question: str = Field(max_length=1500)
+
+    @field_validator("name", "question")
+    @classmethod
+    def name_and_question_not_blank(cls, v: str) -> str:
+        return not_blank(v, "Jedes Feld braucht einen Namen und eine Frage.")
+
+
+class CoverValue(BaseModel):
+    """Wert auf dem Deckblatt. Leer heißt: gefragt, aber in den Unterlagen nicht gefunden."""
+    field: str = Field(min_length=1, max_length=60)   # Kennung des Feldes oder "title"
+    text: str = Field("", max_length=5000)
+    sources: list[int] = []
+    edited: bool = False   # von Hand eingetragen, wird beim Befüllen nicht überschrieben
+
+
+MAX_REFERENCE = 500_000
+
+
+class CatalogQuestion(BaseModel):
+    """Frage aus dem Fragenkatalog des Admins. Der Chat beantwortet sie zu jeder Ausschreibung."""
+    id: str = Field(min_length=1, max_length=60)
+    topic: str = Field("", max_length=100)
+    question: str = Field(max_length=1500)
+    needs_reference: bool = False   # zusätzlich zu den Unterlagen das Referenzdokument heranziehen
+    reference: str = ""             # dessen Text, leer = fehlt noch, dann wird die Frage nicht gestellt
+
+    @field_validator("question")
+    @classmethod
+    def question_not_blank(cls, v: str) -> str:
+        return not_blank(v, "Im Fragenkatalog darf keine Frage leer sein.")
+
+    @field_validator("reference")
+    @classmethod
+    def reference_not_too_long(cls, v: str) -> str:
+        if len(v) > MAX_REFERENCE:
+            raise ValueError(f"Ein Referenzdokument darf höchstens {MAX_REFERENCE:,} Zeichen haben.".replace(",", "."))
+        return v.strip()
+
+
+Catalog = Annotated[list[CatalogQuestion], Field(max_length=500)]
+
+
+class ReferencePlace(BaseModel):
+    """Verwendete Stelle des Referenzdokuments. Der Text liegt bei der Antwort, weil der Admin ihn später ändern kann."""
+    location: str = Field("", max_length=1000)
+    text: str = Field(max_length=5000)
+
+
+class CatalogAnswer(CoverValue):
+    """Antwort auf eine Frage des Katalogs, field ist ihre Kennung. Thema und Frage stehen dabei, weil sich der Katalog ändern kann."""
+    topic: str = Field("", max_length=100)
+    question: str = Field(max_length=1500)
+    references: list[ReferencePlace] = []           # sources zählt nur Stellen der Ausschreibung
+    reference_key: str = Field("", max_length=64)   # Stand des Referenzdokuments bei der Antwort
+
+
 class Progress(BaseModel):
     """Bearbeitungsstand zu einem Eintrag der Arbeitsliste oder zu einer Bieterfrage."""
-    section: str = Field(max_length=60)
+    section: str = Field(max_length=80)
     text: str = Field(min_length=1, max_length=5000)
-    done: bool = False
+    status: Status = 0
     note: str = Field("", max_length=2000)
+    category: str = Field("", max_length=60)   # von Hand gewählte Kategorie, leer = nach den Quellen
+    remove: bool = False                       # eigenen Eintrag löschen
 
 
 # ---------- Export ----------

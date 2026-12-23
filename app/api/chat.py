@@ -32,7 +32,7 @@ async def index(body: ChatIndexRequest):
 async def search(body: ChatRequest):
     """Absätze suchen, die zur Frage passen."""
     return await run_llm(chat.find_passages(body.name, body.question, dump(body.history), dump(body.passages),
-                                            dump(body.parts), body.only))
+                                            dump(body.parts), body.only, body.half))
 
 
 @router.post("/answer")

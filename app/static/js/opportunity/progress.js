@@ -1,42 +1,71 @@
-// Arbeitsliste: Einträge abhaken und mit Zuständigkeit oder Notiz versehen. Der Stand liegt auf dem Server und gilt für alle.
+// Bearbeitungsstände: Status, Notiz und Kategorie je Eintrag. Sie liegen auf dem Server und gelten für alle.
+// Ein Eintrag hängt an Bereich (section) und Text, damit er eine neue Auswertung übersteht.
 import { $, esc, errorHtml } from "../dom.js";
 import { api } from "../api.js";
 
-const entryOf = (progress, section, text) => progress.find((x) => x.section === section && x.text === text) || { done: false, note: "" };
+const entries = new Map();
+let fileId = null;
+let queue = Promise.resolve();   // nacheinander speichern, damit der letzte Stand gewinnt
 
-/** Zeile mit Haken und Notizfeld. text kennzeichnet den Eintrag, html ist seine Anzeige. */
-export function taskHtml(progress, section, text, html) {
-  const { done, note } = entryOf(progress, section, text);
-  return `<li class="task" data-section="${esc(section)}" data-text="${esc(text)}">
-    <input type="checkbox" aria-label="Erledigt"${done ? " checked" : ""}><div class="task-text">${html}</div>
-    <input class="input" type="text" maxlength="2000" placeholder="Zuständig, Notiz" aria-label="Zuständig, Notiz" value="${esc(note)}">
-    <span class="task-msg"></span></li>`;
+const key = (section, text) => `${section}|${text}`;
+
+export function loadProgress(id, list) {
+  fileId = id;
+  list.forEach((x) => entries.set(key(x.section, x.text), x));
 }
 
-function renderCounts() {
-  document.querySelectorAll("[data-tasks]").forEach((el) => {
-    const boxes = [...el.closest("section").querySelectorAll('.task input[type="checkbox"]')];
-    el.textContent = `${boxes.filter((b) => b.checked).length} von ${boxes.length} erledigt`;
-  });
+export const entryOf = (section, text) => entries.get(key(section, text)) || { section, text, status: 0, note: "", category: "" };
+export const entriesOf = (sections) => [...entries.values()].filter((x) => sections.includes(x.section));
+
+// Selbst ergänzte Einträge haben je Kategorie einen eigenen Bereich, damit derselbe Name in mehreren stehen kann (storage/opportunities.py)
+const OWN = "eigen:";
+export const isOwn = (section) => section.startsWith(OWN);
+export const ownSection = (category) => OWN + category;
+export const ownEntries = () => [...entries.values()].filter((x) => isOwn(x.section));
+
+// ---------- Eingabefelder, gleich in allen Ansichten ----------
+/** Kennzeichnet das Element, zu dem die Felder gehören. */
+export const rowAttributes = (section, text) => `data-section="${esc(section)}" data-text="${esc(text)}"`;
+/** Auswahl der Stufe. Die Farbe kommt aus data-status (css/opportunity.css). */
+export const statusHtml = (e, statuses) => `<select class="status" data-stage data-status="${e.status}" aria-label="Status">${statuses.map((x) => `<option value="${x.value}"${x.value === e.status ? " selected" : ""}>${x.value} % ${esc(x.name)}</option>`).join("")}</select>`;
+export const noteHtml = (e) => `<input class="input" type="text" data-note maxlength="2000" placeholder="Zuständig, Notiz" aria-label="Zuständig, Notiz" value="${esc(e.note)}">`;
+export const MESSAGE = '<span class="task-msg"></span>';
+
+/** Eigenen Eintrag anlegen, umbenennen oder löschen. Wirft bei einem Fehler, die Anzeige ändert sich erst danach. */
+export async function addEntry(section, text, category) {
+  if (entries.has(key(section, text))) throw new Error("Diesen Eintrag gibt es schon.");
+  const entry = { ...entryOf(section, text), category };
+  await api.saveProgress(fileId, entry);
+  entries.set(key(section, text), entry);
 }
 
-export function initProgress(id) {
-  renderCounts();
-  let queue = Promise.resolve();   // nacheinander speichern, damit der letzte Stand gewinnt
-  $("sections").addEventListener("change", (e) => {
-    const row = e.target.closest(".task");
-    if (!row) return;
-    renderCounts();
-    const [box, note] = row.querySelectorAll("input");
-    const entry = { section: row.dataset.section, text: row.dataset.text, done: box.checked, note: note.value.trim() };
+export async function renameEntry(section, text, next) {
+  await queue;
+  if (entries.has(key(section, next))) throw new Error("Diesen Eintrag gibt es schon.");
+  const entry = { ...entryOf(section, text), text: next };
+  await api.saveProgress(fileId, entry);
+  entries.set(key(section, next), entry);
+  await removeEntry(section, text);
+}
+
+export async function removeEntry(section, text) {
+  await queue;   // eine noch laufende Notiz legte den Eintrag sonst wieder an
+  await api.saveProgress(fileId, { ...entryOf(section, text), remove: true });
+  entries.delete(key(section, text));
+}
+
+/** Ein Feld geändert: merken und speichern. */
+export function save(row, change) {
+  const entry = { ...entryOf(row.dataset.section, row.dataset.text), ...change };
+  entries.set(key(entry.section, entry.text), entry);
+  queue = queue.then(async () => {
     const message = row.querySelector(".task-msg");
-    queue = queue.then(async () => {
-      try {
-        await api.saveProgress(id, entry);
-        message.innerHTML = "";
-      } catch (err) {
-        message.innerHTML = errorHtml(`Nicht gespeichert: ${err.message}`);
-      }
-    });
+    try {
+      await api.saveProgress(fileId, entry);
+      message.innerHTML = "";
+    } catch (err) {
+      message.innerHTML = errorHtml(`Nicht gespeichert: ${err.message}`);
+      if (!row.isConnected) $("worklist-msg").innerHTML = message.innerHTML;   // Zeile wurde inzwischen neu gezeichnet
+    }
   });
 }

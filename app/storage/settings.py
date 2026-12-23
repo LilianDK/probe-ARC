@@ -7,6 +7,10 @@ ANATOMY_FILE = DATA / "anatomy.json"
 LEGAL_PROMPT_FILE = DATA / "legal_prompt.txt"
 REPORT_PROMPTS_FILE = DATA / "report_prompts.json"
 CHAT_PROMPT_FILE = DATA / "chat_prompt.txt"
+COVER_FILE = DATA / "cover_fields.json"
+WORKLIST_FILE = DATA / "worklist_name.txt"
+CATEGORIES_FILE = DATA / "worklist_categories.json"
+CATALOG_FILE = DATA / "question_catalog.json"
 OLD_LLM_FILE = DATA / "llm.json"
 
 
@@ -56,6 +60,44 @@ def load_chat_prompt() -> str:
 
 def save_chat_prompt(text: str) -> None:
     write_text(CHAT_PROMPT_FILE, text.strip())
+
+
+# ---------- Opportunity File: Deckblatt, Name und Kategorien der Arbeitsliste ----------
+def load_cover_fields() -> list[dict]:
+    """Ohne Vorgaben: Die Felder legt der Admin an."""
+    return read_json(COVER_FILE, [])
+
+
+def save_cover_fields(fields: list[dict]) -> None:
+    write_json(COVER_FILE, fields)
+
+
+def load_worklist_name() -> str:
+    return read_text(WORKLIST_FILE) or defaults.WORKLIST_NAME
+
+
+def save_worklist_name(name: str) -> None:
+    write_text(WORKLIST_FILE, " ".join(name.split()))
+
+
+def load_categories() -> list[dict]:
+    return read_json(CATEGORIES_FILE, defaults.WORKLIST_CATEGORIES)
+
+
+def save_categories(categories: list[dict] | None) -> None:
+    if not categories or categories == defaults.WORKLIST_CATEGORIES:
+        CATEGORIES_FILE.unlink(missing_ok=True)
+    else:
+        write_json(CATEGORIES_FILE, categories)
+
+
+# ---------- Fragenkatalog ----------
+def load_catalog() -> list[dict]:
+    return read_json(CATALOG_FILE, defaults.CATALOG)
+
+
+def save_catalog(questions: list[dict]) -> None:
+    write_json(CATALOG_FILE, questions)
 
 
 # ---------- Management-Bericht ----------

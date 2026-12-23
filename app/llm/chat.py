@@ -61,9 +61,11 @@ async def index(passages: list[dict]) -> dict:
     return {"total": len(texts), "missing": len(embeddings.missing(texts))}
 
 
-async def find_passages(name: str, question: str, history: list[dict], passages: list[dict], parts: list[dict], only: str = "") -> dict:
+async def find_passages(name: str, question: str, history: list[dict], passages: list[dict], parts: list[dict], only: str = "",
+                        half: bool = False) -> dict:
     """Absätze für die Antwort suchen. Fällt eine Stufe aus, geht es ohne sie weiter.
     parts: Teile der Anatomie, denen die Frage zugeordnet werden kann. only: von Hand gewählter Teil, ersetzt die Zuordnung.
+    half: nur die Hälfte des erlaubten Textes liefern, die andere ist für ein Referenzdokument.
     Liefert
       numbers         Nummern der Absätze für die Antwort
       chunks          Metadaten der besten Chunks
@@ -75,7 +77,7 @@ async def find_passages(name: str, question: str, history: list[dict], passages:
       reranked        vom Reranker sortiert
       problems        ausgefallene Stufen"""
     s = steering.values
-    limit = s.chars(s.context_tokens)
+    limit = s.chars(s.context_tokens) // (2 if half else 1)
     chunks = _chunks(passages)
     result = {"terms": [], "recognized": [], "filtered": [only] if only else [], "filter_note": "", "keywords_only": False,
               "reranked": False, "problems": []}

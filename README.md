@@ -49,8 +49,25 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
 10. **Chat:** Im Reiter „Chat“ beantwortet die KI Fragen zu den Unterlagen, auch Rückfragen, jede Aussage mit Quelle. Das geht, sobald der
     Text ausgelesen ist, auch während die Auswertung noch läuft.
 11. **Opportunity File:** Jede Auswertung wird unter `data/opportunities/` abgelegt und lässt sich als eigene Seite öffnen, als Arbeitsgrundlage für das
-    Angebot. Anforderungen, Nachweise, Deliverables und Bieterfragen lassen sich abhaken und mit Notizen versehen. Die Arbeitsliste zeigt alle gesammelten Angaben,
-    nicht nur die höchstens fünf je Bestandteil aus dem Bericht. Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten.
+    Angebot. Anforderungen, Nachweise, Deliverables und Bieterfragen haben je einen Status und eine Notiz. Die Arbeitsliste zeigt alle gesammelten Angaben,
+    nicht nur die höchstens fünf je Bestandteil aus dem Bericht. Vorn steht ein Deckblatt aus Titel und eigenen Feldern. Der Admin legt sie unter
+    **Opportunity File: Deckblatt und Arbeitsliste** an, je mit einer Frage, die der Chat nach der Auswertung beantwortet. Von Hand geänderte Werte bleiben beim
+    erneuten Ausfüllen stehen.
+12. **Arbeitsliste:** Sie steht im Opportunity File und ist nach Kategorien gegliedert, die das Team je Ausschreibung hinzufügt oder entfernt. Nach der Auswertung liest die
+    KI alle Unterlagen noch einmal und listet je ausgewählter Kategorie die betroffenen Dokumente und Stellen, mit einer Beschreibung, was zu prüfen und zu klären
+    ist. Hat ein Dokument mehrere Stellen, bekommt es dazu eine eigene Zeile. Beschreibungen sind änderbar, ein neuer Durchlauf lässt geänderte stehen und
+    behält Einträge mit Status oder Notiz. Anforderungen, Bieterfragen und Vertragsrisiken kommen in die Kategorie, deren Stellen dieselben Absätze nennen, sonst in
+    die zu ihrem Teil der RFx-Anatomie, zuletzt unter „Sonstiges“. In der Listenansicht lassen sie sich verschieben.
+    Der Status geht von 0 % (identifiziert) über 25 % (in Arbeit), 50 % (in QS) und 80 % (in Freigabe) bis 100 % (fertig), der Fortschritt einer Kategorie ist der
+    Mittelwert ihrer Einträge. Wird eine Kategorie entfernt, bleibt Bearbeitetes in einer anderen sichtbar. Eigene Zeilen gehen in jeder Kategorie. Der
+    Excel-Export enthält immer die ganze Liste. Name, Kategorien und wonach die KI je Kategorie sucht, ändert der Admin an derselben Stelle wie das Deckblatt.
+13. **Fragenkatalog:** Unter **Fragenkatalog** hinterlegt der Admin Fragen, die der Chat nach jeder Auswertung beantwortet. Hochladen lassen sich Excel (.xlsx), CSV und
+    Text mit einer Frage je Zeile. Die Spalte „Frage“ ist die Frage, „Thema“ gruppiert. Ohne Überschrift zählt die Spalte mit dem meisten Text. Die Antworten stehen mit
+    Quelle im Opportunity File. Von Hand geänderte bleiben stehen, auch wenn die Frage aus dem Katalog verschwindet. Ändert sich eine Frage, gilt ihre Antwort wieder als offen.
+    Eine Frage kann ein Referenzdokument haben, dessen Text der Admin dort einfügt. Die KI durchsucht ihn getrennt von der Ausschreibung und bekommt von beiden je
+    höchstens die Hälfte von `kontext` aus der Steering-Datei. Fehlt der Text, wird die Frage nicht gestellt.
+
+Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten Opportunity Files.
 
 Teile, Zuordnung und Prompts sind unter **RFx-Anatomie und Prompts** änderbar, die Merkmale der Einstufung unter **Kriterien für RFI und RFP**.
 Ändern lassen sie sich nur in der Admin-Sicht. Umgeschaltet wird oben rechts, nach jedem Laden gilt die Nicht-Admin-Sicht, die alles nur anzeigt.
@@ -100,8 +117,11 @@ Ablauf (RAG):
 - Bei Aussagen in Zusammenfassung und Deutung ist geprüft, dass die Quelle existiert, nicht, ob die KI sie richtig deutet.
 - Ein Opportunity File enthält Auswertung, Notizen und den ausgelesenen Text der Unterlagen im Klartext, nicht die Originaldateien. Es ist für alle Nutzer der
   Installation sichtbar und von ihnen änderbar und löschbar. Der Chatverlauf wird nicht gespeichert.
+- Auf dem Deckblatt ist geprüft, dass die Quelle existiert, nicht, ob die Antwort stimmt. Jedes Feld kostet bei der Auswertung bis zu drei zusätzliche KI-Anfragen, bei erweiterter Suche mehr.
+- Der Fragenkatalog hat höchstens 500 Fragen. Jede kostet so viele KI-Anfragen wie ein Feld des Deckblatts, mit Referenzdokument eine mehr. Texte der Referenzdokumente liegen
+  im Klartext in `data/question_catalog.json` und sind für alle Nutzer der Installation sichtbar.
 - Neu auswerten geht nur, solange die Ausschreibung in der Liste der Hauptseite steht. Nach dem Neuladen die Unterlagen erneut hochladen, das ergibt ein neues Opportunity File.
-- Nach einer neuen Auswertung können Einträge anders lauten. Ihre Haken und Notizen stehen dann unter „Aus einer früheren Auswertung“.
+- Nach einer neuen Auswertung können Einträge anders lauten. Ihr Status und ihre Notizen stehen dann weiter in der Arbeitsliste, mit dem Vermerk „frühere Auswertung“.
 - Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.
 - **Bekannte Schwäche, für den Prototyp bewusst so gewählt:** Admin-Sicht und Nicht-Admin-Sicht trennen nur die Ansichten, sie sind kein Schutz.
   Jeder kann ohne Passwort zur Admin-Sicht wechseln, der Server prüft keine Rolle, und es wird nicht festgehalten, wer einen Prompt geändert

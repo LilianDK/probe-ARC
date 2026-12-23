@@ -44,6 +44,17 @@ export const api = {
   saveAnatomy: (parts) => put("api/anatomy", parts),
   resetAnatomy: () => remove("api/anatomy"),
 
+  getCoverFields: () => request("api/cover"),
+  getWorklist: () => request("api/worklist"),
+  saveWorklist: (text, categories) => put("api/worklist", { text, categories }),
+  saveCoverFields: (fields) => put("api/cover", fields),
+
+  // Fragenkatalog
+  getCatalog: () => request("api/catalog"),
+  saveCatalog: (questions) => put("api/catalog", questions),
+  getReference: (id) => request(`api/catalog/${encodeURIComponent(id)}/reference`),
+  readCatalog: (file) => upload("api/catalog/read", file),
+
   // Unterlagen
   unzip: (file) => upload("api/unzip", file),
   extract: (file) => upload("api/extract", file),
@@ -90,7 +101,18 @@ export const api = {
   getOpportunity: (id) => request(`api/opportunities/${encodeURIComponent(id)}`),
   addOpportunity: (data) => post("api/opportunities", data),
   saveOpportunity: (id, data) => put(`api/opportunities/${encodeURIComponent(id)}`, data),
+  getCover: (id) => request(`api/opportunities/${encodeURIComponent(id)}/cover`),
+  saveCover: (id, value) => put(`api/opportunities/${encodeURIComponent(id)}/cover`, value),
+  saveAnswer: (id, value) => put(`api/opportunities/${encodeURIComponent(id)}/answers`, value),
+  saveCategory: (id, category, selected) => put(`api/opportunities/${encodeURIComponent(id)}/categories`, { id: category, selected }),
+  findChecks: (name, categories, passages) => post("api/checks/find", { name, categories, passages }),
+  describeChecks: (name, document, categories) => post("api/checks/describe", { name, document, categories }),
+  saveChecks: (id, document, categories, items) => put(`api/opportunities/${encodeURIComponent(id)}/checks`, { document, categories, items }),
+  editCheck: (id, item) => put(`api/opportunities/${encodeURIComponent(id)}/checks/item`, item),
   saveProgress: (id, entry) => put(`api/opportunities/${encodeURIComponent(id)}/progress`, entry),
+  async exportWorklist(data) {
+    return (await download("api/opportunities/worklist", data, (status) => `Export fehlgeschlagen (${status})`)).blob();
+  },
   removeOpportunity: (id) => remove(`api/opportunities/${encodeURIComponent(id)}`),
 
   // Ergebnis weitergeben

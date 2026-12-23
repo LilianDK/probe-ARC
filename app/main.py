@@ -1,7 +1,7 @@
 """probe-ARC · Einstieg: Schnittstellen und Oberfläche zusammensetzen.
 
 Aufbau:
-  api/                 Schnittstellen: Einstellungen, Verarbeitung, Chat, Legal-Kommentare, Berichte, Opportunity Files
+  api/                 Schnittstellen: Einstellungen, Verarbeitung, Chat, Legal-Kommentare, Berichte, Opportunity Files, Prüfliste
   llm/                 Aufgaben für das lokale Sprachmodell
   storage/             Dateien im Datenordner
   defaults.py          Standardtexte: Kriterien, Anatomie-Teile und Prompts
@@ -9,8 +9,10 @@ Aufbau:
   steering.py          Stellschrauben für den Chat aus der Steering-Datei
   chunks.py            Unterlagen für die Suche in überlappende Chunks schneiden
   search.py            Chunks zu einer Frage suchen
+  catalog.py           Fragenkatalog aus Excel, CSV oder Text lesen
   archive.py           Unterlagen aus ZIP-Archiven holen
   export.py, word.py   Ausgabedokumente als Word-Dateien in Ordnern (ZIP)
+  worklist_xlsx.py     Arbeitsliste eines Opportunity Files als Excel-Datei
   report_html.py       Management-Bericht als HTML (Aussehen: templates/)
   origin.py            Schreibzugriffe fremder Webseiten ablehnen
   extractor_client.py  Aufrufe an den Extractor-Microservice
@@ -29,7 +31,7 @@ import config
 import extractor_client
 import steering
 import tracing
-from api import chat, legal, opportunities, processing, reports, settings
+from api import chat, checks, legal, opportunities, processing, reports, settings
 from llm import client as llm_client
 from llm import embeddings, reranker
 from origin import is_foreign
@@ -87,6 +89,6 @@ async def chat_status() -> dict:
             "steering_problems": steering.values.problems}
 
 
-for module in (settings, processing, chat, legal, reports, opportunities):
+for module in (settings, processing, chat, legal, reports, opportunities, checks):
     app.include_router(module.router)
 app.mount("/", StaticFiles(directory=ROOT / "static", html=True), name="static")   # zuletzt, fängt alle übrigen Pfade ab

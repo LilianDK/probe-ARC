@@ -1,3 +1,19 @@
+## 0.8.0 (23.12.2026)
+- Neu: Fragenkatalog. Der Admin lädt ihn als Excel, CSV oder Text hoch oder trägt die Fragen von Hand ein, auf Wunsch nach Themen gruppiert
+- Nach jeder Auswertung beantwortet der Chat die Fragen aus den Unterlagen. Die Antworten stehen mit Quelle im Opportunity File und sind von Hand änderbar. Die Auswertung dauert dadurch je Frage länger
+- Eine Frage kann ein Referenzdokument haben: Der Admin fügt dessen Text direkt bei der Frage ein. Quellen daraus heißen [R1] und sind von denen der Ausschreibung getrennt. In den Chat zur Ausschreibung kommt der Text nicht
+- Eine Platzhalter-Frage mit Referenzdokument ist schon angelegt. Solange der Text fehlt, wird sie nicht gestellt
+- Pakete unverändert
+
+## 0.7.0 (23.12.2026)
+- Jedes Opportunity File beginnt mit einem Deckblatt: Der Admin legt die Felder an, je mit einer Frage. Der Chat füllt sie aus den Unterlagen, mit Quelle und von Hand änderbar. Zu Beginn gibt es keine Felder
+- Arbeitsliste nach Kategorien, von „Vertragliche Bedingungen“ bis „Sonstiges“, oder als Tabelle. Kategorien lassen sich je Ausschreibung hinzufügen und entfernen, ohne dass Bearbeitetes verloren geht. Name und Kategorien ändert der Admin
+- Je Kategorie listet die KI betroffene Dokumente und Stellen und beschreibt, was zu prüfen und zu klären ist, mit Quelle und von Hand änderbar. Die Auswertung dauert dadurch länger, weil die KI alle Unterlagen ein weiteres Mal liest
+- Status mit Farbe statt Haken: 0 % identifiziert, 25 % in Arbeit, 50 % in QS, 80 % in Freigabe, 100 % fertig. Daraus ergibt sich der Fortschritt je Kategorie. Vorhandene Haken werden zu 100 %
+- Eigene Zeilen in jeder Kategorie, zum Beispiel Partner, Referenzen, Personen oder Aufgaben
+- Export der Arbeitsliste als Excel-Datei, mit den Farben des Status
+- Neues Paket in der App: openpyxl 3.1.5 für den Excel-Export, bisher nur im Extractor
+
 ## 0.6.0 (23.12.2026)
 - Neu: Zu jeder Ausschreibung entsteht nach der Auswertung ein Opportunity File, eine eigene Seite als Arbeitsgrundlage für das Angebot: Auftrag, Termine, Bewertungskriterien, Arbeitsliste, Bieterfragen, Vertragsrisiken und RFx-Anatomie
 - Anforderungen, Nachweise und Bieterfragen lassen sich dort abhaken und mit Zuständigkeit oder Notiz versehen, gemeinsam für alle
@@ -131,9 +147,16 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 
 ## M. Opportunity File
 - **M1 Arbeitsgrundlage für das Angebot:** Als Bid-Management möchte ich nach jeder Auswertung eine eigene Seite mit allem, was das Angebot braucht, damit das Team sofort anfangen kann. Fertig, wenn sie ohne weiteres Zutun entsteht, sich separat öffnen lässt und jede Aussage zur Textstelle führt.
-- **M2 Arbeitsliste führen:** Als Bid-Management möchte ich Anforderungen, Nachweise und Bieterfragen abhaken und mit Notizen versehen, damit klar ist, was offen ist und wer sich kümmert. Fertig, wenn der Stand für alle gilt und eine neue Auswertung keine Notiz löscht.
+- **M2 Arbeitsliste führen:** Als Bid-Management möchte ich Anforderungen, Nachweise und Bieterfragen mit Status und Notiz versehen, damit klar ist, wie weit alles ist und wer sich kümmert. Fertig, wenn jede der fünf Stufen Prozent, Text und Farbe hat, der Stand für alle gilt und eine neue Auswertung keine Notiz löscht.
 - **M3 Im Opportunity File fragen:** Als Bid-Management möchte ich dort Fragen zu den Unterlagen stellen, damit ich beim Schreiben nicht suchen muss. Fertig, wenn der Chat nur diese eine Ausschreibung kennt.
-- **M4 Alle Ausschreibungen finden:** Als Bid-Management möchte ich ein Menü mit allen bisher ausgewerteten Ausschreibungen, damit ich jede wieder öffnen kann. Fertig, wenn es auch nach dem Neuladen vollständig ist und sich Einträge löschen lassen.
+- **M4 Deckblatt:** Als Admin möchte ich die Felder des Deckblatts selbst anlegen, damit es zu unserem Vorgehen passt. Fertig, wenn jedes Feld einen Namen und eine Frage hat, nach der Auswertung mit Quelle befüllt ist, ohne Fund leer bleibt und von Hand Eingetragenes nie überschrieben wird.
+- **M5 Arbeitsliste anpassen:** Als Admin möchte ich Name und Kategorien der Arbeitsliste ändern, auch wonach die KI je Kategorie sucht, damit sie zu unserem Vorgehen passt. Fertig, wenn alles in jedem Opportunity File gilt und sich auf den Standard zurücksetzen lässt.
+- **M6 Nach Kategorien abarbeiten:** Als Bid-Management möchte ich die Arbeitsliste nach Kategorien oder als Tabelle sehen, damit ich sie Schritt für Schritt abarbeite. Fertig, wenn jede Kategorie ihren Fortschritt zeigt, ich Einträge nach Status filtern und Einträge in eine andere Kategorie verschieben kann.
+- **M7 Excel-Export:** Als Bid-Management möchte ich die Arbeitsliste als Excel-Datei, damit ich sie weitergeben kann. Fertig, wenn Kategorie, Art, Eintrag, Status, Notiz und Quelle aller Einträge ausgewählter Kategorien darin stehen und kein Text als Formel ausgeführt wird.
+- **M8 Alle Ausschreibungen finden:** Als Bid-Management möchte ich ein Menü mit allen bisher ausgewerteten Ausschreibungen, damit ich jede wieder öffnen kann. Fertig, wenn es auch nach dem Neuladen vollständig ist und sich Einträge löschen lassen.
+- **M9 Kategorien auswählen:** Als Bid-Management möchte ich je Ausschreibung Kategorien hinzufügen und entfernen, damit die Liste nur Nötiges zeigt. Fertig, wenn die Standardkategorien vorausgewählt sind, die Auswahl für alle gilt, sich das Entfernen rückgängig machen lässt und bearbeitete Einträge einer entfernten Kategorie sichtbar bleiben.
+- **M10 Betroffene Dokumente und Stellen:** Als Bid-Management möchte ich je Kategorie sehen, welche Dokumente und Stellen zu prüfen sind und was daran zu klären ist, damit nichts übersehen wird. Fertig, wenn jede Stelle zur Quelle führt, sich die Beschreibung ändern lässt und ein neuer Durchlauf keine Änderung von Hand überschreibt.
+- **M11 Eigene Zeilen:** Als Bid-Management möchte ich Partner, Referenzen, Personen und Aufgaben selbst eintragen, damit alles an einem Ort steht. Fertig, wenn jede Zeile Status und Notiz hat, sich ändern und löschen lässt und eine neue Auswertung sie nicht löscht.
 
 
 ## Bewusst nicht enthalten
