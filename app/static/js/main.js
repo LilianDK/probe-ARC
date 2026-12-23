@@ -12,6 +12,7 @@ import { initUpload } from "./panels/upload.js";
 import { initResults, renderResults } from "./results.js";
 import { initViewer } from "./viewer/index.js";
 import { initRoamer, initTheme } from "./appearance.js";
+import { initMenu } from "./menu.js";
 import { initNotes } from "./notes.js";
 import { checkHealth } from "./health.js";
 
@@ -28,6 +29,10 @@ initUpload();
 initResults();
 initViewer();
 onChange(renderResults);
+initMenu({ newTab: true, onRemove: (id) => {
+  state.tenders.filter((t) => t.fileId === id).forEach((t) => { t.fileId = null; });
+  renderResults();
+} });
 
 [state.criteria, state.anatomy, state.legal, state.chatPrompt, state.reportSections] = await Promise.all([
   api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getChatPrompt(), api.getReportPrompts(),

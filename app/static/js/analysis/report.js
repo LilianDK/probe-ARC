@@ -13,12 +13,16 @@ export async function analyzeReport(t) {
   const assigned = t.passages.filter((p) => !unassigned.has(p));
   const passages = assigned.length ? assigned : t.passages;
   const analysis = {};
+  const details = {};   // alle Angaben, für das Opportunity File. Der Bericht zeigt nur die wichtigsten
   for (const [kind, title] of PAGES) {
     const sections = state.reportSections.filter((s) => s.kind === kind);
     const collected = await collect(t, kind, title, sections, passages);
-    if (collected) analysis[kind] = await condense(t, title, sections, collected, passages);
+    if (!collected) continue;
+    Object.assign(details, collected);
+    analysis[kind] = await condense(t, title, sections, collected, passages);
   }
   t.analysis = analysis;
+  t.details = details;
 }
 
 /** Angaben je Bestandteil aus allen Portionen, null, wenn keine Portion gelesen werden konnte. */

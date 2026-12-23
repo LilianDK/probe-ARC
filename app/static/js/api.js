@@ -85,6 +85,14 @@ export const api = {
     return (await download("api/report", data, (status) => `Der Bericht konnte nicht erstellt werden (${status}).`)).blob();
   },
 
+  // Opportunity Files
+  getOpportunities: () => request("api/opportunities"),
+  getOpportunity: (id) => request(`api/opportunities/${encodeURIComponent(id)}`),
+  addOpportunity: (data) => post("api/opportunities", data),
+  saveOpportunity: (id, data) => put(`api/opportunities/${encodeURIComponent(id)}`, data),
+  saveProgress: (id, entry) => put(`api/opportunities/${encodeURIComponent(id)}/progress`, entry),
+  removeOpportunity: (id) => remove(`api/opportunities/${encodeURIComponent(id)}`),
+
   // Ergebnis weitergeben
   createSpotter: (entry) => post("api/spotter", entry),
   async exportZip(data) {

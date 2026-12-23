@@ -48,6 +48,9 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
    spotter-ARC verlinkt. Er liegt auch im heruntergeladenen ZIP. Jeder der 19 Bestandteile hat seinen eigenen, änderbaren Prompt.
 10. **Chat:** Im Reiter „Chat“ beantwortet die KI Fragen zu den Unterlagen, auch Rückfragen, jede Aussage mit Quelle. Das geht, sobald der
     Text ausgelesen ist, auch während die Auswertung noch läuft.
+11. **Opportunity File:** Jede Auswertung wird unter `data/opportunities/` abgelegt und lässt sich als eigene Seite öffnen, als Arbeitsgrundlage für das
+    Angebot. Anforderungen, Nachweise, Deliverables und Bieterfragen lassen sich abhaken und mit Notizen versehen. Die Arbeitsliste zeigt alle gesammelten Angaben,
+    nicht nur die höchstens fünf je Bestandteil aus dem Bericht. Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten.
 
 Teile, Zuordnung und Prompts sind unter **RFx-Anatomie und Prompts** änderbar, die Merkmale der Einstufung unter **Kriterien für RFI und RFP**.
 Ändern lassen sie sich nur in der Admin-Sicht. Umgeschaltet wird oben rechts, nach jedem Laden gilt die Nicht-Admin-Sicht, die alles nur anzeigt.
@@ -95,7 +98,10 @@ Ablauf (RAG):
 - Automatisch erzeugte Nummern in Word-Dateien (Gliederung, Listen) stehen nicht im ausgelesenen Text. Solche Ziffern erscheinen
   ohne Nummer, die Fundstelle nennt dann nur die Überschrift.
 - Bei Aussagen in Zusammenfassung und Deutung ist geprüft, dass die Quelle existiert, nicht, ob die KI sie richtig deutet.
-- Ergebnisse liegen nur im Browser und sind nach dem Neuladen weg. Kriterien, Anatomie und Prompts liegen in `data/`.
+- Ein Opportunity File enthält Auswertung, Notizen und den ausgelesenen Text der Unterlagen im Klartext, nicht die Originaldateien. Es ist für alle Nutzer der
+  Installation sichtbar und von ihnen änderbar und löschbar. Der Chatverlauf wird nicht gespeichert.
+- Neu auswerten geht nur, solange die Ausschreibung in der Liste der Hauptseite steht. Nach dem Neuladen die Unterlagen erneut hochladen, das ergibt ein neues Opportunity File.
+- Nach einer neuen Auswertung können Einträge anders lauten. Ihre Haken und Notizen stehen dann unter „Aus einer früheren Auswertung“.
 - Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.
 - **Bekannte Schwäche, für den Prototyp bewusst so gewählt:** Admin-Sicht und Nicht-Admin-Sicht trennen nur die Ansichten, sie sind kein Schutz.
   Jeder kann ohne Passwort zur Admin-Sicht wechseln, der Server prüft keine Rolle, und es wird nicht festgehalten, wer einen Prompt geändert
@@ -119,7 +125,7 @@ Der Code ist nach Aufgaben geordnet:
 
 | Ort | Inhalt |
 | --- | --- |
-| `app/api/` | Schnittstellen der App, getrennt nach Einstellungen, Verarbeitung, Chat, Legal-Kommentaren und Berichten |
+| `app/api/` | Schnittstellen der App, getrennt nach Einstellungen, Verarbeitung, Chat, Legal-Kommentaren, Berichten und Opportunity Files |
 | `app/llm/` | je Aufgabe an das Sprachmodell eine Datei mit Anfrage, Antwortformat und Prüfung der Antwort |
 | `app/storage/` | alles, was in `data/` gespeichert wird |
 | `app/defaults.py` | Standardtexte: Kriterien, Anatomie-Teile und alle Prompts, die in der Oberfläche änderbar sind |
@@ -129,6 +135,7 @@ Der Code ist nach Aufgaben geordnet:
 | `app/static/js/viewer/` | Ansicht rechts, je Reiter eine Datei |
 | `app/chunks.py`, `app/search.py`, `app/steering.py` | Chunks, hybride Suche und Steering-Datei für den Chat |
 | `app/static/js/chat.js` | Chat als eigenständiger Baustein |
+| `app/static/js/opportunity/` | eigene Seite eines Opportunity Files (`opportunity.html`) |
 | `extractor/` | Text aus PDF, Word, Excel und Textdateien auslesen |
 
 `tools/mock_llm.py` ersetzt das LLM beim Ausprobieren der Oberfläche. Das Aussehen steht in `app/static/css/theme.css`.

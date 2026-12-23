@@ -2,6 +2,7 @@
 import { $, errorHtml, esc, okHtml } from "../dom.js";
 import { api } from "../api.js";
 import { amount, publishReport } from "../report.js";
+import { saveFile } from "../opportunity-file.js";
 import { hint, label, refs } from "./html.js";
 
 const MAX_NOTES = 10000;   // Grenze von spotter-ARC
@@ -58,6 +59,13 @@ export function initSpotter(current, render) {
   pane.addEventListener("input", (e) => {
     const t = current();
     if (t?.entry && e.target.dataset.entry) t.entry[e.target.dataset.entry] = e.target.value;
+  });
+  // Berichtigte Angaben wie Auftraggeber oder Frist auch ins Opportunity File übernehmen
+  pane.addEventListener("change", async (e) => {
+    const t = current();
+    if (!t?.entry || !e.target.dataset.entry || !t.fileId || t.running) return;
+    await saveFile(t);
+    if (t.fileError) render();
   });
   pane.addEventListener("submit", async (e) => {
     e.preventDefault();

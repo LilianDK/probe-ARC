@@ -1,3 +1,11 @@
+## 0.6.0 (23.12.2026)
+- Neu: Zu jeder Ausschreibung entsteht nach der Auswertung ein Opportunity File, eine eigene Seite als Arbeitsgrundlage für das Angebot: Auftrag, Termine, Bewertungskriterien, Arbeitsliste, Bieterfragen, Vertragsrisiken und RFx-Anatomie
+- Anforderungen, Nachweise und Bieterfragen lassen sich dort abhaken und mit Zuständigkeit oder Notiz versehen, gemeinsam für alle
+- Der Chat mit den Unterlagen ist auch im Opportunity File da
+- Neues Menü „Ausschreibungen“ in der Kopfzeile mit allen bisher ausgewerteten Ausschreibungen, auch nach dem Neuladen
+- Neu gespeichert wird dafür der ausgelesene Text der Unterlagen, sichtbar für alle Nutzer der Installation. Die Originaldateien werden nicht gespeichert.
+- Pakete unverändert
+
 ## 0.5.0 (23.12.2026)
 - Neuer Reiter „Chat“: Fragen zu den hochgeladenen Unterlagen stellen, jede Aussage verweist auf ihre Textstelle
 - Die Unterlagen werden beim Hochladen in überlappende Chunks geschnitten und eingebettet. Jeder Chunk kennt Dokument, Seite oder Abschnitt, Position und seinen Anteil an den Teilen der RFx-Anatomie
@@ -121,8 +129,14 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 - **L6 KI-Aufrufe nachverfolgen:** Als Betrieb möchte ich KI-Aufrufe wahlweise in Langfuse aufzeichnen, damit ich Dauer und Fehler auswerten kann. Fertig, wenn es ohne Schlüssel ausgeschaltet ist und sich Prompts, Dokumenttexte und Antworten ausblenden lassen.
 - **L7 Suche im Chat steuern:** Als Betrieb möchte ich Chunk-Größe, Overlap, Gewichtung, Top x, Filter und Token-Grenzen in einer Datei einstellen, damit ich die Suche ohne neues Image anpassen kann. Fertig, wenn ungültige Werte gemeldet werden und die App trotzdem startet.
 
+## M. Opportunity File
+- **M1 Arbeitsgrundlage für das Angebot:** Als Bid-Management möchte ich nach jeder Auswertung eine eigene Seite mit allem, was das Angebot braucht, damit das Team sofort anfangen kann. Fertig, wenn sie ohne weiteres Zutun entsteht, sich separat öffnen lässt und jede Aussage zur Textstelle führt.
+- **M2 Arbeitsliste führen:** Als Bid-Management möchte ich Anforderungen, Nachweise und Bieterfragen abhaken und mit Notizen versehen, damit klar ist, was offen ist und wer sich kümmert. Fertig, wenn der Stand für alle gilt und eine neue Auswertung keine Notiz löscht.
+- **M3 Im Opportunity File fragen:** Als Bid-Management möchte ich dort Fragen zu den Unterlagen stellen, damit ich beim Schreiben nicht suchen muss. Fertig, wenn der Chat nur diese eine Ausschreibung kennt.
+- **M4 Alle Ausschreibungen finden:** Als Bid-Management möchte ich ein Menü mit allen bisher ausgewerteten Ausschreibungen, damit ich jede wieder öffnen kann. Fertig, wenn es auch nach dem Neuladen vollständig ist und sich Einträge löschen lassen.
+
 
 ## Bewusst nicht enthalten
 - Keine Anmeldung und keine getrennten Daten je Person. Die Admin-Sicht ist kein Zugriffsschutz. Einstellungen und Legal-Einwände gelten für alle Nutzer der Installation.
 - Keine Texterkennung für eingescannte PDFs, keine alten Formate (.doc, .xls), keine Sprechblasen-Kommentare aus Word.
-- Ergebnisse werden nicht dauerhaft gespeichert. Nach dem Neuladen der Seite sind sie weg, nur abgelegte Berichte bleiben.
+- Die Originaldateien werden nicht gespeichert. Nach dem Neuladen der Seite bleiben Opportunity Files und abgelegte Berichte, für eine neue Auswertung sind die Unterlagen erneut hochzuladen.
