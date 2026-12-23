@@ -1,7 +1,7 @@
 """probe-ARC · Einstieg: Schnittstellen und Oberfläche zusammensetzen.
 
 Aufbau:
-  api/                 Schnittstellen: Einstellungen, Verarbeitung, Chat, Legal-Kommentare, Berichte, Opportunity Files
+  api/                 Schnittstellen: Einstellungen, Verarbeitung, Chat, Legal-Kommentare, Berichte, Opportunity Files, Prüfliste
   llm/                 Aufgaben für das lokale Sprachmodell
   storage/             Dateien im Datenordner
   defaults.py          Standardtexte: Kriterien, Anatomie-Teile und Prompts
@@ -30,7 +30,7 @@ import config
 import extractor_client
 import steering
 import tracing
-from api import chat, legal, opportunities, processing, reports, settings
+from api import chat, checks, legal, opportunities, processing, reports, settings
 from llm import client as llm_client
 from llm import embeddings, reranker
 from origin import is_foreign
@@ -88,6 +88,6 @@ async def chat_status() -> dict:
             "steering_problems": steering.values.problems}
 
 
-for module in (settings, processing, chat, legal, reports, opportunities):
+for module in (settings, processing, chat, legal, reports, opportunities, checks):
     app.include_router(module.router)
 app.mount("/", StaticFiles(directory=ROOT / "static", html=True), name="static")   # zuletzt, fängt alle übrigen Pfade ab

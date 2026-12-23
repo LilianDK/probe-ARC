@@ -1,8 +1,11 @@
 ## 0.6.0 (23.12.2026)
-- Neu: Zu jeder Ausschreibung entsteht nach der Auswertung ein Opportunity File, eine eigene Seite als Arbeitsgrundlage für das Angebot: Auftrag, Termine, Bewertungskriterien, Arbeitsliste, Bieterfragen, Vertragsrisiken und RFx-Anatomie
+- Neu: Zu jeder Ausschreibung entsteht nach der Auswertung ein Opportunity File, eine eigene Seite als Arbeitsgrundlage für das Angebot: Deckblatt, Auftrag, Termine, Bewertungskriterien, Arbeitsliste, Vertragsrisiken und RFx-Anatomie
 - Anforderungen, Nachweise und Bieterfragen lassen sich dort abhaken und mit Zuständigkeit oder Notiz versehen, gemeinsam für alle
 - Jedes Opportunity File beginnt mit einem Deckblatt: Der Admin legt die Felder an, je mit einer Frage. Der Chat füllt sie aus den Unterlagen, mit Quelle und von Hand änderbar. Zu Beginn gibt es keine Felder
-- Arbeitsliste nach Kategorien mit Fortschritt oder als Tabelle, Export als Excel-Datei. Name und Kategorien sind in der Admin-Sicht änderbar, zu Beginn gelten die Teile der RFx-Anatomie
+- Arbeitsliste nach Kategorien mit Fortschritt oder als Tabelle, Export als Excel-Datei. Name und Kategorien sind in der Admin-Sicht änderbar
+- Kategorien zum An- und Abwählen je Ausschreibung: Vertragliche Bedingungen, Informationssicherheit, Qualitätsmanagement, Datenschutz, Referenzen, Profile, Angebotsdokument, Kalkulation und Sonstiges, dazu bei Bedarf Partnereinbindung
+- Je Kategorie listet die KI betroffene Dokumente und Stellen und beschreibt, was zu prüfen und zu klären ist, mit Quelle und von Hand änderbar. Die Auswertung dauert dadurch länger, weil die KI alle Unterlagen ein weiteres Mal liest
+- Eigene Zeilen in jeder Kategorie, zum Beispiel Partner, Referenzen, Personen oder Aufgaben
 - Der Chat mit den Unterlagen ist auch im Opportunity File da
 - Neues Menü „Ausschreibungen“ in der Kopfzeile mit allen bisher ausgewerteten Ausschreibungen, auch nach dem Neuladen
 - Neu gespeichert wird dafür der ausgelesene Text der Unterlagen, sichtbar für alle Nutzer der Installation. Die Originaldateien werden nicht gespeichert.
@@ -136,10 +139,13 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 - **M2 Arbeitsliste führen:** Als Bid-Management möchte ich Anforderungen, Nachweise und Bieterfragen abhaken und mit Notizen versehen, damit klar ist, was offen ist und wer sich kümmert. Fertig, wenn der Stand für alle gilt und eine neue Auswertung keine Notiz löscht.
 - **M3 Im Opportunity File fragen:** Als Bid-Management möchte ich dort Fragen zu den Unterlagen stellen, damit ich beim Schreiben nicht suchen muss. Fertig, wenn der Chat nur diese eine Ausschreibung kennt.
 - **M4 Deckblatt:** Als Admin möchte ich die Felder des Deckblatts selbst anlegen, damit es zu unserem Vorgehen passt. Fertig, wenn jedes Feld einen Namen und eine Frage hat, nach der Auswertung mit Quelle befüllt ist, ohne Fund leer bleibt und von Hand Eingetragenes nie überschrieben wird.
-- **M5 Arbeitsliste anpassen:** Als Admin möchte ich Name und Kategorien der Arbeitsliste ändern, damit sie unsere Begriffe nutzt. Fertig, wenn beides in jedem Opportunity File gilt und sich auf den Standard zurücksetzen lässt.
+- **M5 Arbeitsliste anpassen:** Als Admin möchte ich Name und Kategorien der Arbeitsliste ändern, auch wonach die KI je Kategorie sucht, damit sie zu unserem Vorgehen passt. Fertig, wenn alles in jedem Opportunity File gilt und sich auf den Standard zurücksetzen lässt.
 - **M6 Nach Kategorien abarbeiten:** Als Bid-Management möchte ich die Arbeitsliste nach Kategorien oder als Tabelle sehen, damit ich sie Schritt für Schritt abarbeite. Fertig, wenn jede Kategorie ihren Fortschritt zeigt, ich offene Einträge filtern und Einträge in eine andere Kategorie verschieben kann.
-- **M7 Excel-Export:** Als Bid-Management möchte ich die Arbeitsliste als Excel-Datei, damit ich sie weitergeben kann. Fertig, wenn Kategorie, Art, Eintrag, Status, Notiz und Quelle darin stehen und kein Text als Formel ausgeführt wird.
+- **M7 Excel-Export:** Als Bid-Management möchte ich die Arbeitsliste als Excel-Datei, damit ich sie weitergeben kann. Fertig, wenn Kategorie, Art, Eintrag, Status, Notiz und Quelle aller Einträge ausgewählter Kategorien darin stehen und kein Text als Formel ausgeführt wird.
 - **M8 Alle Ausschreibungen finden:** Als Bid-Management möchte ich ein Menü mit allen bisher ausgewerteten Ausschreibungen, damit ich jede wieder öffnen kann. Fertig, wenn es auch nach dem Neuladen vollständig ist und sich Einträge löschen lassen.
+- **M9 Kategorien auswählen:** Als Bid-Management möchte ich je Ausschreibung anklicken, welche Kategorien ich brauche, damit die Liste nur Nötiges zeigt. Fertig, wenn die Standardkategorien vorausgewählt sind, die Auswahl für alle gilt und abgewählte Kategorien ihre Einträge behalten.
+- **M10 Betroffene Dokumente und Stellen:** Als Bid-Management möchte ich je Kategorie sehen, welche Dokumente und Stellen zu prüfen sind und was daran zu klären ist, damit nichts übersehen wird. Fertig, wenn jede Stelle zur Quelle führt, sich die Beschreibung ändern lässt und ein neuer Durchlauf keine Änderung von Hand überschreibt.
+- **M11 Eigene Zeilen:** Als Bid-Management möchte ich Partner, Referenzen, Personen und Aufgaben selbst eintragen, damit alles an einem Ort steht. Fertig, wenn jede Zeile Haken und Notiz hat, sich ändern und löschen lässt und eine neue Auswertung sie nicht löscht.
 
 
 ## Bewusst nicht enthalten

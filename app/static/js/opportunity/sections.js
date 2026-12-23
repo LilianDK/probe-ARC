@@ -2,7 +2,6 @@
 import { count, esc } from "../dom.js";
 import { VERDICTS } from "../state.js";
 import { hint, label, points, refs } from "../viewer/html.js";
-import { entriesOf, taskHtml } from "./progress.js";
 
 const NOTHING = hint("In den Unterlagen nichts gefunden.");
 const TERMS = ["vertragsmodell", "haftung", "strafen", "ip", "zahlung", "kuendigung", "compliance"];
@@ -69,22 +68,7 @@ const riskHtml = (t, c) => `<div class="evidence risk-${c.risk}"><span class="ri
 const contract = (t, titles) => (t.clauses.length ? t.clauses.map((c) => riskHtml(t, c)).join("") : hint("Keine ungünstigen Ziffern gefunden. Das ersetzt keine eigene Durchsicht."))
   + TERMS.map((key) => label(titles[key]) + list(t, condensed(t, key))).join("");
 
-function questions(t, titles) {
-  const known = new Set();
-  const groups = t.parts.filter((p) => !p.questions || p.questions.length).map((p) => {
-    if (!p.questions) return p.summary.length || p.error ? label(esc(p.name)) + hint("Der Fragenkatalog konnte nicht erstellt werden.") : "";
-    const rows = p.questions.map((q) => {
-      known.add(q.question);
-      return taskHtml("fragen", q.question, `<strong>${esc(q.question)}</strong>
-        <span class="question-why">${esc([q.topic, q.issue].filter(Boolean).join(": "))} ${refs(t, q)}</span>`);
-    });
-    return label(esc(p.name)) + taskList(rows);
-  });
-  const old = entriesOf(["fragen"]).filter((x) => !known.has(x.text));
-  return (groups.join("") || hint("Keine offenen Fragen gefunden."))
-    + (old.length ? label("Aus einer früheren Auswertung") + taskList(old.map((x) => taskHtml("fragen", x.text, esc(x.text)))) : "")
-    + label(titles.risiken) + list(t, all(t, "risiken"));
-}
+const risks = (t) => list(t, all(t, "risiken"));
 
 const anatomy = (t) => t.parts.map((p) => `<details class="part"><summary>${esc(p.name)}</summary><div class="part-body">
   ${p.error ? hint(esc(p.error)) : points(t, "Zusammenfassung", p.summary) + points(t, "Deutung", p.interpretation) || NOTHING}</div></details>`).join("") || NOTHING;
@@ -96,7 +80,7 @@ const SECTIONS = [
   ["termine", "Termine", dates],
   ["kriterien", "Bewertungskriterien", criteria],
   ["arbeitsliste", null, () => '<div id="worklist"></div>', true],   // Name aus den Einstellungen, Inhalt aus worklist.js
-  ["fragen", "Bieterfragen und Risiken", questions, true],
+  ["risiken", "Risiken", risks],
   ["vertrag", "Vertrag", contract],
   ["anatomie", "RFx-Anatomie", anatomy],
   ["unterlagen", "Ausgewertete Unterlagen", documents],

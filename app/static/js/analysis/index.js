@@ -9,9 +9,10 @@ import { askQuestions, newPart, predict, review, writeDocument } from "./parts.j
 import { analyzeReport } from "./report.js";
 import { saveFile } from "../opportunity-file.js";
 import { fillCover } from "../cover.js";
+import { fillChecks, isActive } from "../checks.js";
 
-/** Auswertung einreihen und danach das Opportunity File ablegen oder erneuern. */
-const enqueueAndSave = (t, job) => enqueue(t, async () => {
+/** Auswertung einreihen und danach das Opportunity File ablegen oder erneuern. checks: auch die Prüfliste neu erstellen. */
+const enqueueAndSave = (t, job, checks = false) => enqueue(t, async () => {
   try {
     await job();
   } catch (err) {
@@ -23,21 +24,28 @@ const enqueueAndSave = (t, job) => enqueue(t, async () => {
   }
   progress(t, "Opportunity File ablegen");
   await saveFile(t);
-  if (t.fileId && !t.fileError) await writeCover(t);
+  if (!t.fileId || t.fileError) return;
+  await complete(t, "Deckblatt", () => fillCover(t.fileId, t, { onStep: (text) => progress(t, text) }));
+  if (checks) await complete(t, "Prüfliste", () => writeChecks(t));
 });
 
-/** Deckblatt befüllen. Scheitert das, bleibt die Auswertung gültig, im Opportunity File lässt es sich nachholen. */
-async function writeCover(t) {
+/** Opportunity File ergänzen. Scheitert das, bleibt die Auswertung gültig, auf seiner Seite lässt es sich nachholen.
+    job liefert die Hinweise. */
+async function complete(t, what, job) {
   try {
-    const failed = await fillCover(t.fileId, t, { onStep: (text) => progress(t, text) });
-    t.warnings.push(...failed);
+    t.warnings.push(...await job());
   } catch (err) {
     stopIfGone(t);
-    t.warnings.push(`Deckblatt: ${err.message}`);
+    t.warnings.push(`${what}: ${err.message}`);
   }
 }
 
-export const analyze = (t) => enqueueAndSave(t, () => run(t));
+async function writeChecks(t) {
+  const [{ categories, chunk_chars: limit }, file] = await Promise.all([api.getWorklist(), api.getOpportunity(t.fileId)]);
+  return fillChecks(t.fileId, t, categories.filter((c) => c.task && isActive(c, file.categories)), { limit, onStep: (text) => progress(t, text) });
+}
+
+export const analyze = (t) => enqueueAndSave(t, () => run(t), true);
 
 /** Nur den Bericht mit den gespeicherten Prompts neu erstellen. */
 export const rebuildReport = (t) => enqueueAndSave(t, () => analyzeReport(t));

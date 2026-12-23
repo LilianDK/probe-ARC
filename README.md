@@ -52,9 +52,15 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
     Angebot. Anforderungen, Nachweise, Deliverables und Bieterfragen lassen sich abhaken und mit Notizen versehen. Die Arbeitsliste zeigt alle gesammelten Angaben,
     nicht nur die höchstens fünf je Bestandteil aus dem Bericht. Vorn steht ein Deckblatt aus Titel und eigenen Feldern. Der Admin legt sie unter
     **Opportunity File: Deckblatt und Arbeitsliste** an, je mit einer Frage, die der Chat nach der Auswertung beantwortet. Von Hand geänderte Werte bleiben beim
-    erneuten Ausfüllen stehen. Dort stehen auch Name und Kategorien der Arbeitsliste, anfangs die
-    Teile der RFx-Anatomie. Ein Eintrag gehört zu dem Teil, aus dem die meisten seiner Quellen stammen, und lässt sich in der Listenansicht verschieben. Der
-    Excel-Export enthält immer die ganze Liste, ohne Bieterfragen. Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten.
+    erneuten Ausfüllen stehen.
+12. **Arbeitsliste:** Sie steht im Opportunity File und ist nach Kategorien gegliedert, die das Team je Ausschreibung an- und abwählt. Nach der Auswertung liest die
+    KI alle Unterlagen noch einmal und listet je ausgewählter Kategorie die betroffenen Dokumente und Stellen, mit einer Beschreibung, was zu prüfen und zu klären
+    ist. Hat ein Dokument mehrere Stellen, bekommt es dazu eine eigene Zeile. Beschreibungen sind änderbar, ein neuer Durchlauf lässt geänderte stehen und
+    behält Einträge mit Haken oder Notiz. Anforderungen, Bieterfragen und Vertragsrisiken kommen in die Kategorie, deren Stellen dieselben Absätze nennen, sonst in
+    die zu ihrem Teil der RFx-Anatomie, zuletzt unter „Sonstiges“. In der Listenansicht lassen sie sich verschieben. Eigene Zeilen gehen in jeder Kategorie. Der
+    Excel-Export enthält immer die ganze Liste. Name, Kategorien und wonach die KI je Kategorie sucht, ändert der Admin an derselben Stelle wie das Deckblatt.
+
+Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten Opportunity Files.
 
 Teile, Zuordnung und Prompts sind unter **RFx-Anatomie und Prompts** änderbar, die Merkmale der Einstufung unter **Kriterien für RFI und RFP**.
 Ändern lassen sie sich nur in der Admin-Sicht. Umgeschaltet wird oben rechts, nach jedem Laden gilt die Nicht-Admin-Sicht, die alles nur anzeigt.

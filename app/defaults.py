@@ -120,3 +120,43 @@ CHAT_PROMPT = (
 
 # Name der Arbeitsliste im Opportunity File (geändert: data/worklist_name.txt)
 WORKLIST_NAME = "Arbeitsliste für das Angebot"
+# Kategorien der Arbeitsliste (geändert: data/worklist_categories.json)
+# preset: in neuen Opportunity Files ausgewählt, abwählbar. Sonst klickt das Team die Kategorie bei Bedarf an
+# sources: welche Einträge der Auswertung hineinkommen, Kennungen aus PARTS oder "kind:" mit einem Bestandteil des Berichts,
+#   "rest" = alles, was in keine andere passt
+# task: wonach die KI die Unterlagen durchsucht, leer = nicht durchsuchen
+# entry: wie eine selbst ergänzte Zeile heißt, leer = Eintrag
+WORKLIST_CATEGORIES = [
+    {"id": "vertragliches", "name": "Vertragliche Bedingungen", "preset": True, "sources": ["vertrag"], "entry": "",
+     "task": "Vertragsentwurf, Vertragsbedingungen und einzelne Klauseln, etwa Laufzeit, Kündigung, Haftung, Gewährleistung, Vertragsstrafen, "
+             "Abnahme, Nutzungsrechte und Geheimhaltung. Nenne, was juristisch zu prüfen oder zu verhandeln ist. Datenschutz und "
+             "Auftragsverarbeitung gehören nicht hierher."},
+    {"id": "informationssicherheit", "name": "Informationssicherheitsbezogene Rahmenbedingungen", "preset": True, "sources": [], "entry": "",
+     "task": "Vorgaben zur Informationssicherheit, etwa ISO 27001, BSI-Grundschutz, Sicherheitskonzept, Zugriffsschutz, Verschlüsselung, "
+             "Ort des Betriebs, Sicherheitsvorfälle, Prüfrechte und Sicherheitsüberprüfungen. Nenne, was nachzuweisen, umzusetzen oder zu klären ist."},
+    {"id": "qualitaetsmanagement", "name": "Qualitätsmanagementbezogene Rahmenbedingungen", "preset": True, "sources": [], "entry": "",
+     "task": "Vorgaben zum Qualitätsmanagement, etwa ISO 9001, Qualitätssicherung, Tests, Abnahmeverfahren, Dokumentation, Berichte, Kennzahlen "
+             "und Audits. Nenne, was nachzuweisen, umzusetzen oder zu klären ist."},
+    {"id": "datenschutz", "name": "Datenschutzrechtliche Rahmenbedingungen", "preset": True, "sources": [], "entry": "",
+     "task": "Vorgaben zum Datenschutz, etwa Vertrag zur Auftragsverarbeitung (AVV), DSGVO, technische und organisatorische Maßnahmen, "
+             "Unterauftragsverarbeiter, Übermittlung in Drittländer, Löschung und Verpflichtungserklärungen. Nenne, was zu prüfen, zu "
+             "unterschreiben oder zu klären ist."},
+    {"id": "referenzen", "name": "Referenzen", "preset": True, "sources": [], "entry": "Referenz",
+     "task": "Geforderte Referenzen des Unternehmens. Nenne Anzahl, Zeitraum, Mindestanforderungen an Inhalt und Größe, verlangte Angaben "
+             "und Formulare."},
+    {"id": "profile", "name": "Profile", "preset": True, "sources": ["kind:kompetenzen"], "entry": "Person",
+     "task": "Gefordertes Personal und Mitarbeiterprofile. Nenne Rollen, Anzahl, Qualifikationen, Erfahrung, Zertifikate, Sprachkenntnisse "
+             "und die verlangte Form der Profile."},
+    {"id": "angebotsdokument", "name": "Angebotsdokument", "preset": True, "sources": ["kind:deliverables", "teilnahme"], "entry": "",
+     "task": "Was mit dem Angebot abzugeben ist: geforderte Inhalte, Konzepte und Gliederung, Vorgaben zu Form, Umfang, Sprache und "
+             "Einreichung und jedes extra Formular und jede Vorlage des Auftraggebers, auch als Anlage genannte. Nenne die Formulare "
+             "einzeln beim Namen. Preisblätter gehören nicht hierher."},
+    {"id": "kalkulation", "name": "Kalkulation", "preset": True, "sources": ["preise"], "entry": "",
+     "task": "Dokumente und Stellen, die Tabellen oder Vorgaben für die Preise enthalten, etwa Preisblatt, Leistungsverzeichnis, "
+             "Mengengerüst, Tagessätze, Preismodell, Nebenkosten und Preisanpassung. Nenne, was auszufüllen ist und welche Angaben für die "
+             "Kalkulation fehlen."},
+    {"id": "partner", "name": "Partnereinbindung", "preset": False, "sources": [], "entry": "Partner", "task": ""},
+    {"id": "sonstiges", "name": "Sonstiges", "preset": True, "sources": ["rest"], "entry": "Aufgabe",
+     "task": "Dokumente, Formulare und Erklärungen, die auszufüllen oder beizulegen sind, aber zu keiner anderen Kategorie passen. Nenne sie "
+             "einzeln beim Namen und was damit zu tun ist."},
+]

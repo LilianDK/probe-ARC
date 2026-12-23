@@ -54,7 +54,7 @@ async function start() {
   loadProgress(id, file.progress);
   $("sections").innerHTML = sectionsHtml(t, file.titles, worklist.text);
   $("side").hidden = false;
-  initWorklist(t, file.titles, worklist);
+  initWorklist(id, t, file.titles, worklist, file);
   initProgress();
   document.querySelector(".tabs").addEventListener("click", (e) => {
     const tab = e.target.closest("[data-side]");

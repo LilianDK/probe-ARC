@@ -2,7 +2,7 @@
 import { changed, state } from "../state.js";
 
 let queue = Promise.resolve();
-class Cancelled extends Error {}
+class Cancelled extends Error { fatal = true; }
 
 /** Mit „Leeren“ verschwindet eine Ausschreibung aus der Liste, ihre Auswertung bricht dann ab. */
 const gone = (t) => !state.tenders.includes(t);
@@ -15,7 +15,7 @@ export function progress(t, text) {
 }
 
 /** Bricht dieser Fehler die ganze Auswertung ab? Sonst geht es mit dem nächsten Schritt weiter. */
-export const stopsRun = (err) => Boolean(err.fatal) || err instanceof Cancelled;
+export const stopsRun = (err) => Boolean(err.fatal);
 
 /** Aufruf ausführen; unbrauchbare KI-Antworten als Hinweis sammeln (Ergebnis null), bei Ausfall des Servers abbrechen. */
 export async function attempt(t, what, call) {

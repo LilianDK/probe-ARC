@@ -17,6 +17,12 @@ export function loadProgress(id, list) {
 export const entryOf = (section, text) => entries.get(key(section, text)) || { section, text, done: false, note: "", category: "" };
 export const entriesOf = (sections) => [...entries.values()].filter((x) => sections.includes(x.section));
 
+// Selbst ergänzte Einträge haben je Kategorie einen eigenen Bereich, damit derselbe Name in mehreren stehen kann (storage/opportunities.py)
+const OWN = "eigen:";
+export const isOwn = (section) => section.startsWith(OWN);
+export const ownSection = (category) => OWN + category;
+export const ownEntries = () => [...entries.values()].filter((x) => isOwn(x.section));
+
 // ---------- Eingabefelder, gleich in allen Ansichten ----------
 /** Kennzeichnet das Element, zu dem die Felder gehören. */
 export const rowAttributes = (section, text) => `data-section="${esc(section)}" data-text="${esc(text)}"`;
@@ -25,12 +31,35 @@ export const noteHtml = (e) => `<input class="input" type="text" data-note maxle
 export const MESSAGE = '<span class="task-msg"></span>';
 
 /** Listenpunkt mit Haken und Notizfeld. html ist die Anzeige des Eintrags. */
-export function taskHtml(section, text, html) {
+export function taskHtml(section, text, html, tools = "", style = "") {
   const e = entryOf(section, text);
-  return `<li class="task" ${rowAttributes(section, text)}>${checkHtml(e)}<div class="task-text">${html}</div>${noteHtml(e)}${MESSAGE}</li>`;
+  return `<li class="task ${style}" ${rowAttributes(section, text)}>${checkHtml(e)}<div class="task-text">${html}</div>${noteHtml(e)}${tools}${MESSAGE}</li>`;
 }
 
-/** Ein Feld geändert: merken und speichern. Liefert den neuen Stand. */
+/** Eigenen Eintrag anlegen, umbenennen oder löschen. Wirft bei einem Fehler, die Anzeige ändert sich erst danach. */
+export async function addEntry(section, text, category) {
+  if (entries.has(key(section, text))) throw new Error("Diesen Eintrag gibt es schon.");
+  const entry = { ...entryOf(section, text), category };
+  await api.saveProgress(fileId, entry);
+  entries.set(key(section, text), entry);
+}
+
+export async function renameEntry(section, text, next) {
+  await queue;
+  if (entries.has(key(section, next))) throw new Error("Diesen Eintrag gibt es schon.");
+  const entry = { ...entryOf(section, text), text: next };
+  await api.saveProgress(fileId, entry);
+  entries.set(key(section, next), entry);
+  await removeEntry(section, text);
+}
+
+export async function removeEntry(section, text) {
+  await queue;   // eine noch laufende Notiz legte den Eintrag sonst wieder an
+  await api.saveProgress(fileId, { ...entryOf(section, text), remove: true });
+  entries.delete(key(section, text));
+}
+
+/** Ein Feld geändert: merken und speichern. */
 export function save(row, change) {
   const entry = { ...entryOf(row.dataset.section, row.dataset.text), ...change };
   entries.set(key(entry.section, entry.text), entry);
@@ -51,6 +80,7 @@ export function renderCounts() {
   document.querySelectorAll("[data-tasks]").forEach((el) => {
     const boxes = [...el.closest("[data-group], section").querySelectorAll("[data-done]")];
     const done = boxes.filter((b) => b.checked).length;
+    el.hidden = !boxes.length;
     el.textContent = `${done} von ${boxes.length} erledigt`;
     el.classList.toggle("all-done", boxes.length > 0 && done === boxes.length);
   });

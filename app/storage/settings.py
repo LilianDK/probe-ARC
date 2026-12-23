@@ -79,17 +79,12 @@ def save_worklist_name(name: str) -> None:
     write_text(WORKLIST_FILE, " ".join(name.split()))
 
 
-def default_categories() -> list[dict]:
-    return [{"id": p["id"], "name": p["name"]} for p in load_anatomy()]
-
-
 def load_categories() -> list[dict]:
-    """Kategorien der Arbeitsliste. Ungeändert folgen sie der RFx-Anatomie."""
-    return read_json(CATEGORIES_FILE, None) or default_categories()
+    return read_json(CATEGORIES_FILE, defaults.WORKLIST_CATEGORIES)
 
 
 def save_categories(categories: list[dict] | None) -> None:
-    if not categories or categories == default_categories():
+    if not categories or categories == defaults.WORKLIST_CATEGORIES:
         CATEGORIES_FILE.unlink(missing_ok=True)
     else:
         write_json(CATEGORIES_FILE, categories)

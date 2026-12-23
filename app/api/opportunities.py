@@ -2,7 +2,7 @@
 from fastapi import APIRouter, HTTPException, Response
 
 from defaults import REPORT_SECTIONS
-from models import CoverValue, Opportunity, Progress, WorklistExport
+from models import CategoryChoice, CheckItem, CheckResult, CoverValue, Opportunity, Progress, WorklistExport
 from storage import opportunities as store
 from worklist_xlsx import build
 
@@ -10,10 +10,14 @@ router = APIRouter(prefix="/api/opportunities")
 TITLES = {key: title for sections in REPORT_SECTIONS.values() for key, (title, _) in sections.items()}
 
 
-def _found(result):
-    if not result:
+def _exists(result):
+    if result is None:
         raise HTTPException(404, "Dieses Opportunity File gibt es nicht mehr.")
     return result
+
+
+def _found(result):
+    return _exists(result or None)
 
 
 def _split(body: Opportunity) -> tuple[dict, dict]:
@@ -56,6 +60,23 @@ def put_progress(opportunity_id: str, body: Progress):
     return body
 
 
+@router.put("/{opportunity_id}/categories")
+def put_category(opportunity_id: str, body: CategoryChoice):
+    return _exists(store.set_category(opportunity_id, body.id, body.selected))
+
+
+@router.put("/{opportunity_id}/checks")
+def put_checks(opportunity_id: str, body: CheckResult):
+    """Vorschläge der KI zu einem Dokument speichern."""
+    return _exists(store.save_checks(opportunity_id, body.document, body.categories, [x.model_dump() for x in body.items]))
+
+
+@router.put("/{opportunity_id}/checks/item")
+def put_check(opportunity_id: str, body: CheckItem):
+    """Beschreibung eines Dokuments oder einer Stelle von Hand ändern."""
+    return _exists(store.edit_check(opportunity_id, body.model_dump()))
+
+
 @router.get("/{opportunity_id}/cover")
 def get_cover(opportunity_id: str):
     return _found(store.load(opportunity_id))["cover"]
@@ -64,10 +85,7 @@ def get_cover(opportunity_id: str):
 @router.put("/{opportunity_id}/cover")
 def put_cover(opportunity_id: str, body: CoverValue):
     """Einen Wert auf dem Deckblatt speichern. Befüllte Werte überschreiben nichts, was von Hand eingetragen ist."""
-    cover = store.set_cover(opportunity_id, body.model_dump())
-    if cover is None:
-        _found(None)
-    return cover
+    return _exists(store.set_cover(opportunity_id, body.model_dump()))
 
 
 @router.delete("/{opportunity_id}")

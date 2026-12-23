@@ -1,6 +1,7 @@
 """Kriterien, RFx-Anatomie und Felder des Deckblatts ansehen und ändern."""
 from fastapi import APIRouter, HTTPException
 
+import config
 import defaults
 from api.common import dump
 from models import CoverField, Part, TextSetting, WorklistSettings
@@ -53,7 +54,8 @@ def put_cover_fields(fields: list[CoverField]):
 @router.get("/worklist")
 def get_worklist():
     """Name und Kategorien der Arbeitsliste im Opportunity File."""
-    return {"text": settings.load_worklist_name(), "default": defaults.WORKLIST_NAME, "categories": settings.load_categories()}
+    return {"text": settings.load_worklist_name(), "default": defaults.WORKLIST_NAME, "categories": settings.load_categories(),
+            "default_categories": defaults.WORKLIST_CATEGORIES, "chunk_chars": config.LLM_CHUNK_CHARS}
 
 
 @router.put("/worklist")

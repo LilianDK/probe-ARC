@@ -97,6 +97,11 @@ export const api = {
   saveOpportunity: (id, data) => put(`api/opportunities/${encodeURIComponent(id)}`, data),
   getCover: (id) => request(`api/opportunities/${encodeURIComponent(id)}/cover`),
   saveCover: (id, value) => put(`api/opportunities/${encodeURIComponent(id)}/cover`, value),
+  saveCategory: (id, category, selected) => put(`api/opportunities/${encodeURIComponent(id)}/categories`, { id: category, selected }),
+  findChecks: (name, categories, passages) => post("api/checks/find", { name, categories, passages }),
+  describeChecks: (name, document, categories) => post("api/checks/describe", { name, document, categories }),
+  saveChecks: (id, document, categories, items) => put(`api/opportunities/${encodeURIComponent(id)}/checks`, { document, categories, items }),
+  editCheck: (id, item) => put(`api/opportunities/${encodeURIComponent(id)}/checks/item`, item),
   saveProgress: (id, entry) => put(`api/opportunities/${encodeURIComponent(id)}/progress`, entry),
   async exportWorklist(data) {
     return (await download("api/opportunities/worklist", data, (status) => `Export fehlgeschlagen (${status})`)).blob();

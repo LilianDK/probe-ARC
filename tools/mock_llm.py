@@ -12,6 +12,10 @@ SIGNALS = {"unverbindlich": "RFI", "Markterkundung": "RFI", "kein Zuschlag": "RF
 PARTS = [r"Frist|einzureichen|Rückfragen|Teilnahme|Markterkundung", r"System|Anforderung|Leistung|Nutzer",
          r"Vertrag|Haftung|Laufzeit|Kündigung", r"Preis|Budget|Zahlung", r"Referenz|Zuschlag|Zertifi|Nachweis"]
 
+CHECKS = {"Vertragliche": r"Haftung|Vertragsstrafe|Laufzeit|Kündigung", "Informationssicherheit": r"27001|Rechenzentrum|SAML|Sicherheit",
+          "Qualitätsmanagement": r"9001|Verfügbarkeit|Qualität", "Datenschutz": r"AVV|Auftragsverarbeitung|DSGVO", "Referenzen": r"Referenz",
+          "Profile": r"Projektteam|Profil", "Angebotsdokument": r"Angebote? |Formular|Formblatt|Konzept", "Kalkulation": r"Preis|Mengen"}
+
 
 @app.get("/v1/models")
 def models():
@@ -87,6 +91,14 @@ def answer(system: str, prompt: str) -> dict:
         return {"vorhersagen": [{"ziffer": "7.2", "thema": "Vertragsstrafe", "wahrscheinlichkeit": "hoch", "einwand": "Testeinwand ohne echtes Modell.",
                                  "risiko": "Testrisiko.", "massnahmen": [{"art": "vermindern", "text": "Testmaßnahme A."}, {"art": "akzeptieren", "text": "Testmaßnahme B."}],
                                  "zitat": t.strip().split("\n")[-1][:200], "quellen": [int(n)], "fruehere": [1]} for n, t in rows if "strafe" in t]}
+    if "STELLEN JE KATEGORIE" in prompt:
+        return {"dokument": [{"kategorie": int(n), "beschreibung": f"Testbeschreibung zu {name} ohne echtes Modell."}
+                             for n, name in re.findall(r"^(\d+)\. (.*)$", prompt.split('"""')[1], re.M)]}
+    if "KATEGORIEN:" in prompt:
+        rows = re.findall(r"^\[(\d+)\] \(.*?\)\n(.*?)(?=\n\n\[\d+\] |\n\"\"\")", prompt, re.M | re.S)
+        names = re.findall(r"^(\d+)\. (.*?): ", prompt.split("ABSÄTZE:")[0], re.M)
+        return {"stellen": [{"kategorie": int(k), "beschreibung": f"Zu prüfen (Test ohne echtes Modell): {' '.join(t.split())[:140]}", "quellen": [int(n), 999]}
+                            for n, t in rows for k, name in names for word, pattern in CHECKS.items() if word in name and re.search(pattern, t)]}
     if "PRÜFAUFTRAG" in prompt:
         rows = re.findall(r"^\[(\d+)\] \(.*?\)\n(.*?)(?=\n\n\[\d+\] |\n\"\"\")", prompt, re.M | re.S)
         return {"befunde": [{"ziffer": (re.search(r"\d+\.\d+", t) or [None])[0], "thema": "Vertragsstrafe" if "strafe" in t else "Haftung",

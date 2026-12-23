@@ -19,6 +19,7 @@ from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
 import config
+import defaults
 import main
 import spotter_client
 from archive import files_from_zip
@@ -225,15 +226,67 @@ def test_cover_fields_are_created_by_the_admin_and_keep_manual_values():
 
 
 def test_worklist_name_and_categories_can_be_changed_and_reset():
-    anatomy = [(p["id"], p["name"]) for p in client.get("/api/anatomy").json()]
     default = client.get("/api/worklist").json()
-    assert [(c["id"], c["name"]) for c in default["categories"]] == anatomy
-    own = [{"id": "vertrag", "name": "Recht"}, {"id": "kat-1", "name": "Vertrieb"}]
+    assert len(default["categories"]) == 10 and [c["name"] for c in default["categories"] if not c["preset"]] == ["Partnereinbindung"]
+    kinds = {f"kind:{key}" for sections in defaults.REPORT_SECTIONS.values() for key in sections}
+    assert {x for c in default["categories"] for x in c["sources"]} <= {p["id"] for p in defaults.PARTS} | kinds | {"rest"}
+    own = [{"id": "vertragliches", "name": "Recht", "preset": True, "sources": ["vertrag"], "task": "Klauseln", "entry": ""},
+           {"id": "kat-1", "name": "Vertrieb", "preset": False, "sources": [], "task": "", "entry": "Kontakt"}]
     r = client.put("/api/worklist", json={"text": " Bid  Plan ", "categories": own}).json()
     assert r["text"] == "Bid Plan" and r["categories"] == own
     assert client.put("/api/worklist", json={"categories": own + [{"id": "x", "name": "recht"}]}).status_code == 400
     assert client.put("/api/worklist", json={"categories": [{"id": "x", "name": " "}]}).status_code == 422
     assert client.put("/api/worklist", json={"text": " "}).json() == default
+
+
+def test_categories_and_own_entries_are_kept_per_opportunity():
+    paths = ["/api/opportunities/" + client.post("/api/opportunities", json=report_body()).json()["id"] for _ in range(2)]
+    client.put(paths[0] + "/categories", json={"id": "partner", "selected": True})
+    assert client.put(paths[0] + "/categories", json={"id": "profile", "selected": False}).json() == {"partner": True, "profile": False}
+    own = {"section": "eigen:partner", "text": "Musterfirma"}
+    client.put(paths[0] + "/progress", json=own)
+    client.put(paths[0], json=report_body())   # neue Auswertung
+    first, second = (client.get(p).json() for p in paths)
+    assert first["categories"] == {"partner": True, "profile": False} and [x["text"] for x in first["progress"]] == ["Musterfirma"]
+    assert second["categories"] == {} and second["progress"] == []
+    client.put(paths[0] + "/progress", json={**own, "remove": True})
+    assert client.get(paths[0]).json()["progress"] == []
+    for p in paths:
+        client.delete(p)
+    assert client.put(paths[0] + "/categories", json={"id": "x", "selected": True}).status_code == 404
+
+
+def test_checks_keep_only_known_categories_and_sources(monkeypatch):
+    fake(monkeypatch, {"stellen": [{"kategorie": 1, "beschreibung": "AVV prüfen", "quellen": [4, 99]}, {"kategorie": 1, "beschreibung": "ohne Quelle", "quellen": [99]},
+                                   {"kategorie": 7, "beschreibung": "unbekannt", "quellen": [4]}, {"kategorie": 1, "beschreibung": " ", "quellen": [4]}]},
+         {"dokument": [{"kategorie": 1, "beschreibung": "Vertrag prüfen"}, {"kategorie": 0, "beschreibung": "unbekannt"}]}, {"falsch": 1})
+    category = {"id": "datenschutz", "name": "Datenschutz", "task": "AVV"}
+    body = {"name": "A", "categories": [category], "passages": [{"number": 4, "document": "a.txt", "text": "Eine AVV ist zu schließen."}]}
+    assert client.post("/api/checks/find", json=body).json() == [{"category": "datenschutz", "text": "AVV prüfen", "sources": [4]}]
+    whole = {"name": "A", "document": "a.txt", "categories": [{"id": "datenschutz", "name": "Datenschutz", "texts": ["AVV", "TOM"]}]}
+    assert client.post("/api/checks/describe", json=whole).json() == {"datenschutz": "Vertrag prüfen"}
+    assert client.post("/api/checks/find", json=body).status_code == 422
+
+
+def test_new_checks_replace_only_untouched_suggestions():
+    path = "/api/opportunities/" + client.post("/api/opportunities", json=report_body()).json()["id"]
+    item = lambda location, text, category="recht", **extra: {"category": category, "document": "a.pdf", "location": location, "text": text, "sources": [1], **extra}
+    fill = lambda *items, document="a.pdf": client.put(path + "/checks", json={"document": document, "categories": ["recht"], "items": list(items)}).json()
+    client.put(path + "/checks", json={"document": "a.pdf", "categories": ["qm"], "items": [item("Seite 1", "bleibt", "qm")]})
+    fill(item("Seite 1", "eins"), item("Seite 2", "zwei"), item("Seite 3", "drei"), item("", "ganz", whole=True))
+    assert client.put(path + "/checks/item", json=item("Seite 1", " von Hand ")).status_code == 200
+    client.put(path + "/progress", json={"section": "pruefung", "text": "recht|a.pdf|Seite 2", "note": "Kim"})
+    fill(document="b.pdf")
+    checks = fill({**item("Seite 1", "neu"), "sources": [5]})
+    assert {(x["category"], x["location"], x["text"], x["edited"]) for x in checks["items"]} == {
+        ("qm", "Seite 1", "bleibt", False), ("recht", "Seite 1", "von Hand", True), ("recht", "Seite 2", "zwei", False)}
+    assert next(x for x in checks["items"] if x["edited"])["sources"] == [5]
+    assert checks["checked"] == {"qm": ["a.pdf"], "recht": ["a.pdf", "b.pdf"]}
+    client.put(path + "/checks/item", json=item("Seite 1", ""))   # geleert: darf wieder gefüllt werden
+    assert "neu" in [x["text"] for x in fill(item("Seite 1", "neu"))["items"]]
+    assert client.get(path).json()["checks"]["checked"] == checks["checked"]
+    client.delete(path)
+    assert client.put(path + "/checks/item", json=item("Seite 1", "x")).status_code == 404
 
 
 def test_worklist_export_contains_no_formulas():
