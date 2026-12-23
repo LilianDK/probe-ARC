@@ -7,18 +7,34 @@ import { attempt, enqueue, progress, stopIfGone } from "./job.js";
 import { summarize } from "./overview.js";
 import { askQuestions, newPart, predict, review, writeDocument } from "./parts.js";
 import { analyzeReport } from "./report.js";
+import { saveFile } from "../opportunity-file.js";
 
-export const analyze = (t) => enqueue(t, () => run(t));
+/** Auswertung einreihen und danach das Opportunity File ablegen oder erneuern. */
+const enqueueAndSave = (t, job) => enqueue(t, async () => {
+  try {
+    await job();
+  } catch (err) {
+    stopIfGone(t);
+    t.error = err.message;
+    // Auch eine abgebrochene Auswertung bleibt im Menü, überschreibt aber keine vollständige
+    if (t.passages.length && !t.fileId) await saveFile(t);
+    throw err;
+  }
+  progress(t, "Opportunity File ablegen");
+  await saveFile(t);
+});
+
+export const analyze = (t) => enqueueAndSave(t, () => run(t));
 
 /** Nur den Bericht mit den gespeicherten Prompts neu erstellen. */
-export const rebuildReport = (t) => enqueue(t, () => analyzeReport(t));
+export const rebuildReport = (t) => enqueueAndSave(t, () => analyzeReport(t));
 
 /** Nur einen Teil mit dem aktuell gespeicherten Prompt neu erstellen. */
 export function rewritePart(t, id) {
   const saved = state.anatomy.find((p) => p.id === id);
   const out = t.parts.find((p) => p.id === id);
   if (!saved || !out) return;
-  enqueue(t, async () => {
+  enqueueAndSave(t, async () => {
     const part = { ...saved };
     progress(t, `Dokument: ${part.name}`);
     await writeDocument(t, out, part);
@@ -30,7 +46,7 @@ export function rewritePart(t, id) {
 }
 
 async function run(t) {
-  Object.assign(t, { result: null, overview: null, analysis: null, parts: [], passages: [], error: null, warnings: [...t.skipped], rejected: 0, readable: false, indexed: false });
+  Object.assign(t, { result: null, overview: null, analysis: null, details: null, parts: [], passages: [], error: null, warnings: [...t.skipped], rejected: 0, readable: false, indexed: false });
   const packets = await readDocuments(t);
   if (!packets.length) throw new Error("Aus keinem Dokument konnte Text gelesen werden.");
   await indexDocuments(t);

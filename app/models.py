@@ -303,6 +303,33 @@ class ReportRequest(BaseModel):
     passages: list[Passage] = []
 
 
+# ---------- Opportunity File ----------
+class OpportunityPart(PartResult):
+    id: str
+    name: str
+    description: str = ""
+    numbers: list[int] = []                   # Nummern der zugeordneten Absätze, danach filtert der Chat
+    questions: list[Question] | None = None   # None = konnte nicht erstellt werden
+    error: str | None = None
+
+
+class Opportunity(ReportRequest):
+    """Alles, was die eigene Seite einer Ausschreibung braucht. content und contract sind verdichtet, details enthält alle Angaben."""
+    documents: list[str] = []
+    summary: list[Point] = []
+    details: dict[str, list[ReportItem]] = {}
+    parts: list[OpportunityPart] = []
+    warnings: list[str] = []
+
+
+class Progress(BaseModel):
+    """Bearbeitungsstand zu einem Eintrag der Arbeitsliste oder zu einer Bieterfrage."""
+    section: str = Field(max_length=60)
+    text: str = Field(min_length=1, max_length=5000)
+    done: bool = False
+    note: str = Field("", max_length=2000)
+
+
 # ---------- Export ----------
 class ExportPart(PartResult):
     name: str

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Opportunity File · probe-ARC</title>
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="img/favicon.svg" sizes="any" type="image/svg+xml">
+  <script>
+    // Theme vor dem ersten Rendern setzen (verhindert Aufblitzen)
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/opportunity.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><a class="brand-name" href="./" title="Zur Auswertung">probe-ARC</a><span class="version">Opportunity File</span></div>
+  <div class="top-actions">
+    <button id="menu-toggle" class="ghost" type="button" aria-expanded="false" aria-controls="menu">☰ Ausschreibungen <span id="menu-count" class="badge">0</span></button>
+    <button id="print" class="ghost" type="button">Drucken</button>
+    <button id="theme-toggle" class="ghost" type="button" aria-label="Farbmodus wechseln"></button>
+  </div>
+  <div id="menu" class="menu" hidden></div>
+</header>
+
+<main class="layout">
+  <div id="head" class="page-head"><p class="hint">Wird geladen …</p></div>
+  <div id="sections" class="work"></div>
+  <aside id="side" class="viewer" aria-label="Unterlagen" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab" type="button" role="tab" data-side="chat" aria-selected="true">Chat</button>
+      <button class="tab" type="button" role="tab" data-side="source" aria-selected="false">Textstelle</button>
+    </div>
+    <div id="pane-chat" class="pane chat" role="tabpanel"></div>
+    <div id="pane-source" class="pane" role="tabpanel" hidden><p class="hint">Ein Klick auf eine Quelle wie [3] zeigt hier die Textstelle aus den Unterlagen.</p></div>
+  </aside>
+</main>
+<script type="module" src="js/opportunity/index.js"></script>
+</body>
+</html>

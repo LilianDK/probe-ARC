@@ -177,6 +177,27 @@ def test_saved_report_is_reachable_only_by_its_id(monkeypatch):
     assert client.post("/api/reports", json=report_body()).json()["url"].startswith("http://probe/berichte/")
 
 
+def test_opportunity_file_is_kept_with_its_progress():
+    body = {**report_body(), "documents": ["a.pdf"], "details": {"muss": [{"text": "Muss A", "sources": [4]}]},
+            "parts": [{"id": "vertrag", "name": "Vertrag", "summary": [{"text": "S", "sources": [4]}]}]}
+    path = "/api/opportunities/" + client.post("/api/opportunities", json=body).json()["id"]
+    assert client.get("/api/opportunities").json()[0]["title"] == "Titel <b>"
+    entry = {"section": "muss", "text": "Muss A", "done": True, "note": "Kim"}
+    for done in (False, True):
+        assert client.put(path + "/progress", json={**entry, "done": done}).status_code == 200
+    # Eine neue Auswertung ersetzt die Angaben, nicht die Notizen
+    assert client.put(path, json={**body, "client": "Stadt"}).status_code == 200
+    file = client.get(path).json()
+    assert file["data"]["client"] == "Stadt" and file["data"]["passages"][0]["text"] == "Originalstelle"
+    assert file["progress"] == [entry] and file["titles"]["muss"] == "Muss-Anforderungen"
+    client.put(path + "/progress", json={"section": "muss", "text": "Muss A"})
+    assert client.get(path).json()["progress"] == []
+    assert client.delete(path).json() == []
+    assert [client.get(path).status_code, client.put(path, json=body).status_code, client.put(path + "/progress", json=entry).status_code,
+            client.delete(path).status_code] == [404] * 4
+    assert client.get("/api/opportunities/..%2Freports").status_code == 404
+
+
 def test_analysis_flags_numbers_missing_in_source(monkeypatch):
     passages = [{"number": 1, "document": "a", "text": "Abgabe bis 12. März 2027, Preis zählt 40 Prozent."}]
     rows = [{"stichwort": "12.03.2027", "text": "Abgabe", "quellen": [1]}, {"stichwort": "13.03.2027", "text": "Abgabe", "quellen": [1, 8]}]

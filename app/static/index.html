@@ -65,10 +65,12 @@
     </button>
   </div>
   <div class="top-actions">
+    <button id="menu-toggle" class="ghost" type="button" aria-expanded="false" aria-controls="menu">☰ Ausschreibungen <span id="menu-count" class="badge">0</span></button>
     <button id="view-toggle" class="ghost" type="button"></button>
     <button id="roamer-toggle" class="ghost" type="button"></button>
     <button id="theme-toggle" class="ghost" type="button" aria-label="Farbmodus wechseln"></button>
   </div>
+  <div id="menu" class="menu" hidden></div>
 </header>
 
 <main class="layout">
@@ -218,7 +220,7 @@
         <tbody id="res-rows"></tbody>
       </table>
     </div>
-    <p id="empty" class="hint">Noch keine Ausschreibung ausgewertet. Ergebnisse bleiben nur bis zum Neuladen der Seite erhalten.</p>
+    <p id="empty" class="hint">Noch keine Ausschreibung ausgewertet. Diese Liste gilt nur bis zum Neuladen der Seite. Fertige Auswertungen bleiben oben unter „Ausschreibungen“.</p>
   </div>
 </section>
 
