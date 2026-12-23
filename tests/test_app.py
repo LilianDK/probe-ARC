@@ -198,6 +198,38 @@ def test_opportunity_file_is_kept_with_its_progress():
     assert client.get("/api/opportunities/..%2Freports").status_code == 404
 
 
+def test_cover_fields_are_created_by_the_admin_and_keep_manual_values():
+    assert client.get("/api/cover").json() == []
+    fields = [{"id": "f1", "name": "Vergabeart", "question": "Welches Verfahren?"}]
+    assert client.put("/api/cover", json=fields).json() == fields
+    assert client.put("/api/cover", json=fields * 2).status_code == 400
+    assert client.put("/api/cover", json=[{**fields[0], "question": " "}]).status_code == 422
+    path = "/api/opportunities/" + client.post("/api/opportunities", json=report_body()).json()["id"]
+    cover = path + "/cover"
+    assert client.get(cover).json() == {}
+
+    def put(field="f1", **value):
+        return client.put(cover, json={"field": field, **value}).json().get(field)
+    assert put(text="offen", sources=[4]) == {"text": "offen", "sources": [4], "edited": False}
+    assert put(text="") == {"text": "", "sources": [], "edited": False}    # gefragt, nichts gefunden
+    by_hand = {"text": "nicht offen", "sources": [], "edited": True}
+    assert put(**by_hand) == by_hand and put(text="offen", sources=[4]) == by_hand
+    assert put(text="", edited=True) is None                               # von Hand geleert: wieder frei
+    put("title", text="Eigener Titel", edited=True)
+    client.put(path, json=report_body())
+    assert client.get("/api/opportunities").json()[0]["title"] == "Eigener Titel"
+    client.delete(path)
+    assert client.get(cover).status_code == client.put(cover, json={"field": "f1"}).status_code == 404
+    client.put("/api/cover", json=[])
+
+
+def test_worklist_can_be_renamed_and_reset():
+    assert client.put("/api/worklist", json={"text": " Bid  Plan "}).json()["text"] == "Bid Plan"
+    r = client.put("/api/worklist", json={"text": " "}).json()
+    assert r["text"] == r["default"]
+    assert client.put("/api/worklist", json={"text": "x" * 101}).status_code == 422
+
+
 def test_analysis_flags_numbers_missing_in_source(monkeypatch):
     passages = [{"number": 1, "document": "a", "text": "Abgabe bis 12. März 2027, Preis zählt 40 Prozent."}]
     rows = [{"stichwort": "12.03.2027", "text": "Abgabe", "quellen": [1]}, {"stichwort": "13.03.2027", "text": "Abgabe", "quellen": [1, 8]}]

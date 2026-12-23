@@ -193,6 +193,29 @@
       </div>
     </section>
 
+    <section class="acc-item" data-acc="cover">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="cover-box">
+        <span class="acc-caret">▸</span> Opportunity File: Deckblatt und Arbeitsliste <span id="cover-count" class="badge">0</span>
+      </button>
+      <div id="cover-box" class="acc-body" hidden>
+        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts zur Admin-Sicht wechseln.</p>
+        <div class="form-grid">
+          <label for="worklist-name">Arbeitsliste</label>
+          <input id="worklist-name" data-prompt class="input" maxlength="100" title="So heißt die Liste mit Anforderungen und Nachweisen im Opportunity File. Leer = Standard">
+        </div>
+        <p class="hint">Unter diesem Namen steht die Liste mit Anforderungen und Nachweisen in jedem Opportunity File. Ein leeres Feld stellt den Standard wieder her.</p>
+        <span class="label">Deckblatt</span>
+        <p class="hint">Jedes Opportunity File beginnt mit einem Deckblatt: dem Titel und den Feldern, die Sie hier anlegen. Nach der Auswertung stellt die App jede Frage dem Chat und trägt die Antwort mit Quelle ein. Im Opportunity File lassen sich die Werte von Hand ändern. Die Felder gelten für alle Ausschreibungen dieser Installation.</p>
+        <div id="cover-list"></div>
+        <button id="cover-add" data-admin class="secondary" type="button">Feld hinzufügen</button>
+        <div id="cover-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="cover-cancel" data-close class="ghost" type="button">Abbrechen</button>
+          <button id="cover-save" data-admin class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
     <section class="acc-item" data-acc="upload">
       <button class="acc-head" type="button" aria-expanded="true" aria-controls="upload-box">
         <span class="acc-caret">▸</span> Unterlagen hochladen

@@ -4,7 +4,7 @@ a.brand-name { color: inherit; text-decoration: none; }
 
 /* Chat steht neben dem Kopf, damit sein Eingabefeld ohne Scrollen sichtbar ist */
 @media (min-width: 1101px) {
-  #head { grid-column: 1; }
+  .page-head { grid-column: 1; }
   #side { grid-column: 2; grid-row: 1 / span 2; }
 }
 
@@ -25,6 +25,15 @@ a.brand-name { color: inherit; text-decoration: none; }
 .op div.evidence:hover { background: var(--surface); }
 .bar { height: 6px; margin-top: var(--space-1); background: var(--line); border-radius: 3px; }
 .bar i { display: block; height: 100%; background: var(--primary); border-radius: 3px; }
+
+/* ---------- Deckblatt ---------- */
+.cover { margin-bottom: var(--space-3); border-top: 6px solid var(--primary); }
+.cover textarea { resize: none; field-sizing: content; }
+.cover .cover-title { margin: var(--space-1) 0 var(--space-3); padding-left: 0; font-size: var(--text-h1); font-weight: var(--weight-heavy); line-height: 1.2; color: var(--heading); background: none; }
+.cover-title:focus { padding-left: var(--space-2); }
+.cover-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3) var(--space-5); }
+.cover-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.cover-field .hint { margin: 0; }
 
 /* ---------- Arbeitsliste ---------- */
 .op .tasks { padding: 0; list-style: none; }
@@ -48,4 +57,7 @@ a.brand-name { color: inherit; text-decoration: none; }
   .layout { display: block; padding: 0; }
   .panel { margin-bottom: var(--space-4); padding: 0; border: 0; box-shadow: none; backdrop-filter: none; }
   .task, .evidence { break-inside: avoid; }
+  .cover { break-after: page; }
+  .cover button, .cover .msg { display: none; }
+  .input { background: none; }
 }

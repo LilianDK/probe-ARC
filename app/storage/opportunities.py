@@ -42,13 +42,36 @@ def load(opportunity_id: str) -> dict | None:
     if folder is None or not (folder / "summary.json").exists():
         return None
     return {"id": opportunity_id, "saved_at": read_json(folder / "summary.json", {})["saved_at"],
-            "data": read_json(folder / "data.json", {}), "progress": read_json(folder / "progress.json", [])}
+            "data": read_json(folder / "data.json", {}), "progress": read_json(folder / "progress.json", []), "cover": read_json(folder / "cover.json", {})}
 
 
 def listing() -> list[dict]:
     """Kurzfassungen, zuletzt gespeicherte zuerst."""
-    files = OPPORTUNITY_DIR.glob("*/summary.json")
-    return sorted(({"id": f.parent.name, **read_json(f, {})} for f in files), key=lambda x: x["saved_at"], reverse=True)
+    found = [{"id": f.parent.name, **read_json(f, {}), **_own_title(f.parent)} for f in OPPORTUNITY_DIR.glob("*/summary.json")]
+    return sorted(found, key=lambda x: x["saved_at"], reverse=True)
+
+
+def _own_title(folder: Path) -> dict:
+    """Auf dem Deckblatt geänderter Titel."""
+    title = read_json(folder / "cover.json", {}).get("title")
+    return {"title": title["text"]} if title else {}
+
+
+def set_cover(opportunity_id: str, value: dict) -> dict | None:
+    """Wert auf dem Deckblatt speichern und das ganze Deckblatt liefern. Von Hand Eingetragenes ersetzt nur eine neue Eingabe von Hand.
+    Ein von Hand geleertes Feld ist wieder unbefüllt."""
+    with _lock:
+        folder = _folder(opportunity_id)
+        if folder is None:
+            return None
+        cover = read_json(folder / "cover.json", {})
+        field = value.pop("field")
+        if value["edited"] and not value["text"].strip():
+            cover.pop(field, None)
+        elif value["edited"] or not cover.get(field, {}).get("edited"):
+            cover[field] = value
+        write_json(folder / "cover.json", cover)
+        return cover
 
 
 def set_progress(opportunity_id: str, entry: dict) -> bool:

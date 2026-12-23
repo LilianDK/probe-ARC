@@ -117,3 +117,6 @@ CHAT_PROMPT = (
     "- Nutze kein eigenes Wissen und stelle keine Vermutungen an.\n"
     "- Nenne Widersprüche zwischen den Textstellen. Ist nur ein Teil der Frage beantwortet, sage, was offen bleibt."
 )
+
+# Name der Arbeitsliste im Opportunity File (geändert: data/worklist_name.txt)
+WORKLIST_NAME = "Arbeitsliste für das Angebot"

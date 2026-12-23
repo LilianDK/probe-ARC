@@ -2,7 +2,7 @@
 from fastapi import APIRouter, HTTPException
 
 from defaults import REPORT_SECTIONS
-from models import Opportunity, Progress
+from models import CoverValue, Opportunity, Progress
 from storage import opportunities as store
 
 router = APIRouter(prefix="/api/opportunities")
@@ -46,6 +46,20 @@ def replace(opportunity_id: str, body: Opportunity):
 def put_progress(opportunity_id: str, body: Progress):
     _found(store.set_progress(opportunity_id, body.model_dump()))
     return body
+
+
+@router.get("/{opportunity_id}/cover")
+def get_cover(opportunity_id: str):
+    return _found(store.load(opportunity_id))["cover"]
+
+
+@router.put("/{opportunity_id}/cover")
+def put_cover(opportunity_id: str, body: CoverValue):
+    """Einen Wert auf dem Deckblatt speichern. Befüllte Werte überschreiben nichts, was von Hand eingetragen ist."""
+    cover = store.set_cover(opportunity_id, body.model_dump())
+    if cover is None:
+        _found(None)
+    return cover
 
 
 @router.delete("/{opportunity_id}")

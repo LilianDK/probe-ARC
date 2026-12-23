@@ -8,6 +8,7 @@ import { summarize } from "./overview.js";
 import { askQuestions, newPart, predict, review, writeDocument } from "./parts.js";
 import { analyzeReport } from "./report.js";
 import { saveFile } from "../opportunity-file.js";
+import { fillCover } from "../cover.js";
 
 /** Auswertung einreihen und danach das Opportunity File ablegen oder erneuern. */
 const enqueueAndSave = (t, job) => enqueue(t, async () => {
@@ -22,7 +23,19 @@ const enqueueAndSave = (t, job) => enqueue(t, async () => {
   }
   progress(t, "Opportunity File ablegen");
   await saveFile(t);
+  if (t.fileId && !t.fileError) await writeCover(t);
 });
+
+/** Deckblatt befüllen. Scheitert das, bleibt die Auswertung gültig, im Opportunity File lässt es sich nachholen. */
+async function writeCover(t) {
+  try {
+    const failed = await fillCover(t.fileId, t, { onStep: (text) => progress(t, text) });
+    t.warnings.push(...failed);
+  } catch (err) {
+    stopIfGone(t);
+    t.warnings.push(`Deckblatt: ${err.message}`);
+  }
+}
 
 export const analyze = (t) => enqueueAndSave(t, () => run(t));
 

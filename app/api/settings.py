@@ -1,9 +1,9 @@
-"""Kriterien und RFx-Anatomie ansehen und ändern."""
+"""Kriterien, RFx-Anatomie und Felder des Deckblatts ansehen und ändern."""
 from fastapi import APIRouter, HTTPException
 
 import defaults
 from api.common import dump
-from models import Part, TextSetting
+from models import CoverField, Part, ShortText, TextSetting
 from storage import settings
 
 router = APIRouter(prefix="/api")
@@ -34,6 +34,33 @@ def put_anatomy(parts: list[Part]):
         raise HTTPException(400, "Die Namen der Teile müssen eindeutig sein.")
     settings.save_anatomy(dump(parts))
     return get_anatomy()
+
+
+@router.get("/cover")
+def get_cover_fields():
+    """Felder auf dem Deckblatt der Opportunity Files."""
+    return settings.load_cover_fields()
+
+
+@router.put("/cover")
+def put_cover_fields(fields: list[CoverField]):
+    if len({f.name.casefold() for f in fields}) != len(fields) or len({f.id for f in fields}) != len(fields):
+        raise HTTPException(400, "Die Namen der Felder müssen eindeutig sein.")
+    settings.save_cover_fields(dump(fields))
+    return get_cover_fields()
+
+
+@router.get("/worklist")
+def get_worklist_name():
+    """Wie die Arbeitsliste im Opportunity File heißt."""
+    return {"text": settings.load_worklist_name(), "default": defaults.WORKLIST_NAME}
+
+
+@router.put("/worklist")
+def put_worklist_name(body: ShortText):
+    """Leerer Text setzt auf den Standard zurück."""
+    settings.save_worklist_name(body.text)
+    return get_worklist_name()
 
 
 @router.delete("/anatomy")

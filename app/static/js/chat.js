@@ -49,8 +49,9 @@ const historyOf = (t) => t.chat.filter((c) => c.answer?.found).slice(-HISTORY)
   .map((c) => ({ question: c.question, answer: c.answer.points.map((p) => p.text).join(" ").slice(0, 2000) }));
 
 /** Eintrag im Verlauf: {question, progress | error | answer, passages, names, only, widened, numbers} und die Angaben der Suche
-    (app/llm/chat.py, find_passages). choice: AUTO, EVERYWHERE oder die Kennung eines Teils. */
-async function ask(t, question, choice, redraw) {
+    (app/llm/chat.py, find_passages). choice: AUTO, EVERYWHERE oder die Kennung eines Teils.
+    style: Zusatz zur Frage, der nur für die Antwort gilt und nicht für die Suche. */
+async function ask(t, question, choice, redraw, style = "") {
   const history = historyOf(t);
   const tagged = withParts(t);
   // passages merken: „Neu auswerten“ legt für die Ausschreibung eine neue Liste an
@@ -63,7 +64,7 @@ async function ask(t, question, choice, redraw) {
     Object.assign(entry, await api.chatSearch({ name: t.name, question, history, passages: tagged, parts, only: entry.only }));
     step("Antwort wird formuliert");
     entry.answer = entry.numbers.length
-      ? await api.chatAnswer({ name: t.name, question, history, passages: entry.numbers.map((n) => entry.passages[n - 1]) })
+      ? await api.chatAnswer({ name: t.name, question: question + style, history, passages: entry.numbers.map((n) => entry.passages[n - 1]) })
       : { found: false, points: [] };
   }
 
@@ -80,9 +81,18 @@ async function ask(t, question, choice, redraw) {
     }
   } catch (err) {
     entry.error = err.message;
+    entry.fatal = Boolean(err.fatal);
   }
   entry.progress = null;
   redraw();
+}
+
+/** Eine einzelne Frage ohne Gespräch stellen, z. B. für das Deckblatt. Liefert den Eintrag wie bei ask(). */
+export async function askOnce(t, question, style) {
+  const single = { ...t, chat: [] };
+  await ask(single, question, AUTO, () => {}, style);
+  t.indexed = single.indexed;
+  return single.chat[0];
 }
 
 // ---------- Anzeige ----------

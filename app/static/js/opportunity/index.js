@@ -5,6 +5,7 @@ import { initTheme } from "../appearance.js";
 import { initMenu } from "../menu.js";
 import { mountChat } from "../chat.js";
 import { label, place } from "../viewer/html.js";
+import { initCover } from "./cover.js";
 import { headHtml, sectionsHtml } from "./sections.js";
 import { initProgress } from "./progress.js";
 
@@ -34,25 +35,29 @@ async function start() {
   const id = new URLSearchParams(location.search).get("id") || "";
   initMenu({ current: id, onRemove: (removed) => { if (removed === id) location.href = "./"; } });
   let file;
+  let fields;
+  let worklist;
   try {
     if (!id) throw new Error("In der Adresse fehlt die Kennung des Opportunity Files.");
-    file = await api.getOpportunity(id);
+    [file, fields, worklist] = await Promise.all([api.getOpportunity(id), api.getCoverFields(), api.getWorklistName()]);
   } catch (err) {
-    $("head").innerHTML = `<h1>Opportunity File</h1><p>${errorHtml(err.message)}</p>`;
+    $("cover").innerHTML = `<h1>Opportunity File</h1><p>${errorHtml(err.message)}</p>`;
     return;
   }
   const t = file.data;
-  document.title = `${t.title} · Opportunity File`;
+  // Dieselbe Ausschreibung in der Form, die der Chat braucht
+  const chatTender = { id, name: t.title, passages: t.passages, readable: t.passages.length > 0, chat: [],
+    parts: t.parts.map((p) => ({ id: p.id, name: p.name, description: p.description, passages: p.numbers.map((number) => ({ number })) })) };
+  initCover(id, t, fields, file.cover, chatTender);
   $("head").innerHTML = headHtml(t, file.saved_at);
-  $("sections").innerHTML = sectionsHtml(t, file.titles, file.progress);
+  $("sections").innerHTML = sectionsHtml(t, file.titles, file.progress, worklist.text);
   $("side").hidden = false;
   initProgress(id);
   document.querySelector(".tabs").addEventListener("click", (e) => {
     const tab = e.target.closest("[data-side]");
     if (tab) openSide(tab.dataset.side);
   });
-  mountChat($("pane-chat"), { onSource: (p) => showSource(t, p.number) }).show({ id, name: t.title, passages: t.passages, readable: t.passages.length > 0, chat: [],
-    parts: t.parts.map((p) => ({ id: p.id, name: p.name, description: p.description, passages: p.numbers.map((number) => ({ number })) })) });
+  mountChat($("pane-chat"), { onSource: (p) => showSource(t, p.number) }).show(chatTender);
   document.querySelector("main").addEventListener("click", (e) => {
     const ref = e.target.closest("[data-passage]");
     if (ref) showSource(t, Number(ref.dataset.passage));

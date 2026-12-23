@@ -44,6 +44,11 @@ export const api = {
   saveAnatomy: (parts) => put("api/anatomy", parts),
   resetAnatomy: () => remove("api/anatomy"),
 
+  getCoverFields: () => request("api/cover"),
+  getWorklistName: () => request("api/worklist"),
+  saveWorklistName: (text) => put("api/worklist", { text }),
+  saveCoverFields: (fields) => put("api/cover", fields),
+
   // Unterlagen
   unzip: (file) => upload("api/unzip", file),
   extract: (file) => upload("api/extract", file),
@@ -90,6 +95,8 @@ export const api = {
   getOpportunity: (id) => request(`api/opportunities/${encodeURIComponent(id)}`),
   addOpportunity: (data) => post("api/opportunities", data),
   saveOpportunity: (id, data) => put(`api/opportunities/${encodeURIComponent(id)}`, data),
+  getCover: (id) => request(`api/opportunities/${encodeURIComponent(id)}/cover`),
+  saveCover: (id, value) => put(`api/opportunities/${encodeURIComponent(id)}/cover`, value),
   saveProgress: (id, entry) => put(`api/opportunities/${encodeURIComponent(id)}/progress`, entry),
   removeOpportunity: (id) => remove(`api/opportunities/${encodeURIComponent(id)}`),
 

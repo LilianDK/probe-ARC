@@ -50,7 +50,9 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
     Text ausgelesen ist, auch während die Auswertung noch läuft.
 11. **Opportunity File:** Jede Auswertung wird unter `data/opportunities/` abgelegt und lässt sich als eigene Seite öffnen, als Arbeitsgrundlage für das
     Angebot. Anforderungen, Nachweise, Deliverables und Bieterfragen lassen sich abhaken und mit Notizen versehen. Die Arbeitsliste zeigt alle gesammelten Angaben,
-    nicht nur die höchstens fünf je Bestandteil aus dem Bericht. Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten.
+    nicht nur die höchstens fünf je Bestandteil aus dem Bericht. Vorn steht ein Deckblatt aus Titel und eigenen Feldern. Der Admin legt sie unter
+    **Opportunity File: Deckblatt und Arbeitsliste** an, je mit einer Frage, die der Chat nach der Auswertung beantwortet. Von Hand geänderte Werte bleiben beim
+    erneuten Ausfüllen stehen. Dort lässt sich auch die Arbeitsliste umbenennen. Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten.
 
 Teile, Zuordnung und Prompts sind unter **RFx-Anatomie und Prompts** änderbar, die Merkmale der Einstufung unter **Kriterien für RFI und RFP**.
 Ändern lassen sie sich nur in der Admin-Sicht. Umgeschaltet wird oben rechts, nach jedem Laden gilt die Nicht-Admin-Sicht, die alles nur anzeigt.
@@ -100,6 +102,7 @@ Ablauf (RAG):
 - Bei Aussagen in Zusammenfassung und Deutung ist geprüft, dass die Quelle existiert, nicht, ob die KI sie richtig deutet.
 - Ein Opportunity File enthält Auswertung, Notizen und den ausgelesenen Text der Unterlagen im Klartext, nicht die Originaldateien. Es ist für alle Nutzer der
   Installation sichtbar und von ihnen änderbar und löschbar. Der Chatverlauf wird nicht gespeichert.
+- Auf dem Deckblatt ist geprüft, dass die Quelle existiert, nicht, ob die Antwort stimmt. Jedes Feld kostet bei der Auswertung bis zu drei zusätzliche KI-Anfragen, bei erweiterter Suche mehr.
 - Neu auswerten geht nur, solange die Ausschreibung in der Liste der Hauptseite steht. Nach dem Neuladen die Unterlagen erneut hochladen, das ergibt ein neues Opportunity File.
 - Nach einer neuen Auswertung können Einträge anders lauten. Ihre Haken und Notizen stehen dann unter „Aus einer früheren Auswertung“.
 - Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.

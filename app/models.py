@@ -322,6 +322,31 @@ class Opportunity(ReportRequest):
     warnings: list[str] = []
 
 
+class ShortText(BaseModel):
+    """Bezeichnung in der Oberfläche. Leer = Standard."""
+    text: str = Field(max_length=100)
+
+
+class CoverField(BaseModel):
+    """Feld auf dem Deckblatt, vom Admin angelegt. Die Frage geht beim Befüllen an den Chat mit den Unterlagen."""
+    id: str = Field(min_length=1, max_length=60)
+    name: str = Field(max_length=100)
+    question: str = Field(max_length=1500)
+
+    @field_validator("name", "question")
+    @classmethod
+    def name_and_question_not_blank(cls, v: str) -> str:
+        return not_blank(v, "Jedes Feld braucht einen Namen und eine Frage.")
+
+
+class CoverValue(BaseModel):
+    """Wert auf dem Deckblatt. Leer heißt: gefragt, aber in den Unterlagen nicht gefunden."""
+    field: str = Field(min_length=1, max_length=60)   # Kennung des Feldes oder "title"
+    text: str = Field("", max_length=5000)
+    sources: list[int] = []
+    edited: bool = False   # von Hand eingetragen, wird beim Befüllen nicht überschrieben
+
+
 class Progress(BaseModel):
     """Bearbeitungsstand zu einem Eintrag der Arbeitsliste oder zu einer Bieterfrage."""
     section: str = Field(max_length=60)

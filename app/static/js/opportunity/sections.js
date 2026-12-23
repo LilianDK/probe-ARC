@@ -20,16 +20,18 @@ function daysLeft(deadline) {
   return days === 0 ? "heute" : `noch ${count(days, "Tag", "Tage")}`;
 }
 
-export function headHtml(t, savedAt) {
+function factsHtml(t) {
   const facts = [
     ["Einstufung", VERDICTS[t.verdict] || VERDICTS.unklar],
     ["Auftraggeber", t.client || "nicht erkannt"],
     ["Abgabefrist", t.deadline ? `${date(t.deadline)} (${daysLeft(t.deadline)})` : "nicht erkannt"],
     ["Volumen", t.volume_eur == null ? "nicht genannt" : `${t.volume_eur.toLocaleString("de-DE")} €`],
-    ["Stand", date(savedAt)],
   ];
-  return `<h1>${esc(t.title)}</h1><dl class="facts">${facts.map(([k, v]) => `<div><dt class="label">${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-    <p class="lead">Arbeitsgrundlage für das Angebot. Von einem lokalen Sprachmodell erstellt, es kann Anforderungen übersehen oder falsch deuten. Vor der Abgabe anhand der Unterlagen prüfen.</p>
+  return `<dl class="facts">${facts.map(([k, v]) => `<div><dt class="label">${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+}
+
+export function headHtml(t, savedAt) {
+  return `<p class="lead">Arbeitsgrundlage für das Angebot, Stand ${date(savedAt)}. Von einem lokalen Sprachmodell erstellt, es kann Anforderungen übersehen oder falsch deuten. Vor der Abgabe anhand der Unterlagen prüfen.</p>
     ${t.warnings.length ? `<details class="notice warn"><summary>${count(t.warnings.length, "Hinweis", "Hinweise")} zur Auswertung, Angaben können fehlen</summary><ul>${t.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}`;
 }
 
@@ -48,7 +50,7 @@ const taskText = (i) => [i.label, i.text].filter(Boolean).join(": ");
 const taskList = (rows) => `<ul class="tasks">${rows.join("")}</ul>`;
 
 // ---------- Abschnitte ----------
-const briefing = (t, titles) => points(t, "Worum geht es?", t.summary)
+const briefing = (t, titles) => factsHtml(t) + points(t, "Worum geht es?", t.summary)
   + ["aufgabe", "scope"].map((key) => label(titles[key]) + list(t, condensed(t, key))).join("");
 
 const dates = (t) => list(t, all(t, "termine"));
@@ -109,14 +111,16 @@ const SECTIONS = [
   ["auftrag", "Auftrag", briefing],
   ["termine", "Termine", dates],
   ["kriterien", "Bewertungskriterien", criteria],
-  ["arbeitsliste", "Arbeitsliste für das Angebot", tasks, true],
+  ["arbeitsliste", null, tasks, true],   // Name aus den Einstellungen
   ["fragen", "Bieterfragen und Risiken", questions, true],
   ["vertrag", "Vertrag", contract],
   ["anatomie", "RFx-Anatomie", anatomy],
   ["unterlagen", "Ausgewertete Unterlagen", documents],
 ];
 
-export function sectionsHtml(t, titles, progress) {
-  return `<nav class="jump" aria-label="Abschnitte">${SECTIONS.map(([id, title]) => `<a href="#${id}">${title}</a>`).join("")}</nav>`
-    + SECTIONS.map(([id, title, render, counted]) => `<section id="${id}" class="panel op"><h2>${title}${counted ? '<span class="acc-meta label" data-tasks></span>' : ""}</h2>${render(t, titles, progress)}</section>`).join("");
+/** worklist: Name der Arbeitsliste, vom Admin einstellbar. */
+export function sectionsHtml(t, titles, progress, worklist) {
+  const name = (title) => esc(title ?? worklist);
+  return `<nav class="jump" aria-label="Abschnitte">${SECTIONS.map(([id, title]) => `<a href="#${id}">${name(title)}</a>`).join("")}</nav>`
+    + SECTIONS.map(([id, title, render, counted]) => `<section id="${id}" class="panel op"><h2>${name(title)}${counted ? '<span class="acc-meta label" data-tasks></span>' : ""}</h2>${render(t, titles, progress)}</section>`).join("");
 }
