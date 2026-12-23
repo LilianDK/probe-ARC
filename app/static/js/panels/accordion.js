@@ -1,4 +1,4 @@
-// Aufklappbare Abschnitte (Kriterien, Anatomie, Legal, Bericht, Upload). Der Zustand wird im Browser gemerkt.
+// Aufklappbare Abschnitte (Kriterien, Anatomie, Legal, Chat, Bericht, Upload). Der Zustand wird im Browser gemerkt.
 import { settings } from "../dom.js";
 
 const openHandlers = {};

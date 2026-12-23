@@ -7,6 +7,7 @@ export const state = {
   criteria: { text: "", default: "" },   // Kriterien für RFI und RFP
   anatomy: [],                           // Teile der RFx-Anatomie: {id, name, description, prompt, question_prompt, review_prompt}
   legal: { prompt: "", default: "", organisations: [] },   // frühere Legal-Kommentare
+  chatPrompt: { text: "", default: "" }, // System-Prompt für den Chat mit den Unterlagen
   reportSections: [],                    // Bestandteile des Management-Berichts: {key, kind, title, prompt}
   tenders: [],                           // ein Eintrag je Ausschreibung (siehe newTender)
   selectedId: null,                      // Ausschreibung in der Ansicht rechts
@@ -16,7 +17,7 @@ let seq = 0;
 
 /** Neue Ausschreibung. docs: [{name, file}], skipped: übersprungene Dateien aus dem ZIP. Den Rest füllt analysis/. */
 export const newTender = (name, docs, skipped = []) => (
-  { id: `rfx-${String(++seq).padStart(4, "0")}`, name, docs, skipped, warnings: [], parts: [], passages: [], unassigned: [] });
+  { id: `rfx-${String(++seq).padStart(4, "0")}`, name, docs, skipped, warnings: [], parts: [], passages: [], unassigned: [], chat: [] });
 
 /** Einstufung einer Ausschreibung: RFI, RFP oder unklar. */
 export const verdictOf = (t) => t.result?.verdict || "unklar";

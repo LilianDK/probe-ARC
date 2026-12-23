@@ -6,6 +6,7 @@ CRITERIA_FILE = DATA / "criteria.txt"
 ANATOMY_FILE = DATA / "anatomy.json"
 LEGAL_PROMPT_FILE = DATA / "legal_prompt.txt"
 REPORT_PROMPTS_FILE = DATA / "report_prompts.json"
+CHAT_PROMPT_FILE = DATA / "chat_prompt.txt"
 OLD_LLM_FILE = DATA / "llm.json"
 
 
@@ -46,6 +47,15 @@ def load_legal_prompt() -> str:
 
 def save_legal_prompt(text: str) -> None:
     write_text(LEGAL_PROMPT_FILE, text.strip())
+
+
+# ---------- Chat mit den Unterlagen ----------
+def load_chat_prompt() -> str:
+    return read_text(CHAT_PROMPT_FILE) or defaults.CHAT_PROMPT
+
+
+def save_chat_prompt(text: str) -> None:
+    write_text(CHAT_PROMPT_FILE, text.strip())
 
 
 # ---------- Management-Bericht ----------

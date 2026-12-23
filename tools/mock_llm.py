@@ -2,6 +2,7 @@
 Start: uvicorn mock_llm:app --port 11434, Modellname "mock"."""
 import json
 import re
+import zlib
 
 from fastapi import FastAPI, Request
 
@@ -14,10 +15,42 @@ PARTS = [r"Frist|einzureichen|Rückfragen|Teilnahme|Markterkundung", r"System|An
 
 @app.get("/v1/models")
 def models():
-    return {"data": [{"id": "mock"}]}
+    return {"data": [{"id": "mock"}, {"id": "bge-m3"}, {"id": "bge-reranker-v2-m3"}]}
+
+
+@app.post("/v1/embeddings")
+async def embeddings(req: Request):
+    """Wörter auf feste Plätze verteilt: ähnlich sind Texte mit gleichen Wortanfängen."""
+    rows = []
+    for i, text in enumerate((await req.json())["input"]):
+        vector = [0.01] * 256
+        for word in re.findall(r"\w{4,}", text.lower()):
+            vector[zlib.crc32(word[:6].encode()) % 256] += 1
+        rows.append({"index": i, "embedding": vector})
+    return {"data": rows}
+
+
+@app.post("/v1/rerank")
+async def rerank(req: Request):
+    """Bewertet nach der Zahl gemeinsamer Wortanfänge."""
+    body = await req.json()
+    asked = {w[:6] for w in re.findall(r"\w{5,}", body["query"].lower())}
+    return {"results": [{"index": i, "relevance_score": sum(w in d.lower() for w in asked)} for i, d in enumerate(body["documents"])]}
 
 
 def answer(system: str, prompt: str) -> dict:
+    if "suchbegriffe" in system:
+        asked = prompt.rsplit("FRAGE:", 1)[1].split("\n\nAUFTRAG")[0].strip()
+        named = re.findall(r"^(\d+)\. (.*?): ", prompt.split("TEILE:")[1], re.M)
+        wanted = [("strafe|haftung|kündig", "Vertrag"), ("frist|wann|abgabe", "Teilnahme"), ("referenz|zuschlag", "Eignung")]
+        return {"frage": asked, "suchbegriffe": re.findall(r"\w{6,}", asked)[:5], "teile": [
+            {"nummer": int(n), "sicherheit": 85} for n, part in named for w, p in wanted if re.search(w, asked.lower()) and p in part]}
+    if "Du beantwortest Fragen" in system:
+        asked = {w[:6] for w in re.findall(r"\w{5,}", prompt.rsplit("FRAGE:", 1)[1].lower())}
+        rows = re.findall(r"^\[(\d+)\] \(.*?\)\n(.*?)(?=\n\n\[\d+\] |\n\"\"\")", prompt, re.M | re.S)
+        hits = sorted(((sum(w in t.lower() for w in asked), int(n), t) for n, t in rows), reverse=True)[:2]
+        hits = [(n, t) for score, n, t in hits if score]
+        return {"gefunden": bool(hits), "antwort": [{"text": " ".join(t.split())[:200], "quellen": [n, 999]} for n, t in hits]}
     if "BESTANDTEILE:" in system:
         keys = re.findall(r"^- (\w+) \(", system.split("BESTANDTEILE:")[1], re.M)
         n = [int(x) for x in re.findall(r"^\[(\d+)\] \(", prompt, re.M)]

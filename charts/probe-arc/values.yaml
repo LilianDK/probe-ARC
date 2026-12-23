@@ -20,12 +20,31 @@ llm:
   chunkChars: "12000"
   jsonMode: "true"
   verifySsl: "true"
+# Embedding-Modell für den Chat mit den Unterlagen. Es muss auf dem Server vorhanden sein, bei Ollama einmal: ollama pull bge-m3
+# model leer = Chat sucht nur nach Stichwörtern. baseUrl leer = derselbe Server wie llm.baseUrl.
+# Für einen eigenen Server mit Schlüssel: EMBED_API_KEY im Secret unten.
+embedding:
+  model: bge-m3
+  baseUrl: ""
+# Reranker für den Chat: sortiert die Treffer der Suche neu. Ollama hat dafür keine Schnittstelle.
+# deploy true: Der Chart startet dafür einen eigenen kleinen Dienst (llama.cpp, nur CPU). Er lädt beim Start rund 640 MB von
+# Hugging Face und braucht dafür Zugang zu huggingface.co. Solange er nicht läuft, arbeitet der Chat ohne ihn.
+# deploy false und baseUrl gesetzt: eigener Server mit /rerank, z. B. vLLM (Schlüssel als RERANK_API_KEY im Secret unten).
+# deploy false und baseUrl leer: ohne Reranker.
+reranker:
+  deploy: true
+  model: bge-reranker-v2-m3
+  baseUrl: ""
+  image: ghcr.io/ggml-org/llama.cpp:server-b13642
+  hfRepo: gpustack/bge-reranker-v2-m3-GGUF
+  hfFile: bge-reranker-v2-m3-Q8_0.gguf
+# Chunk-Größe, Overlap, Gewichtung der Suche, Top-x und Token-Grenzen für den Chat stehen in steering.toml neben dieser Datei.
 # Langfuse-Tracing (optional). Die Keys kommen aus dem Secret unten.
 langfuse:
   baseUrl: ""
   environment: default
   logContent: "true"
-# Optionales Secret mit LLM_API_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY.
+# Optionales Secret mit LLM_API_KEY, EMBED_API_KEY, RERANK_API_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY.
 # Wird von Hand angelegt (README), weil das Repo öffentlich ist. Fehlt es, läuft die App ohne diese Werte.
 existingSecret: probe-arc-secrets
 # Adresse von probe-ARC für andere, für den Link zum Management-Bericht in spotter-ARC
@@ -52,6 +71,9 @@ resources:
   extractor:
     requests: {cpu: 50m, memory: 128Mi}
     limits: {memory: 1Gi} # große PDFs brauchen beim Auslesen viel Speicher
+  reranker:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {memory: 3Gi}
 nodeSelector: {}
 tolerations: []
 affinity: {}

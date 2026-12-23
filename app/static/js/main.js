@@ -6,6 +6,7 @@ import { initAccess } from "./panels/access.js";
 import { initCriteria, renderCriteriaState } from "./panels/criteria.js";
 import { initAnatomy, renderAnatomyState } from "./panels/anatomy.js";
 import { initLegal, renderLegal } from "./panels/legal.js";
+import { initChatPrompt, renderChatPromptState } from "./panels/chat-prompt.js";
 import { initReportPrompts } from "./panels/report-prompts.js";
 import { initUpload } from "./panels/upload.js";
 import { initResults, renderResults } from "./results.js";
@@ -21,18 +22,20 @@ initAccess();
 initCriteria();
 initAnatomy();
 initLegal();
+initChatPrompt();
 initReportPrompts();
 initUpload();
 initResults();
 initViewer();
 onChange(renderResults);
 
-[state.criteria, state.anatomy, state.legal, state.reportSections] = await Promise.all([
-  api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getReportPrompts(),
+[state.criteria, state.anatomy, state.legal, state.chatPrompt, state.reportSections] = await Promise.all([
+  api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getChatPrompt(), api.getReportPrompts(),
 ]);
 renderCriteriaState();
 renderAnatomyState();
 renderLegal();
+renderChatPromptState();
 initAccordion();   // erst nach dem Laden, damit aufgeklappte Abschnitte gefüllt werden
 renderResults();
 checkHealth();

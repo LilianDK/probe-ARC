@@ -1,8 +1,9 @@
-// Ansicht rechts: Reiter Überblick, Einstufung, Anatomie und Dokument der gewählten Ausschreibung
+// Ansicht rechts: Reiter Überblick, Einstufung, Anatomie, Dokument und Chat der gewählten Ausschreibung
 import { $ } from "../dom.js";
 import { state } from "../state.js";
 import { analyze, rebuildReport, rewritePart } from "../analysis/index.js";
 import { editPart } from "../panels/anatomy.js";
+import { mountChat } from "../chat.js";
 import { openReport } from "../report.js";
 import { anatomyHtml, closeParts, initAnatomyPane } from "./anatomy.js";
 import { renderDocument } from "./document.js";
@@ -12,9 +13,10 @@ import { overviewHtml } from "./overview.js";
 import { fillEntry, initSpotter } from "./spotter.js";
 import { verdictHtml } from "./verdict.js";
 
-const TABS = ["overview", "verdict", "anatomy", "doc"];
+const TABS = ["overview", "verdict", "anatomy", "doc", "chat"];
 let tab = "overview";
 let cite = null;   // angezeigte Fundstelle: {document, location, text}
+let chat;          // Reiter „Chat“ (chat.js)
 
 const current = () => state.tenders.find((t) => t.id === state.selectedId);
 
@@ -60,6 +62,7 @@ export function renderViewer() {
   if (setHtml("pane-overview", t, overviewHtml(t))) fillEntry(t);
   setHtml("pane-verdict", t, verdictHtml(t));
   setHtml("pane-anatomy", t, anatomyHtml(t));
+  chat.show(t);
   if (tab === "doc" && !$("pane-doc").innerHTML) renderDocument(t, cite);  // nicht bei jedem Fortschritt neu laden
 }
 
@@ -101,6 +104,7 @@ const ACTIONS = {
 export function initViewer() {
   initSpotter(current, renderViewer);
   initAnatomyPane();
+  chat = mountChat($("pane-chat"), { onSource: openCite });
   document.querySelector(".viewer").addEventListener("click", (e) => {
     const t = current();
     const button = e.target.closest("button");

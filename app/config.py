@@ -20,6 +20,19 @@ LLM_CHUNK_CHARS = max(2000, int(os.getenv("LLM_CHUNK_CHARS", "12000")))
 LLM_JSON_MODE = _flag("LLM_JSON_MODE")
 LLM_VERIFY_SSL = _flag("LLM_VERIFY_SSL")
 
+# Embedding-Modell für den Chat mit den Unterlagen. Leer = nur Stichwortsuche
+EMBED_MODEL = os.getenv("EMBED_MODEL", "bge-m3")
+# Leer = derselbe Server und Schlüssel wie beim Sprachmodell. Ein eigener Server bekommt den Schlüssel des Sprachmodells nicht.
+EMBED_BASE_URL = os.getenv("EMBED_BASE_URL", "").rstrip("/") or LLM_BASE_URL
+EMBED_API_KEY = os.getenv("EMBED_API_KEY", "") or (LLM_API_KEY if EMBED_BASE_URL == LLM_BASE_URL else "")
+# Reranker: sortiert die Treffer der Suche neu. Er braucht einen Server mit /rerank (llama.cpp, vLLM, Infinity), Ollama hat das nicht.
+# RERANK_BASE_URL leer = ohne Reranker
+RERANK_MODEL = os.getenv("RERANK_MODEL", "bge-reranker-v2-m3")
+RERANK_BASE_URL = os.getenv("RERANK_BASE_URL", "").rstrip("/")
+RERANK_API_KEY = os.getenv("RERANK_API_KEY", "") or (LLM_API_KEY if RERANK_BASE_URL == LLM_BASE_URL else "")
+# Stellschrauben für den Chat (Chunks, Overlap, Suche, Token), siehe steering.py
+STEERING_FILE = os.getenv("STEERING_FILE", "../charts/probe-arc/steering.toml")
+
 # Datenordner und Adressen
 DATA_DIR = os.getenv("DATA_DIR", "./data")
 # Adresse dieser App für andere (Link zum Bericht in spotter-ARC). Leer = Adresse, unter der die Oberfläche geöffnet ist
