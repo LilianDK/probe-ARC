@@ -20,11 +20,6 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-}
       SPOTTER_URL: ${SPOTTER_URL-http://host.docker.internal:8766}
       SPOTTER_PUBLIC_URL: ${SPOTTER_PUBLIC_URL-http://localhost:8766}
-      ADMIN_LOGIN: ${ADMIN_LOGIN:-false}
-      ADMIN_ROLE: ${ADMIN_ROLE:-probe-arc-admin}
-      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-}
-      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-}
-      KEYCLOAK_JWKS_URL: ${KEYCLOAK_JWKS_URL:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-gemma4}

@@ -29,14 +29,6 @@ SPOTTER_URL = os.getenv("SPOTTER_URL", "").rstrip("/")
 SPOTTER_PUBLIC_URL = os.getenv("SPOTTER_PUBLIC_URL", "").rstrip("/")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
 
-# Nur Personen mit dieser Rolle in Keycloak dürfen Prompts ändern (auth.py).
-# Allein ein ausdrückliches "false" schaltet die Prüfung ab, für den Betrieb ohne Anmeldeportal
-ADMIN_LOGIN = os.getenv("ADMIN_LOGIN", "true").strip().lower() != "false"
-ADMIN_ROLE = os.getenv("ADMIN_ROLE", "").strip() or "probe-arc-admin"
-KEYCLOAK_ISSUER = os.getenv("KEYCLOAK_ISSUER", "").strip().rstrip("/")       # https://<keycloak>/realms/<realm>
-KEYCLOAK_JWKS_URL = os.getenv("KEYCLOAK_JWKS_URL", "").strip()               # leer = aus KEYCLOAK_ISSUER abgeleitet
-KEYCLOAK_CLIENT_ID = os.getenv("KEYCLOAK_CLIENT_ID", "").strip()             # Client des Portals, leer = nicht geprüft
-
 # Langfuse-Tracing (optional; aktiv, sobald Public und Secret Key gesetzt sind)
 LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY", "")
 LANGFUSE_SECRET_KEY = os.getenv("LANGFUSE_SECRET_KEY", "")

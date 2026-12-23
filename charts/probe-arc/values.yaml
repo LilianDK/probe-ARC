@@ -30,15 +30,6 @@ langfuse:
 existingSecret: probe-arc-secrets
 # Adresse von probe-ARC für andere, für den Link zum Management-Bericht in spotter-ARC
 publicUrl: ""
-# Prompts ändern darf nur, wer in Keycloak die Rolle role hat, alle anderen sehen sie nur. Das Anmeldeportal muss dafür
-# das Access Token weiterreichen (README). Solange issuer leer ist, kann niemand Prompts ändern.
-# Soll die Adresse nicht in diesem öffentlichen Repo stehen: als KEYCLOAK_ISSUER ins Secret oben, das geht vor.
-admin:
-  login: "true"   # "false" nur ohne Anmeldeportal: dann darf jeder ändern
-  role: probe-arc-admin
-  issuer: ""      # https://<keycloak>/realms/<realm>
-  clientId: ""    # Client des Portals. Leer = Token jedes Clients im Realm gilt, Client-Rollen zählen dann nicht
-  jwksUrl: ""     # nur nötig, wenn der Pod Keycloak unter einer anderen Adresse erreicht
 # spotter-ARC für den Eintrag nach OK. baseUrl: Adresse im Cluster, publicUrl: Adresse für den Browser. Leer = aus
 spotter:
   baseUrl: ""

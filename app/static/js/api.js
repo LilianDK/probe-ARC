@@ -38,7 +38,6 @@ export const api = {
   health: () => request("api/health"),
 
   // Einstellungen
-  getMe: () => request("api/me"),
   getCriteria: () => request("api/criteria"),
   saveCriteria: (text) => put("api/criteria", { text }),
   getAnatomy: () => request("api/anatomy"),

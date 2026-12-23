@@ -1,20 +1,12 @@
 """Kriterien und RFx-Anatomie ansehen und ändern."""
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, HTTPException
 
 import defaults
 from api.common import dump
-from auth import admin_only, why_not_admin
 from models import Part, TextSetting
 from storage import settings
 
 router = APIRouter(prefix="/api")
-
-
-@router.get("/me")
-def get_me(request: Request):
-    """Darf die angemeldete Person Prompts ändern? Die Oberfläche blendet danach die Knöpfe ein."""
-    reason = why_not_admin(request)
-    return {"admin": reason is None, "reason": reason}
 
 
 @router.get("/criteria")
@@ -22,7 +14,7 @@ def get_criteria():
     return {"text": settings.load_criteria(), "default": defaults.CRITERIA}
 
 
-@router.put("/criteria", dependencies=[Depends(admin_only)])
+@router.put("/criteria")
 def put_criteria(body: TextSetting):
     """Leerer Text setzt auf den Standard zurück."""
     settings.save_criteria(body.text)
@@ -34,7 +26,7 @@ def get_anatomy():
     return settings.load_anatomy()
 
 
-@router.put("/anatomy", dependencies=[Depends(admin_only)])
+@router.put("/anatomy")
 def put_anatomy(parts: list[Part]):
     if not parts:
         raise HTTPException(400, "Mindestens ein Teil muss bleiben.")
@@ -44,7 +36,7 @@ def put_anatomy(parts: list[Part]):
     return get_anatomy()
 
 
-@router.delete("/anatomy", dependencies=[Depends(admin_only)])
+@router.delete("/anatomy")
 def reset_anatomy():
     """Zurück zu den Standard-Teilen und -Prompts."""
     settings.reset_anatomy()

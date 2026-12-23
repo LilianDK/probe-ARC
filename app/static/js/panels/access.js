@@ -1,17 +1,28 @@
-// Prompts ändern darf nur der Admin, alle anderen sehen sie. Verbindlich prüft das der Server (auth.py).
+// Zwei Sichten: Nicht-Admin (Standard nach jedem Laden) sieht die Prompts nur, Admin kann sie ändern.
+// Das trennt nur die Ansichten und ist kein Schutz: Jeder kann umschalten, und der Server prüft nichts (README, Grenzen).
+import { $ } from "../dom.js";
 import { state } from "../state.js";
+import { refreshOpen } from "./accordion.js";
 
-/** Attribut für Eingabefelder, die nur der Admin ändern darf. */
-export const locked = () => (state.me.admin ? "" : " readonly");
+/** Attribute für Eingabefelder, die nur in der Admin-Sicht änderbar sind. */
+export const locked = () => ` data-prompt${state.admin ? "" : " readonly"}`;
 
-/** Einmal nach dem Laden: Knöpfe zum Ändern ausblenden (base.css), feste Felder sperren, Hinweis zeigen. */
-export function renderAccess() {
-  if (state.me.admin) return;
-  document.body.classList.add("prompts-locked");
-  document.querySelectorAll("[data-prompt]").forEach((el) => { el.readOnly = true; });
-  document.querySelectorAll("[data-close]").forEach((el) => { el.textContent = "Schließen"; });
-  document.querySelectorAll("[data-access]").forEach((el) => {
-    el.textContent = `Nur Ansicht: Prompts ändert der Admin. ${state.me.reason || ""}`;
-    el.hidden = false;
+/** Knöpfe zum Ändern ein- oder ausblenden (base.css), Felder sperren oder freigeben, Hinweis zeigen. */
+function render() {
+  const { admin } = state;
+  $("view-toggle").textContent = `Sicht: ${admin ? "Admin" : "Nicht-Admin"}`;
+  $("view-toggle").title = admin ? "Zur Nicht-Admin-Sicht wechseln" : "Zur Admin-Sicht wechseln, um Prompts zu ändern";
+  document.body.classList.toggle("prompts-locked", !admin);
+  document.querySelectorAll("[data-prompt]").forEach((el) => { el.readOnly = !admin; });
+  document.querySelectorAll("[data-close]").forEach((el) => { el.textContent = admin ? "Abbrechen" : "Schließen"; });
+  document.querySelectorAll("[data-access]").forEach((el) => { el.hidden = admin; });
+}
+
+export function initAccess() {
+  render();
+  $("view-toggle").addEventListener("click", () => {
+    state.admin = !state.admin;
+    render();
+    if (!state.admin) refreshOpen();   // nicht gespeicherte Änderungen verwerfen
   });
 }
