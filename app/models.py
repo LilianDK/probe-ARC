@@ -10,6 +10,7 @@ Name = Annotated[str, Field(max_length=1000)]      # Ausschreibung oder Dokument
 Verdict = Annotated[str, Field(max_length=20)]     # RFI, RFP oder unklar
 Prompt = Annotated[str, Field(max_length=20000)]
 Risk = Literal["hoch", "mittel", "niedrig"]
+Status = Literal[0, 25, 50, 80, 100]               # Stufen aus defaults.STATUSES
 Amount = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
@@ -326,6 +327,7 @@ class Category(BaseModel):
     """Kategorie der Arbeitsliste."""
     id: str = Field(min_length=1, max_length=60)
     name: str = Field(max_length=100)
+    description: str = Field("", max_length=200)   # Kurzbeschreibung in der Auswahl
     preset: bool = False                      # in neuen Opportunity Files ausgewählt
     sources: list[str] = []                   # Einträge der Auswertung: wie in defaults.py
     task: str = Field("", max_length=2000)    # wonach die KI die Unterlagen durchsucht, leer = nicht durchsuchen
@@ -397,7 +399,7 @@ class WorklistRow(BaseModel):
     category: str = ""
     kind: str = ""      # z. B. Muss-Anforderungen
     text: str
-    done: bool = False
+    status: Status = 0
     note: str = ""
     source: str = ""
 
@@ -432,7 +434,7 @@ class Progress(BaseModel):
     """Bearbeitungsstand zu einem Eintrag der Arbeitsliste oder zu einer Bieterfrage."""
     section: str = Field(max_length=80)
     text: str = Field(min_length=1, max_length=5000)
-    done: bool = False
+    status: Status = 0
     note: str = Field("", max_length=2000)
     category: str = Field("", max_length=60)   # von Hand gewählte Kategorie, leer = nach den Quellen
     remove: bool = False                       # eigenen Eintrag löschen

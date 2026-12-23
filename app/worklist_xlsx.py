@@ -8,9 +8,13 @@ from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from defaults import STATUSES
 from models import WorklistExport
 
-COLUMNS = (("Kategorie", 26), ("Art", 22), ("Eintrag", 70), ("Status", 11), ("Zuständig, Notiz", 34), ("Quelle", 42))
+COLUMNS = (("Kategorie", 26), ("Art", 22), ("Eintrag", 70), ("Status", 19), ("Zuständig, Notiz", 34), ("Quelle", 42))
+STATUS_COLUMN = 3
+STATUS = {x["value"]: f'{x["value"]} % {x["name"]}' for x in STATUSES}
+COLORS = {0: "E3E8EF", 25: "FFDDA8", 50: "C9DDFB", 80: "DDD0F5", 100: "C5E8D0"}   # helle Töne der Farben aus static/css/theme.css
 HEAD_ROW = 3
 MAX_CELL = 32767   # Grenze von Excel
 
@@ -42,8 +46,10 @@ def build(req: WorklistExport) -> bytes:
     sheet.append([_cell(sheet, name, font=Font(bold=True, color="FFFFFF"), fill=PatternFill("solid", fgColor="0B1F3D")) for name, _ in COLUMNS])
     wrap = Alignment(wrap_text=True, vertical="top")
     for r in req.rows:
-        values = (r.category, r.kind, r.text, "erledigt" if r.done else "offen", r.note, r.source)
-        sheet.append([_cell(sheet, v, alignment=wrap) for v in values])
+        values = (r.category, r.kind, r.text, STATUS[r.status], r.note, r.source)
+        cells = [_cell(sheet, v, alignment=wrap) for v in values]
+        cells[STATUS_COLUMN].fill = PatternFill("solid", fgColor=COLORS[r.status])
+        sheet.append(cells)
     out = io.BytesIO()
     book.save(out)
     return out.getvalue()

@@ -95,6 +95,11 @@
 
   --warn: #c58a00;            /* Warnungen */
   --risk: #b3261e;            /* hohes Risiko in der kritischen Prüfung */
+  --status-0: #8b99ad;        /* Stufen der Arbeitsliste: identifiziert */
+  --status-25: #e08a00;       /* in Arbeit */
+  --status-50: #2f74d8;       /* in Qualitätssicherung */
+  --status-80: #7f52d3;       /* in Freigabe */
+  --status-100: #2c9a55;      /* fertig */
   --hit: #ff8c00;             /* Orange = belegte Textstellen */
   --hit-fill: rgba(255, 140, 0, 0.45);
   --viewer-bg: #525659;       /* Hintergrund hinter dem PDF */

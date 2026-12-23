@@ -77,12 +77,12 @@ def _checks(folder: Path) -> dict:
 
 
 def _check_key(item: dict) -> str:
-    """Daran hängen Haken und Notiz. Gleich wie checkKey in static/js/opportunity/worklist.js."""
+    """Daran hängen Status und Notiz. Gleich wie checkKey in static/js/opportunity/worklist.js."""
     return f'{item["category"]}|{item["document"]}|{"*" if item["whole"] else item["location"]}'
 
 
 def save_checks(opportunity_id: str, document: str, categories: list[str], items: list[dict]) -> dict | None:
-    """Vorschläge der KI zu einem Dokument übernehmen. Von Hand geänderte Beschreibungen bleiben, ebenso Einträge mit Haken oder Notiz."""
+    """Vorschläge der KI zu einem Dokument übernehmen. Von Hand geänderte Beschreibungen bleiben, ebenso Einträge mit Status oder Notiz."""
     with _lock:
         folder = _folder(opportunity_id)
         if folder is None:
@@ -143,7 +143,7 @@ def set_progress(opportunity_id: str, entry: dict) -> bool:
         if folder is None:
             return False
         # Eigene Einträge gibt es nur hier, sie bleiben bis zum Löschen. Alles andere entsteht aus der Auswertung neu
-        keep = not entry.pop("remove") and (entry["section"].startswith(OWN) or entry["done"] or entry["note"] or entry["category"])
+        keep = not entry.pop("remove") and (entry["section"].startswith(OWN) or entry["status"] or entry["note"] or entry["category"])
         entries = {(x["section"], x["text"]): x for x in read_json(folder / "progress.json", [])}
         entries[entry["section"], entry["text"]] = entry   # ein vorhandener Eintrag behält seinen Platz
         if not keep:

@@ -90,5 +90,5 @@ const SECTIONS = [
 export function sectionsHtml(t, titles, worklist) {
   const name = (title) => esc(title ?? worklist);
   return `<nav class="jump" aria-label="Abschnitte">${SECTIONS.map(([id, title]) => `<a href="#${id}">${name(title)}</a>`).join("")}</nav>`
-    + SECTIONS.map(([id, title, render, counted]) => `<section id="${id}" class="panel op"><h2>${name(title)}${counted ? '<span class="acc-meta label" data-tasks></span>' : ""}</h2>${render(t, titles)}</section>`).join("");
+    + SECTIONS.map(([id, title, render, counted]) => `<section id="${id}" class="panel op"><h2>${name(title)}${counted ? '<span class="progress" data-total></span>' : ""}</h2>${render(t, titles)}</section>`).join("");
 }

@@ -49,15 +49,17 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
 10. **Chat:** Im Reiter „Chat“ beantwortet die KI Fragen zu den Unterlagen, auch Rückfragen, jede Aussage mit Quelle. Das geht, sobald der
     Text ausgelesen ist, auch während die Auswertung noch läuft.
 11. **Opportunity File:** Jede Auswertung wird unter `data/opportunities/` abgelegt und lässt sich als eigene Seite öffnen, als Arbeitsgrundlage für das
-    Angebot. Anforderungen, Nachweise, Deliverables und Bieterfragen lassen sich abhaken und mit Notizen versehen. Die Arbeitsliste zeigt alle gesammelten Angaben,
+    Angebot. Anforderungen, Nachweise, Deliverables und Bieterfragen haben je einen Status und eine Notiz. Die Arbeitsliste zeigt alle gesammelten Angaben,
     nicht nur die höchstens fünf je Bestandteil aus dem Bericht. Vorn steht ein Deckblatt aus Titel und eigenen Feldern. Der Admin legt sie unter
     **Opportunity File: Deckblatt und Arbeitsliste** an, je mit einer Frage, die der Chat nach der Auswertung beantwortet. Von Hand geänderte Werte bleiben beim
     erneuten Ausfüllen stehen.
-12. **Arbeitsliste:** Sie steht im Opportunity File und ist nach Kategorien gegliedert, die das Team je Ausschreibung an- und abwählt. Nach der Auswertung liest die
+12. **Arbeitsliste:** Sie steht im Opportunity File und ist nach Kategorien gegliedert, die das Team je Ausschreibung hinzufügt oder entfernt. Nach der Auswertung liest die
     KI alle Unterlagen noch einmal und listet je ausgewählter Kategorie die betroffenen Dokumente und Stellen, mit einer Beschreibung, was zu prüfen und zu klären
     ist. Hat ein Dokument mehrere Stellen, bekommt es dazu eine eigene Zeile. Beschreibungen sind änderbar, ein neuer Durchlauf lässt geänderte stehen und
-    behält Einträge mit Haken oder Notiz. Anforderungen, Bieterfragen und Vertragsrisiken kommen in die Kategorie, deren Stellen dieselben Absätze nennen, sonst in
-    die zu ihrem Teil der RFx-Anatomie, zuletzt unter „Sonstiges“. In der Listenansicht lassen sie sich verschieben. Eigene Zeilen gehen in jeder Kategorie. Der
+    behält Einträge mit Status oder Notiz. Anforderungen, Bieterfragen und Vertragsrisiken kommen in die Kategorie, deren Stellen dieselben Absätze nennen, sonst in
+    die zu ihrem Teil der RFx-Anatomie, zuletzt unter „Sonstiges“. In der Listenansicht lassen sie sich verschieben.
+    Der Status geht von 0 % (identifiziert) über 25 % (in Arbeit), 50 % (in QS) und 80 % (in Freigabe) bis 100 % (fertig), der Fortschritt einer Kategorie ist der
+    Mittelwert ihrer Einträge. Wird eine Kategorie entfernt, bleibt Bearbeitetes in einer anderen sichtbar. Eigene Zeilen gehen in jeder Kategorie. Der
     Excel-Export enthält immer die ganze Liste. Name, Kategorien und wonach die KI je Kategorie sucht, ändert der Admin an derselben Stelle wie das Deckblatt.
 
 Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten Opportunity Files.
@@ -112,7 +114,7 @@ Ablauf (RAG):
   Installation sichtbar und von ihnen änderbar und löschbar. Der Chatverlauf wird nicht gespeichert.
 - Auf dem Deckblatt ist geprüft, dass die Quelle existiert, nicht, ob die Antwort stimmt. Jedes Feld kostet bei der Auswertung bis zu drei zusätzliche KI-Anfragen, bei erweiterter Suche mehr.
 - Neu auswerten geht nur, solange die Ausschreibung in der Liste der Hauptseite steht. Nach dem Neuladen die Unterlagen erneut hochladen, das ergibt ein neues Opportunity File.
-- Nach einer neuen Auswertung können Einträge anders lauten. Ihre Haken und Notizen stehen dann unter „Aus einer früheren Auswertung“.
+- Nach einer neuen Auswertung können Einträge anders lauten. Ihr Status und ihre Notizen stehen dann unter „Aus einer früheren Auswertung“.
 - Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.
 - **Bekannte Schwäche, für den Prototyp bewusst so gewählt:** Admin-Sicht und Nicht-Admin-Sicht trennen nur die Ansichten, sie sind kein Schutz.
   Jeder kann ohne Passwort zur Admin-Sicht wechseln, der Server prüft keine Rolle, und es wird nicht festgehalten, wer einen Prompt geändert

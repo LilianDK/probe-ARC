@@ -55,7 +55,7 @@ def put_cover_fields(fields: list[CoverField]):
 def get_worklist():
     """Name und Kategorien der Arbeitsliste im Opportunity File."""
     return {"text": settings.load_worklist_name(), "default": defaults.WORKLIST_NAME, "categories": settings.load_categories(),
-            "default_categories": defaults.WORKLIST_CATEGORIES, "chunk_chars": config.LLM_CHUNK_CHARS}
+            "default_categories": defaults.WORKLIST_CATEGORIES, "statuses": defaults.STATUSES, "chunk_chars": config.LLM_CHUNK_CHARS}
 
 
 @router.put("/worklist")

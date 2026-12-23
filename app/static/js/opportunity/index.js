@@ -7,7 +7,7 @@ import { mountChat } from "../chat.js";
 import { label, place } from "../viewer/html.js";
 import { initCover } from "./cover.js";
 import { headHtml, sectionsHtml } from "./sections.js";
-import { initProgress, loadProgress } from "./progress.js";
+import { loadProgress } from "./progress.js";
 import { initWorklist } from "./worklist.js";
 
 const CONTEXT = 2;   // so viele Absätze vor und nach der Textstelle
@@ -55,7 +55,6 @@ async function start() {
   $("sections").innerHTML = sectionsHtml(t, file.titles, worklist.text);
   $("side").hidden = false;
   initWorklist(id, t, file.titles, worklist, file);
-  initProgress();
   document.querySelector(".tabs").addEventListener("click", (e) => {
     const tab = e.target.closest("[data-side]");
     if (tab) openSide(tab.dataset.side);

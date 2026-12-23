@@ -184,9 +184,10 @@ def test_opportunity_file_is_kept_with_its_progress():
             "parts": [{"id": "vertrag", "name": "Vertrag", "summary": [{"text": "S", "sources": [4]}]}]}
     path = "/api/opportunities/" + client.post("/api/opportunities", json=body).json()["id"]
     assert client.get("/api/opportunities").json()[0]["title"] == "Titel <b>"
-    entry = {"section": "muss", "text": "Muss A", "done": True, "note": "Kim", "category": "vertrag"}
-    for done in (False, True):
-        assert client.put(path + "/progress", json={**entry, "done": done}).status_code == 200
+    entry = {"section": "muss", "text": "Muss A", "status": 50, "note": "Kim", "category": "vertrag"}
+    for status in (0, 50):
+        assert client.put(path + "/progress", json={**entry, "status": status}).status_code == 200
+    assert client.put(path + "/progress", json={**entry, "status": 60}).status_code == 422
     # Eine neue Auswertung ersetzt die Angaben, nicht die Notizen
     assert client.put(path, json={**body, "client": "Stadt"}).status_code == 200
     file = client.get(path).json()
@@ -230,8 +231,8 @@ def test_worklist_name_and_categories_can_be_changed_and_reset():
     assert len(default["categories"]) == 10 and [c["name"] for c in default["categories"] if not c["preset"]] == ["Partnereinbindung"]
     kinds = {f"kind:{key}" for sections in defaults.REPORT_SECTIONS.values() for key in sections}
     assert {x for c in default["categories"] for x in c["sources"]} <= {p["id"] for p in defaults.PARTS} | kinds | {"rest"}
-    own = [{"id": "vertragliches", "name": "Recht", "preset": True, "sources": ["vertrag"], "task": "Klauseln", "entry": ""},
-           {"id": "kat-1", "name": "Vertrieb", "preset": False, "sources": [], "task": "", "entry": "Kontakt"}]
+    own = [{"id": "vertragliches", "name": "Recht", "description": "Klauseln", "preset": True, "sources": ["vertrag"], "task": "Klauseln", "entry": ""},
+           {"id": "kat-1", "name": "Vertrieb", "description": "", "preset": False, "sources": [], "task": "", "entry": "Kontakt"}]
     r = client.put("/api/worklist", json={"text": " Bid  Plan ", "categories": own}).json()
     assert r["text"] == "Bid Plan" and r["categories"] == own
     assert client.put("/api/worklist", json={"categories": own + [{"id": "x", "name": "recht"}]}).status_code == 400
@@ -290,13 +291,14 @@ def test_new_checks_replace_only_untouched_suggestions():
 
 
 def test_worklist_export_contains_no_formulas():
-    row = {"category": "Recht", "kind": "Muss", "text": "=HYPERLINK(\"http://x\")\x0b", "done": True, "note": "+1", "source": "a.pdf, Seite 9"}
+    row = {"category": "Recht", "kind": "Muss", "text": "=HYPERLINK(\"http://x\")\x0b", "status": 80, "note": "+1", "source": "a.pdf, Seite 9"}
     r = client.post("/api/opportunities/worklist", json={"name": "Plan: A/B", "title": "=1+1", "rows": [row, {"text": "B"}]})
     sheet = load_workbook(io.BytesIO(r.content)).active
     rows = list(sheet.iter_rows(min_row=3))
     assert [c.value for c in rows[0]] == ["Kategorie", "Art", "Eintrag", "Status", "Zuständig, Notiz", "Quelle"]
-    assert [c.value for c in rows[1]] == ["Recht", "Muss", '=HYPERLINK("http://x")', "erledigt", "+1", "a.pdf, Seite 9"]
-    assert rows[2][3].value == "offen" and sheet.auto_filter.ref == "A3:F5"
+    assert [c.value for c in rows[1]] == ["Recht", "Muss", '=HYPERLINK("http://x")', "80 % in Freigabe", "+1", "a.pdf, Seite 9"]
+    assert rows[2][3].value == "0 % identifiziert" and sheet.auto_filter.ref == "A3:F5"
+    assert rows[1][3].fill.fgColor.rgb != rows[2][3].fill.fgColor.rgb   # Farbe je Stufe
     # Im Dateiformat selbst nachsehen: Formeln stünden dort als <f>
     xml = zipfile.ZipFile(io.BytesIO(r.content)).read("xl/worksheets/sheet1.xml").decode()
     assert "<f>" not in xml and "<f " not in xml

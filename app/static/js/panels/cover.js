@@ -25,6 +25,7 @@ const categoryRow = (c) => `<div class="part-edit category" data-id="${esc(c.id)
   <input class="input" data-name value="${esc(c.name)}" maxlength="100" placeholder="Name der Kategorie" aria-label="Name der Kategorie"${locked()}>
   <button class="icon" type="button" data-admin data-up title="Nach oben" aria-label="Kategorie nach oben">↑</button>
   <button class="icon" type="button" data-admin data-remove title="Kategorie entfernen" aria-label="Kategorie entfernen">✕</button></div>
+  <label>Kurzbeschreibung in der Auswahl<input class="input" data-description value="${esc(c.description)}" maxlength="200"${locked()}></label>
   ${check("data-preset", c.preset, "In neuen Opportunity Files vorausgewählt")}
   <label>Wonach die KI die Unterlagen durchsucht<textarea class="input" data-task rows="3" maxlength="2000" placeholder="Leer = Unterlagen für diese Kategorie nicht durchsuchen"${locked()}>${esc(c.task)}</textarea></label>
   <label>Bezeichnung einer eigenen Zeile<input class="input" data-entry value="${esc(c.entry)}" maxlength="40" placeholder="Eintrag"${locked()}></label>
@@ -32,7 +33,7 @@ const categoryRow = (c) => `<div class="part-edit category" data-id="${esc(c.id)
 
 const readCategories = () => [...document.querySelectorAll("#category-list .category")].map((el) => {
   const value = (field) => el.querySelector(`[data-${field}]`).value.trim();
-  return { id: el.dataset.id, name: value("name"), preset: el.querySelector("[data-preset]").checked, task: value("task"), entry: value("entry"),
+  return { id: el.dataset.id, name: value("name"), description: value("description"), preset: el.querySelector("[data-preset]").checked, task: value("task"), entry: value("entry"),
     sources: [...el.querySelectorAll("[data-source]:checked")].map((x) => x.dataset.source) };
 });
 
@@ -77,7 +78,7 @@ export function initCoverFields() {
   initList("cover-list", ".part-edit");
   initList("category-list", ".category");
   $("category-add").addEventListener("click", () => {
-    $("category-list").insertAdjacentHTML("beforeend", categoryRow({ id: `kat-${Date.now().toString(36)}`, name: "", preset: true, sources: [], task: "", entry: "" }));
+    $("category-list").insertAdjacentHTML("beforeend", categoryRow({ id: `kat-${Date.now().toString(36)}`, name: "", description: "", preset: true, sources: [], task: "", entry: "" }));
     $("category-list").lastElementChild.querySelector("input").focus();
   });
   $("category-reset").addEventListener("click", () => { $("category-list").innerHTML = state.worklist.default_categories.map(categoryRow).join(""); });

@@ -49,7 +49,7 @@ def get_one(opportunity_id: str):
 
 @router.put("/{opportunity_id}")
 def replace(opportunity_id: str, body: Opportunity):
-    """Auswertung erneuern. Erledigt-Haken und Notizen bleiben erhalten."""
+    """Auswertung erneuern. Status und Notizen bleiben erhalten."""
     _found(store.replace(opportunity_id, *_split(body)))
     return {"id": opportunity_id}
 
