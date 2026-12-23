@@ -7,7 +7,7 @@ image:
     repository: docker.io/schiggyldk/probe-arc-app
   extractor:
     repository: docker.io/schiggyldk/probe-arc-extractor
-  tag: sha-532fe5c
+  tag: sha-b928227
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 # Verbindung zur KI (OpenAI-kompatibel, z. B. Ollama oder vLLM im Cluster).
