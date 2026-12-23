@@ -59,6 +59,13 @@ export const api = {
   mergeQuestions: (name, part, questions) => post("api/questions/merge", { name, part, questions }),
   overview: (name, verdict, points, passages) => post("api/overview", { name, verdict, points, passages }),
 
+  // Chat mit den Unterlagen
+  getChatPrompt: () => request("api/chat/prompt"),
+  saveChatPrompt: (text) => put("api/chat/prompt", { text }),
+  chatIndex: (passages) => post("api/chat/index", { passages }),
+  chatSearch: (data) => post("api/chat/search", data),
+  chatAnswer: (data) => post("api/chat/answer", data),
+
   // Frühere Legal-Kommentare
   getLegal: () => request("api/legal"),
   saveLegalPrompt: (text) => put("api/legal/prompt", { text }),

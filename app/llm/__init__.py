@@ -7,6 +7,9 @@
   findings        ungünstige Ziffern prüfen
   legal           Einwände aus alten Kommentaren lesen, Einsprüche vorhersagen
   questions       Bieterfragen formulieren
+  embeddings      Vektoren für die Suche im Chat berechnen
+  reranker        Treffer der Suche im Chat neu sortieren
+  chat            Fragen zu den Unterlagen aus gefundenen Textstellen beantworten
   overview        worum es geht, mit Titel, Auftraggeber, Frist und Volumen
   report          Angaben für den Management-Bericht sammeln und verdichten
 """

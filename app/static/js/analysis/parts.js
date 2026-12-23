@@ -12,7 +12,7 @@ const MAX_POINT_CHARS = 6000;   // so viele Zeichen frühere Einwände gehen je 
 // questions, findings und predictions bleiben null, wenn es sie nicht gibt oder sie nicht erstellt werden konnten
 const emptyResult = () => ({ summary: [], interpretation: [], questions: null, findings: null, reviewFailed: false, predictions: null, predictFailed: false, error: null });
 
-export const newPart = (part) => ({ id: part.id, name: part.name, passages: [], ...emptyResult(), state: "wartet" });
+export const newPart = (part) => ({ id: part.id, name: part.name, description: part.description, passages: [], ...emptyResult(), state: "wartet" });
 
 /** Zusammenfassung und Deutung erstellen, lange Teile in Portionen. */
 export async function writeDocument(t, out, part) {

@@ -1,4 +1,5 @@
-"""Standardtexte, die in der Oberfläche änderbar sind: Kriterien, RFx-Anatomie, Legal-Prompt und Bestandteile des Berichts."""
+"""Standardtexte, die in der Oberfläche änderbar sind: Kriterien, RFx-Anatomie, Legal-Prompt, Bestandteile des Berichts
+und System-Prompt des Chats."""
 
 # Merkmale für die Einstufung (geändert: data/criteria.txt)
 CRITERIA = (
@@ -107,3 +108,12 @@ REPORT_SECTIONS = {
                           "Auftragnehmer nicht akzeptabel? Die gefährlichsten zuerst, mit kurzer Begründung. Stichwort ist die Ziffer."),
     },
 }
+
+# System-Prompt für den Chat mit den Unterlagen (geändert: data/chat_prompt.txt)
+CHAT_PROMPT = (
+    "Du beantwortest Fragen zu einer Ausschreibung auf Deutsch, für jemanden, der ein Angebot vorbereitet.\n"
+    "- Antworte kurz und direkt, das Wichtigste zuerst.\n"
+    "- Übernimm Zahlen, Fristen, Beträge und Ziffern genau.\n"
+    "- Nutze kein eigenes Wissen und stelle keine Vermutungen an.\n"
+    "- Nenne Widersprüche zwischen den Textstellen. Ist nur ein Teil der Frage beantwortet, sage, was offen bleibt."
+)

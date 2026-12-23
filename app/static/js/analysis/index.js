@@ -1,8 +1,9 @@
-// Auswertung einer Ausschreibung: Text auslesen -> einstufen -> Absätze zuordnen -> je Teil Dokument, Prüfung und
+// Auswertung einer Ausschreibung: Text auslesen -> für den Chat einbetten -> einstufen -> Absätze zuordnen -> je Teil Dokument, Prüfung und
 // Fragenkatalog -> Überblick -> Management-Bericht
 import { api } from "../api.js";
 import { state } from "../state.js";
-import { attempt, enqueue, progress } from "./job.js";
+import { indexPassages } from "../embed.js";
+import { attempt, enqueue, progress, stopIfGone } from "./job.js";
 import { summarize } from "./overview.js";
 import { askQuestions, newPart, predict, review, writeDocument } from "./parts.js";
 import { analyzeReport } from "./report.js";
@@ -29,9 +30,11 @@ export function rewritePart(t, id) {
 }
 
 async function run(t) {
-  Object.assign(t, { result: null, overview: null, analysis: null, parts: [], passages: [], error: null, warnings: [...t.skipped], rejected: 0 });
+  Object.assign(t, { result: null, overview: null, analysis: null, parts: [], passages: [], error: null, warnings: [...t.skipped], rejected: 0, readable: false, indexed: false });
   const packets = await readDocuments(t);
   if (!packets.length) throw new Error("Aus keinem Dokument konnte Text gelesen werden.");
+  await indexDocuments(t);
+  t.readable = true;   // ab hier sind Fragen im Chat möglich, auch während die Auswertung läuft
   await classify(t, packets);
   await analyzeParts(t, packets);
   progress(t, "Zusammenfassen");
@@ -58,6 +61,17 @@ async function readDocuments(t) {
     }
   }
   return packets;
+}
+
+/** Für den Chat einbetten. Fällt das Embedding-Modell aus, läuft die Auswertung weiter, der Chat sucht dann nur nach Wörtern. */
+async function indexDocuments(t) {
+  try {
+    await indexPassages(t.passages, (text) => progress(t, text));
+    t.indexed = true;
+  } catch (err) {
+    stopIfGone(t);
+    t.warnings.push(`Chat: Die Unterlagen konnten nicht eingebettet werden (${err.message}). Die Suche läuft dann nur über Wörter (BM25).`);
+  }
 }
 
 /** Einstufung RFI oder RFP. */

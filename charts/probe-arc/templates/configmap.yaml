@@ -19,6 +19,15 @@ data:
   LLM_CHUNK_CHARS: {{ .Values.llm.chunkChars | quote }}
   LLM_JSON_MODE: {{ .Values.llm.jsonMode | quote }}
   LLM_VERIFY_SSL: {{ .Values.llm.verifySsl | quote }}
+  EMBED_MODEL: {{ .Values.embedding.model | quote }}
+  EMBED_BASE_URL: {{ .Values.embedding.baseUrl | quote }}
+  RERANK_MODEL: {{ .Values.reranker.model | quote }}
+  {{- if .Values.reranker.deploy }}
+  RERANK_BASE_URL: "http://{{ include "probe-arc.fullname" . }}-reranker:8080/v1"
+  {{- else }}
+  RERANK_BASE_URL: {{ .Values.reranker.baseUrl | quote }}
+  {{- end }}
+  STEERING_FILE: /etc/probe-arc/steering.toml
   {{- with .Values.langfuse.baseUrl }}
   LANGFUSE_BASE_URL: {{ . | quote }}
   {{- end }}

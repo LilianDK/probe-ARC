@@ -1,3 +1,12 @@
+## 0.5.0 (23.12.2026)
+- Neuer Reiter „Chat“: Fragen zu den hochgeladenen Unterlagen stellen, jede Aussage verweist auf ihre Textstelle
+- Die Unterlagen werden beim Hochladen in überlappende Chunks geschnitten und eingebettet. Jeder Chunk kennt Dokument, Seite oder Abschnitt, Position und seinen Anteil an den Teilen der RFx-Anatomie
+- Die KI erkennt, zu welchen Teilen der Anatomie eine Frage gehört, und sucht zuerst dort: hybrid mit Embeddings und BM25, danach sortiert ein Reranker
+- Der System-Prompt des Chats ist sichtbar und in der Admin-Sicht änderbar
+- Neue [Steering-Datei](https://github.com/LilianDK/probe-ARC/blob/main/charts/probe-arc/steering.toml) für Chunk-Größe, Overlap, Gewichtung, Top x und Token-Grenzen
+- Vor dem Einsatz: Embedding-Modell bge-m3 auf dem KI-Server bereitstellen. Der Reranker läuft als neuer, dritter Dienst mit llama.cpp und lädt sein Modell beim Start von Hugging Face
+- Python-Pakete unverändert. Das Image des Rerankers ist nicht Teil der SBOM
+
 ## 0.4.1 (22.12.2026)
 - Zwei Sichten, umschaltbar oben rechts: Nicht-Admin (Standard) sieht Prompts und Kriterien, Admin kann sie auch ändern
 - Bekannte Schwäche: Der Wechsel geht ohne Passwort und ist kein Schutz. Für den Prototyp reicht das.
@@ -92,6 +101,10 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 - **J1 Zur Textstelle springen:** Als Bid-Management möchte ich von jeder Quelle direkt ins Original springen, damit ich Aussagen schnell prüfe. Fertig, wenn bei PDF die richtige Seite und bei anderen Dateien der Text mit markierter Stelle erscheint.
 - **J2 Dokumente herunterladen:** Als Bid-Management möchte ich alle Ergebnisse als Dateien, damit ich sie weitergeben und bearbeiten kann. Fertig, wenn ein ZIP mit einem Ordner je Teil und Word-Dateien für Auswertung, Fragenkatalog, kritische Prüfung und Legal-Vorhersage entsteht, dazu Überblick, Einstufung und Management-Bericht.
 
+- **J3 Unterlagen befragen:** Als Bid-Management möchte ich Fragen zu den Unterlagen stellen, damit ich nicht selbst suchen muss. Fertig, wenn die Antwort nur aus den Unterlagen kommt, jede Aussage ihre Quelle nennt, Rückfragen verstanden werden und fehlende Antworten als solche gemeldet werden.
+- **J4 Suche nachvollziehen:** Als Bid-Management möchte ich sehen, worauf eine Antwort beruht, damit ich sie einschätzen kann. Fertig, wenn erkannte Teile der Anatomie, Suchbegriffe, verwendete Chunks mit Metadaten und ausgefallene Suchstufen angezeigt werden und ich die Suche selbst auf einen Teil begrenzen kann.
+- **J5 System-Prompt des Chats:** Als Admin möchte ich den System-Prompt des Chats sehen und ändern, damit die Antworten zu unserer Arbeit passen. Fertig, wenn er ab der nächsten Frage gilt und sich zurücksetzen lässt.
+
 ## K. Oberfläche
 - **K1 Hell und dunkel:** Als Nutzer der Anwendung möchte ich zwischen hellem und dunklem Modus wechseln, damit ich angenehm lesen kann. Fertig, wenn die Wahl im Browser gemerkt wird und anfangs die Einstellung des Systems gilt.
 - **K2 Müllroboter:** Als Nutzer der Anwendung möchte ich den Müllroboter im Hintergrund ausschalten können, damit er mich nicht ablenkt. Fertig, wenn die Wahl im Browser gemerkt wird.
@@ -106,6 +119,7 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 - **L4 Einstellungen behalten:** Als Betrieb möchte ich Kriterien, Anatomie, Prompts, Legal-Einwände und Berichte dauerhaft speichern, damit sie einen Neustart überstehen. Fertig, wenn alles ohne Datenbank in einem Datenordner liegt.
 - **L5 Bereitstellen:** Als Betrieb möchte ich die Anwendung mit Docker Compose oder im Kubernetes-Cluster betreiben, damit sie in unsere Umgebung passt. Fertig, wenn Images bei jeder Code-Änderung auf main gebaut werden, Argo CD sie übernehmen kann und die Anwendung auch unter einem Unterpfad läuft.
 - **L6 KI-Aufrufe nachverfolgen:** Als Betrieb möchte ich KI-Aufrufe wahlweise in Langfuse aufzeichnen, damit ich Dauer und Fehler auswerten kann. Fertig, wenn es ohne Schlüssel ausgeschaltet ist und sich Prompts, Dokumenttexte und Antworten ausblenden lassen.
+- **L7 Suche im Chat steuern:** Als Betrieb möchte ich Chunk-Größe, Overlap, Gewichtung, Top x, Filter und Token-Grenzen in einer Datei einstellen, damit ich die Suche ohne neues Image anpassen kann. Fertig, wenn ungültige Werte gemeldet werden und die App trotzdem startet.
 
 
 ## Bewusst nicht enthalten

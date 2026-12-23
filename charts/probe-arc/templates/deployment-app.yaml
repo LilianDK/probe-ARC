@@ -19,6 +19,7 @@ spec:
       annotations:
         # Geänderte Werte -> neue Checksumme -> Pod startet neu
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/steering: {{ .Files.Get "steering.toml" | sha256sum }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -56,6 +57,9 @@ spec:
               mountPath: /data
             - name: tmp
               mountPath: /tmp
+            - name: steering
+              mountPath: /etc/probe-arc
+              readOnly: true
       volumes:
         - name: data
           {{- if .Values.persistence.enabled }}
@@ -66,6 +70,9 @@ spec:
           {{- end }}
         - name: tmp
           emptyDir: {}
+        - name: steering
+          configMap:
+            name: {{ include "probe-arc.fullname" . }}-steering
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

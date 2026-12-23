@@ -1,11 +1,14 @@
 """probe-ARC · Einstieg: Schnittstellen und Oberfläche zusammensetzen.
 
 Aufbau:
-  api/                 Schnittstellen: Einstellungen, Verarbeitung, Legal-Kommentare, Berichte
+  api/                 Schnittstellen: Einstellungen, Verarbeitung, Chat, Legal-Kommentare, Berichte
   llm/                 Aufgaben für das lokale Sprachmodell
   storage/             Dateien im Datenordner
   defaults.py          Standardtexte: Kriterien, Anatomie-Teile und Prompts
   passages.py          Text in Abschnitte teilen, Zitate am Original prüfen
+  steering.py          Stellschrauben für den Chat aus der Steering-Datei
+  chunks.py            Unterlagen für die Suche in überlappende Chunks schneiden
+  search.py            Chunks zu einer Frage suchen
   archive.py           Unterlagen aus ZIP-Archiven holen
   export.py, word.py   Ausgabedokumente als Word-Dateien in Ordnern (ZIP)
   report_html.py       Management-Bericht als HTML (Aussehen: templates/)
@@ -22,10 +25,13 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+import config
 import extractor_client
+import steering
 import tracing
-from api import legal, processing, reports, settings
+from api import chat, legal, processing, reports, settings
 from llm import client as llm_client
+from llm import embeddings, reranker
 from origin import is_foreign
 from storage.settings import remove_old_llm_settings
 
@@ -70,9 +76,17 @@ def healthz():
 @app.get("/api/health")
 async def health():
     return {"app": "ok", "version": app.version, "build": BUILD, "tracing": tracing.enabled(),
-            "extractor": await extractor_client.check(), **await llm_client.check()}
+            "extractor": await extractor_client.check(), **await llm_client.check(), "chat": await chat_status()}
 
 
-for module in (settings, processing, legal, reports):
+async def chat_status() -> dict:
+    """Modelle der Suche im Chat und Fehler in der Steering-Datei. "off" = nicht eingestellt."""
+    embedding = await llm_client.check_model(config.EMBED_BASE_URL, config.EMBED_MODEL, embeddings.headers()) if embeddings.enabled() else "off"
+    rerank = await llm_client.check_model(config.RERANK_BASE_URL, config.RERANK_MODEL, reranker.headers()) if reranker.enabled() else "off"
+    return {"embed_model": config.EMBED_MODEL, "embedding": embedding, "rerank_model": config.RERANK_MODEL, "reranker": rerank,
+            "steering_problems": steering.values.problems}
+
+
+for module in (settings, processing, chat, legal, reports):
     app.include_router(module.router)
 app.mount("/", StaticFiles(directory=ROOT / "static", html=True), name="static")   # zuletzt, fängt alle übrigen Pfade ab

@@ -155,6 +155,24 @@
       </div>
     </section>
 
+    <section class="acc-item" data-acc="chat">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="chat-box">
+        <span class="acc-caret">▸</span> Chat mit den Unterlagen <span id="chat-prompt-state" class="acc-meta label">Standard</span>
+      </button>
+      <div id="chat-box" class="acc-body" hidden>
+        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts zur Admin-Sicht wechseln.</p>
+        <p class="hint">Mit diesem System-Prompt beantwortet die KI Fragen im Reiter „Chat“. Quellenangaben, Antwortformat und die Regel, nur aus den Unterlagen zu antworten, ergänzt die App selbst. Änderungen gelten für alle Nutzer dieser Installation und ab der nächsten Frage.</p>
+        <textarea id="chat-prompt-text" data-prompt class="input mono prompt-text" rows="8" spellcheck="false" aria-label="System-Prompt für den Chat"></textarea>
+        <div id="chat-prompt-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="chat-prompt-reset" data-admin class="ghost" type="button">Auf Standard zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="chat-prompt-cancel" data-close class="ghost" type="button">Abbrechen</button>
+          <button id="chat-prompt-save" data-admin class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
     <section class="acc-item" data-acc="report">
       <button class="acc-head" type="button" aria-expanded="false" aria-controls="report-box">
         <span class="acc-caret">▸</span> Management-Bericht
@@ -220,11 +238,13 @@
     <button class="tab" type="button" role="tab" data-tab="verdict">Einstufung</button>
     <button class="tab" type="button" role="tab" data-tab="anatomy">Anatomie</button>
     <button class="tab" type="button" role="tab" data-tab="doc">Dokument</button>
+    <button class="tab" type="button" role="tab" data-tab="chat">Chat</button>
   </div>
   <div id="pane-overview" class="pane" role="tabpanel" hidden></div>
   <div id="pane-verdict" class="pane" role="tabpanel" hidden></div>
   <div id="pane-anatomy" class="pane" role="tabpanel" hidden></div>
   <div id="pane-doc" class="pane doc" role="tabpanel" hidden></div>
+  <div id="pane-chat" class="pane chat" role="tabpanel" hidden></div>
 </aside>
 </main>
 

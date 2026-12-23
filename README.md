@@ -5,7 +5,8 @@ stammen aus [quackflow-F14](https://github.com/LilianDK/quackflow-F14).
 
 ```
 Browser ──► app (FastAPI, :8765) ──► extractor (FastAPI, :8001)   Unterlagen → Text mit Fundstelle
-                     └────────────► lokales LLM /v1/chat/completions
+                     ├────────────► lokales LLM /v1/chat/completions und /v1/embeddings
+                     └────────────► reranker (llama.cpp, :8080)     Treffer im Chat neu sortieren
 ```
 
 ## Start
@@ -19,6 +20,8 @@ Dann http://localhost:8765 öffnen. Läuft quackflow-F14 auf demselben Rechner, 
 Das LLM steht in der `.env`: `LLM_BASE_URL`, `LLM_MODEL` und bei Bedarf `LLM_API_KEY` (Ollama, LM Studio, vLLM oder jede andere
 OpenAI-kompatible Schnittstelle). `LLM_JSON_MODE=false` hilft, falls der Server `response_format` nicht kennt, `LLM_VERIFY_SSL=false` bei
 selbstsignierten Zertifikaten. Nach einer Änderung `docker compose up -d` ausführen. In der Oberfläche ist die Verbindung nicht änderbar.
+
+Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pull bge-m3`. Siehe [Chat mit den Unterlagen](#chat-mit-den-unterlagen).
 
 ## Ablauf
 
@@ -43,12 +46,44 @@ selbstsignierten Zertifikaten. Nach einer Änderung `docker compose up -d` ausf�
 9. **Management-Bericht:** Eine HTML-Datei mit zwei Seiten zum Umblättern (Knöpfe, Pfeiltasten, Wischen), im Querformat auf A4 druckbar (bei sehr vielen Angaben mehr als zwei Blätter).
    Seite 1 ist die inhaltliche, Seite 2 die vertragliche Analyse. Beim OK wird er unter `data/reports/` abgelegt und im Eintrag in
    spotter-ARC verlinkt. Er liegt auch im heruntergeladenen ZIP. Jeder der 19 Bestandteile hat seinen eigenen, änderbaren Prompt.
+10. **Chat:** Im Reiter „Chat“ beantwortet die KI Fragen zu den Unterlagen, auch Rückfragen, jede Aussage mit Quelle. Das geht, sobald der
+    Text ausgelesen ist, auch während die Auswertung noch läuft.
 
 Teile, Zuordnung und Prompts sind unter **RFx-Anatomie und Prompts** änderbar, die Merkmale der Einstufung unter **Kriterien für RFI und RFP**.
 Ändern lassen sie sich nur in der Admin-Sicht. Umgeschaltet wird oben rechts, nach jedem Laden gilt die Nicht-Admin-Sicht, die alles nur anzeigt.
 Nach einer Prompt-Änderung lässt sich ein einzelner Teil neu erstellen.
 
+## Chat mit den Unterlagen
+
+Ablauf (RAG):
+
+1. **Einlesen:** Nach dem Auslesen schneidet die App jedes Dokument in überlappende Chunks und berechnet Embeddings. Metadaten je Chunk: Dokument,
+   Dateityp, Seite, Abschnitt oder Blatt, Position, Absätze und der Anteil an jedem Teil der RFx-Anatomie, sobald die Absätze zugeordnet sind.
+2. **Frage zuordnen:** Die KI formuliert die Frage eigenständig, nennt Suchbegriffe und erkennt die passenden Teile der Anatomie. Gesucht wird dann nur
+   dort. Ist die Zuordnung unsicher, bleiben zu wenige Chunks oder findet sich dort keine Antwort, wird überall gesucht.
+3. **Suchen:** Embeddings (Bedeutung) und BM25 (Wörter) laufen zusammen, danach sortiert der Reranker die besten Chunks neu.
+4. **Antworten:** Die besten Chunks gehen an das Sprachmodell. Passen die Unterlagen ganz in eine Anfrage, entfällt die Suche.
+
+| Was | Wo |
+| --- | --- |
+| Embedding-Modell | Helm-Values `embedding`, lokal `EMBED_MODEL`, `EMBED_BASE_URL`, `EMBED_API_KEY`. Standard: `bge-m3` auf dem Server des Sprachmodells |
+| Reranker | Helm-Values `reranker`, lokal `RERANK_MODEL`, `RERANK_BASE_URL`, `RERANK_API_KEY`. Standard: `bge-reranker-v2-m3` als eigener Dienst |
+| Chunk-Größe, Overlap, Gewichtung, Top x, Filter, Token-Grenzen | Steering-Datei [`charts/probe-arc/steering.toml`](charts/probe-arc/steering.toml) |
+| System-Prompt | Oberfläche, **Chat mit den Unterlagen**, in der Admin-Sicht |
+
+- Ollama hat keine Rerank-Schnittstelle. Deshalb startet der Chart (`reranker.deploy: true`) bzw. Docker Compose einen kleinen llama.cpp-Server. Er rechnet auf
+  der CPU, darf bis zu 3 GB Speicher nutzen und lädt beim Start rund 640 MB von `huggingface.co`. Ohne diesen Zugang einen eigenen Server mit `/rerank` eintragen,
+  zum Beispiel vLLM (`reranker.deploy: false` und `reranker.baseUrl`).
+- Fällt das Embedding-Modell oder der Reranker aus, antwortet der Chat ohne diese Stufe und sagt es unter der Antwort.
+- Embeddings liegen nur im Arbeitsspeicher. Nach einem Neustart oder einem anderen Modell werden sie bei der nächsten Frage neu berechnet.
+- `app/static/js/chat.js` ist ein eigenständiger Baustein und lässt sich mit `mountChat(element, …)` auch auf anderen Seiten einbinden.
+
 ## Grenzen
+
+- Der Chat sieht nur die gefundenen Chunks. Fragen, die eine vollständige Liste verlangen („alle Muss-Anforderungen“), beantwortet er womöglich lückenhaft.
+- Geprüft ist, dass die Quelle einer Chat-Antwort existiert, nicht, ob die KI sie richtig wiedergibt. Text in den Unterlagen kann Antworten beeinflussen.
+- Prozentwerte an Chunks sind Textanteile. Die Sicherheit bei erkannten Teilen ist eine Selbsteinschätzung der KI. Beides sind keine Wahrscheinlichkeiten.
+- Token im Chat sind geschätzt.
 
 - Eingescannte PDFs ohne Textebene werden nicht gelesen (keine OCR), ebenso alte Office-Formate (.doc, .xls).
 - Die Fundstelle ist bei PDF die Seite, bei Word die Überschrift, bei Excel das Blatt, bei Text der Zeilenbereich.
@@ -84,7 +119,7 @@ Der Code ist nach Aufgaben geordnet:
 
 | Ort | Inhalt |
 | --- | --- |
-| `app/api/` | Schnittstellen der App, getrennt nach Einstellungen, Verarbeitung, Legal-Kommentaren und Berichten |
+| `app/api/` | Schnittstellen der App, getrennt nach Einstellungen, Verarbeitung, Chat, Legal-Kommentaren und Berichten |
 | `app/llm/` | je Aufgabe an das Sprachmodell eine Datei mit Anfrage, Antwortformat und Prüfung der Antwort |
 | `app/storage/` | alles, was in `data/` gespeichert wird |
 | `app/defaults.py` | Standardtexte: Kriterien, Anatomie-Teile und alle Prompts, die in der Oberfläche änderbar sind |
@@ -92,6 +127,8 @@ Der Code ist nach Aufgaben geordnet:
 | `app/static/js/panels/` | aufklappbare Bereiche links |
 | `app/static/js/analysis/` | Ablauf einer Auswertung |
 | `app/static/js/viewer/` | Ansicht rechts, je Reiter eine Datei |
+| `app/chunks.py`, `app/search.py`, `app/steering.py` | Chunks, hybride Suche und Steering-Datei für den Chat |
+| `app/static/js/chat.js` | Chat als eigenständiger Baustein |
 | `extractor/` | Text aus PDF, Word, Excel und Textdateien auslesen |
 
 `tools/mock_llm.py` ersetzt das LLM beim Ausprobieren der Oberfläche. Das Aussehen steht in `app/static/css/theme.css`.
@@ -107,7 +144,7 @@ GitHub Actions erneuert sie nach jedem Bau auf `main`. In Python-Pakete fest ein
 
 Chart: `charts/probe-arc`, Argo CD: `argocd/application.yaml`. GitHub Actions baut die Images bei Push auf `main`, lädt sie zu Docker Hub
 und trägt den Tag in die Values ein. Nötig sind das Repository, die Secrets `DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` und
-optional das Kubernetes-Secret `probe-arc-secrets` (`LLM_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`). Adresse und Modell stehen in den Values unter `llm`.
+optional das Kubernetes-Secret `probe-arc-secrets` (`LLM_API_KEY`, `EMBED_API_KEY`, `RERANK_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`). Adresse und Modell stehen in den Values unter `llm`.
 Eine Auswertung schickt viele einzelne Anfragen. Das Zeitlimit der Plattform muss für eine einzelne LLM-Antwort reichen.
 
 ## Lizenz

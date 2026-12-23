@@ -28,6 +28,13 @@ services:
       LLM_CHUNK_CHARS: ${LLM_CHUNK_CHARS:-12000}
       LLM_JSON_MODE: ${LLM_JSON_MODE:-true}
       LLM_VERIFY_SSL: ${LLM_VERIFY_SSL:-true}
+      EMBED_MODEL: ${EMBED_MODEL-bge-m3}
+      EMBED_BASE_URL: ${EMBED_BASE_URL:-}
+      EMBED_API_KEY: ${EMBED_API_KEY:-}
+      RERANK_MODEL: ${RERANK_MODEL-bge-reranker-v2-m3}
+      RERANK_BASE_URL: ${RERANK_BASE_URL-http://reranker:8080/v1}
+      RERANK_API_KEY: ${RERANK_API_KEY:-}
+      STEERING_FILE: /etc/probe-arc/steering.toml
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-http://host.docker.internal:3000}
@@ -37,10 +44,23 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./data:/data
+      - ./charts/probe-arc:/etc/probe-arc:ro   # steering.toml: Stellschrauben für den Chat
+
+  # Reranker für den Chat (Ollama hat keine Rerank-Schnittstelle). Lädt beim ersten Start rund 640 MB von Hugging Face.
+  reranker:
+    image: ghcr.io/ggml-org/llama.cpp:server-b13642
+    restart: unless-stopped
+    command: [--hf-repo, gpustack/bge-reranker-v2-m3-GGUF, --hf-file, bge-reranker-v2-m3-Q8_0.gguf, --alias, bge-reranker-v2-m3,
+              --reranking, --ctx-size, "8192", --batch-size, "8192", --ubatch-size, "8192", --parallel, "1", --host, 0.0.0.0, --port, "8080"]
+    environment:
+      LLAMA_CACHE: /models
+    volumes:
+      - reranker:/models
 
   # Optional: lokales Sprachmodell direkt mitstarten
   #   docker compose --profile ollama up -d
   #   docker compose exec ollama ollama pull gemma4
+  #   docker compose exec ollama ollama pull bge-m3
   # Danach in der .env LLM_BASE_URL=http://ollama:11434/v1 setzen und neu starten.
   ollama:
     image: ollama/ollama:0.40.24
@@ -60,4 +80,5 @@ services:
     #           capabilities: [gpu]
 
 volumes:
+  reranker:
   ollama:
