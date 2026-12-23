@@ -9,6 +9,7 @@ Aufbau:
   steering.py          Stellschrauben für den Chat aus der Steering-Datei
   chunks.py            Unterlagen für die Suche in überlappende Chunks schneiden
   search.py            Chunks zu einer Frage suchen
+  catalog.py           Fragenkatalog aus Excel, CSV oder Text lesen
   archive.py           Unterlagen aus ZIP-Archiven holen
   export.py, word.py   Ausgabedokumente als Word-Dateien in Ordnern (ZIP)
   worklist_xlsx.py     Arbeitsliste eines Opportunity Files als Excel-Datei

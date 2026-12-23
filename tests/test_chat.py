@@ -257,3 +257,13 @@ def test_cut_off_answer_is_reported(monkeypatch):
     with pytest.raises(ValueError, match="JSON"):
         asyncio.run(llm_client.ask("t", "s", "u", {}))
     assert "max_tokens" not in sent[1]
+
+
+def test_reference_leaves_room_for_the_tender(monkeypatch):
+    sizes = []
+    for half in (False, True):
+        fake(monkeypatch, plan("Verfahren"))
+        numbers = client.post("/api/chat/search", json=ask("Welche Angaben zum Verfahren?", half=half)).json()["numbers"]
+        sizes.append(sum(len(p["text"]) for p in TENDER if p["number"] in numbers))
+    limit = steering.values.chars(steering.values.context_tokens)
+    assert limit / 2 < sizes[0] <= limit and 0 < sizes[1] <= limit / 2

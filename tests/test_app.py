@@ -16,7 +16,7 @@ import httpx
 import pytest
 from docx import Document
 from fastapi.testclient import TestClient
-from openpyxl import load_workbook
+from openpyxl import Workbook, load_workbook
 
 import config
 import defaults
@@ -497,3 +497,87 @@ def test_foreign_links_can_still_open_pages():
 def test_json_without_content_type_is_rejected():
     r = client.post("/api/reports", content=b'{"title": "Fremd"}')
     assert r.status_code == 422
+
+
+# ---------- Fragenkatalog ----------
+def workbook(*sheets):
+    book = Workbook()
+    book.remove(book.active)
+    for i, rows in enumerate(sheets):
+        sheet = book.create_sheet(f"Blatt {i}")
+        for row in rows:
+            sheet.append(row)
+    out = io.BytesIO()
+    book.save(out)
+    return out.getvalue()
+
+
+def read_questions(name, data):
+    r = client.post("/api/catalog/read", files={"file": (name, data)})
+    return [(q["topic"], q["question"]) for q in r.json()["questions"]] if r.status_code == 200 else r.status_code
+
+
+def test_catalog_is_read_from_excel_with_topics():
+    data = workbook([["Hinweise zum Ausfüllen dieser Datei"]],
+                    [["Katalog 2026"], [], ["Nr.", "Thema", "Frage"], [1, "Vertrag", "Welche  Haftung?"], [2, None, "Laufzeit?"], [3, "Team", "Welche Rollen?"],
+                     [4, "Team", "welche rollen?"], [5, "Team", "x" * 1501]])
+    assert read_questions("k.xlsx", data) == [("Vertrag", "Welche Haftung?"), ("Vertrag", "Laufzeit?"), ("Team", "Welche Rollen?")]
+    r = client.post("/api/catalog/read", files={"file": ("k.xlsx", data)}).json()
+    assert r["notes"] == ["1 doppelt", "1 länger als 1500 Zeichen"]
+    assert [q["id"] for q in client.get("/api/catalog").json()] == ["platzhalter-referenz"]   # Lesen speichert nichts
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Thema;Frage\nVertrag;Gibt es Pönalen, und wenn ja, welche?", [("Vertrag", "Gibt es Pönalen, und wenn ja, welche?")]),
+    ('Frage,Thema\n"Pönalen, Haftung?",Vertrag', [("Vertrag", "Pönalen, Haftung?")]),
+    ("Frage\nGibt es Pönalen, und welche?\n", [("", "Gibt es Pönalen, und welche?")]),
+    ("Gibt es Pönalen, und welche?\n\nWann ist Abgabe?", [("", "Gibt es Pönalen, und welche?"), ("", "Wann ist Abgabe?")]),
+    ("1;Wann ist die Abgabe?\n2;Wer ist Auftraggeber?", [("", "Wann ist die Abgabe?"), ("", "Wer ist Auftraggeber?")]),
+])
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "cp1252"])
+def test_catalog_is_read_from_csv(text, expected, encoding):
+    assert read_questions("k.csv", text.encode(encoding)) == expected
+
+
+def test_unreadable_catalogs_are_reported():
+    assert [read_questions(*x) for x in (("k.docx", b"x"), ("k.xlsx", b"x"), ("k.csv", b" \n"), ("k.xlsx", workbook([])))] == [422] * 4
+
+
+def test_catalog_answers_keep_manual_text():
+    questions = [{"id": "q1", "topic": "Vertrag", "question": "Welche Haftung?"}, {"id": "q2", "topic": "", "question": "Laufzeit?"}]
+    saved = client.put("/api/catalog", json=questions).json()
+    assert [{k: q[k] for k in questions[0]} for q in saved] == questions
+    assert client.put("/api/catalog", json=[questions[0], {**questions[0], "id": "q3"}]).status_code == 400
+    assert client.put("/api/catalog", json=[{**questions[0], "question": " "}]).status_code == 422
+    path = "/api/opportunities/" + client.post("/api/opportunities", json=report_body()).json()["id"]
+    assert client.get(path).json()["answers"] == {}
+
+    def put(**value):
+        return client.put(path + "/answers", json={"field": "q1", "topic": "Vertrag", "question": "Welche Haftung?", **value}).json().get("q1")
+    assert put(text="1 Mio.", sources=[4]) == {"text": "1 Mio.", "sources": [4], "edited": False, "topic": "Vertrag", "question": "Welche Haftung?",
+                                                  "references": [], "reference_key": ""}
+    by_hand = put(text="2 Mio.", edited=True)
+    assert by_hand["text"] == "2 Mio." and put(text="1 Mio.", sources=[4]) == by_hand
+    client.put(path, json=report_body())
+    file = client.get(path).json()
+    assert file["answers"] == {"q1": by_hand} and file["cover"] == {}
+    assert put(text="", edited=True) is None
+    client.delete(path)
+    assert client.put(path + "/answers", json={"field": "q1", "question": "Welche Haftung?"}).status_code == 404
+    client.put("/api/catalog", json=[])
+
+
+def test_reference_text_belongs_to_its_question_only():
+    question = {"id": "q1", "question": "Passt unsere Haftung?", "needs_reference": True}
+
+    def save(**extra):
+        return client.put("/api/catalog", json=[{**question, **extra}])
+    assert save().json()[0]["reference_key"] == "" and client.get("/api/catalog/q1/reference").status_code == 404   # Text fehlt noch
+    first = save(reference="Haftung bis 1 Mio.\n\nLaufzeit zwei Jahre.").json()[0]["reference_key"]
+    assert [(p["number"], p["document"], p["text"]) for p in client.get("/api/catalog/q1/reference").json()] == [
+        (1, "Referenzdokument", "Haftung bis 1 Mio."), (2, "Referenzdokument", "Laufzeit zwei Jahre.")]
+    assert first and save(reference="Haftung bis 2 Mio.").json()[0]["reference_key"] not in ("", first)
+    assert save(reference="x" * 500_001).status_code == 422
+    assert save(needs_reference=False, reference="Haftung").json()[0]["reference_key"] == ""
+    assert client.get("/api/catalog/q1/reference").status_code == 404
+    client.put("/api/catalog", json=[])

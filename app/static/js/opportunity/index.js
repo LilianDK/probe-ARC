@@ -4,7 +4,8 @@ import { api } from "../api.js";
 import { initTheme } from "../appearance.js";
 import { initMenu } from "../menu.js";
 import { mountChat } from "../chat.js";
-import { label, place } from "../viewer/html.js";
+import { hint, label, place } from "../viewer/html.js";
+import { initCatalog } from "./catalog.js";
 import { initCover } from "./cover.js";
 import { headHtml, sectionsHtml } from "./sections.js";
 import { loadProgress } from "./progress.js";
@@ -18,6 +19,18 @@ function openSide(name) {
   ["chat", "source"].forEach((x) => { $(`pane-${x}`).hidden = x !== name; });
 }
 
+/** Stelle des Referenzdokuments, das nur zu einer Frage des Fragenkatalogs gehört. */
+function showReference({ location, text }) {
+  openSide("source");
+  $("pane-source").innerHTML = `${label(`Referenzdokument, ${esc(location)}`)}<p class="source-text hit">${esc(text)}</p>${hint("Diese Stelle stammt nicht aus der Ausschreibung.")}`;
+  revealSide();
+}
+
+/** Auf schmalen Bildschirmen steht die Ansicht unter dem Inhalt. */
+function revealSide() {
+  if (getComputedStyle($("side")).position === "static") $("side").scrollIntoView({ block: "start" });
+}
+
 function showSource(t, number) {
   const found = t.passages[number - 1];
   if (!found) return;
@@ -26,8 +39,7 @@ function showSource(t, number) {
   $("pane-source").innerHTML = label(`[${number}] ${esc(place(found))}`) + near.map((p) => `<p class="source-text${p === found ? " hit" : ""}">${esc(p.text)}</p>`).join("");
   const hit = $("pane-source").querySelector(".hit");
   $("pane-source").scrollTop = hit.offsetTop - $("pane-source").offsetTop - 20;
-  // Auf schmalen Bildschirmen steht die Ansicht unter dem Inhalt
-  if (getComputedStyle($("side")).position === "static") $("side").scrollIntoView({ block: "start" });
+  revealSide();
 }
 
 async function start() {
@@ -38,9 +50,10 @@ async function start() {
   let file;
   let fields;
   let worklist;
+  let catalog;
   try {
     if (!id) throw new Error("In der Adresse fehlt die Kennung des Opportunity Files.");
-    [file, fields, worklist] = await Promise.all([api.getOpportunity(id), api.getCoverFields(), api.getWorklist()]);
+    [file, fields, worklist, catalog] = await Promise.all([api.getOpportunity(id), api.getCoverFields(), api.getWorklist(), api.getCatalog()]);
   } catch (err) {
     $("cover").innerHTML = `<h1>Opportunity File</h1><p>${errorHtml(err.message)}</p>`;
     return;
@@ -54,6 +67,7 @@ async function start() {
   loadProgress(id, file.progress);
   $("sections").innerHTML = sectionsHtml(t, file.titles, worklist.text);
   $("side").hidden = false;
+  initCatalog(id, t, catalog, file.answers, chatTender, showReference);
   initWorklist(id, t, file.titles, worklist, file);
   document.querySelector(".tabs").addEventListener("click", (e) => {
     const tab = e.target.closest("[data-side]");

@@ -45,6 +45,7 @@ def load(opportunity_id: str) -> dict | None:
         return None
     return {"id": opportunity_id, "saved_at": read_json(folder / "summary.json", {})["saved_at"],
             "data": read_json(folder / "data.json", {}), "progress": _progress(folder), "cover": read_json(folder / "cover.json", {}),
+            "answers": read_json(folder / "answers.json", {}),
             "categories": read_json(folder / "categories.json", {}), "checks": _checks(folder)}
 
 
@@ -126,20 +127,28 @@ def edit_check(opportunity_id: str, item: dict) -> dict | None:
 
 
 def set_cover(opportunity_id: str, value: dict) -> dict | None:
-    """Wert auf dem Deckblatt speichern und das ganze Deckblatt liefern. Von Hand Eingetragenes ersetzt nur eine neue Eingabe von Hand.
+    return _set_value(opportunity_id, "cover.json", value)
+
+
+def set_answer(opportunity_id: str, value: dict) -> dict | None:
+    return _set_value(opportunity_id, "answers.json", value)
+
+
+def _set_value(opportunity_id: str, file: str, value: dict) -> dict | None:
+    """Wert auf dem Deckblatt oder Antwort im Fragenkatalog speichern und alle Werte der Datei liefern. Von Hand Eingetragenes ersetzt nur eine neue Eingabe von Hand.
     Ein von Hand geleertes Feld ist wieder unbefüllt."""
     with _lock:
         folder = _folder(opportunity_id)
         if folder is None:
             return None
-        cover = read_json(folder / "cover.json", {})
+        values = read_json(folder / file, {})
         field = value.pop("field")
         if value["edited"] and not value["text"].strip():
-            cover.pop(field, None)
-        elif value["edited"] or not cover.get(field, {}).get("edited"):
-            cover[field] = value
-        write_json(folder / "cover.json", cover)
-        return cover
+            values.pop(field, None)
+        elif value["edited"] or not values.get(field, {}).get("edited"):
+            values[field] = value
+        write_json(folder / file, values)
+        return values
 
 
 def set_progress(opportunity_id: str, entry: dict) -> bool:

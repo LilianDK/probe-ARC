@@ -118,6 +118,14 @@ CHAT_PROMPT = (
     "- Nenne Widersprüche zwischen den Textstellen. Ist nur ein Teil der Frage beantwortet, sage, was offen bleibt."
 )
 
+# Fragenkatalog (geändert: data/question_catalog.json). Die Platzhalter-Frage zeigt, wie eine Frage mit Referenzdokument aussieht.
+# Ohne Text des Referenzdokuments wird sie nicht gestellt.
+CATALOG = [
+    {"id": "platzhalter-referenz", "topic": "Mit Referenzdokument",
+     "question": "Platzhalter: Hier die Frage eintragen, die mit dem Referenzdokument beantwortet werden soll.",
+     "needs_reference": True, "reference": ""},
+]
+
 # Name der Arbeitsliste im Opportunity File (geändert: data/worklist_name.txt)
 WORKLIST_NAME = "Arbeitsliste für das Angebot"
 # Stufen eines Eintrags in Prozent, daraus ergibt sich der Fortschritt der Kategorie. Farben: static/css/theme.css und worklist_xlsx.py

@@ -61,6 +61,11 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
     Der Status geht von 0 % (identifiziert) über 25 % (in Arbeit), 50 % (in QS) und 80 % (in Freigabe) bis 100 % (fertig), der Fortschritt einer Kategorie ist der
     Mittelwert ihrer Einträge. Wird eine Kategorie entfernt, bleibt Bearbeitetes in einer anderen sichtbar. Eigene Zeilen gehen in jeder Kategorie. Der
     Excel-Export enthält immer die ganze Liste. Name, Kategorien und wonach die KI je Kategorie sucht, ändert der Admin an derselben Stelle wie das Deckblatt.
+13. **Fragenkatalog:** Unter **Fragenkatalog** hinterlegt der Admin Fragen, die der Chat nach jeder Auswertung beantwortet. Hochladen lassen sich Excel (.xlsx), CSV und
+    Text mit einer Frage je Zeile. Die Spalte „Frage“ ist die Frage, „Thema“ gruppiert. Ohne Überschrift zählt die Spalte mit dem meisten Text. Die Antworten stehen mit
+    Quelle im Opportunity File. Von Hand geänderte bleiben stehen, auch wenn die Frage aus dem Katalog verschwindet. Ändert sich eine Frage, gilt ihre Antwort wieder als offen.
+    Eine Frage kann ein Referenzdokument haben, dessen Text der Admin dort einfügt. Die KI durchsucht ihn getrennt von der Ausschreibung und bekommt von beiden je
+    höchstens die Hälfte von `kontext` aus der Steering-Datei. Fehlt der Text, wird die Frage nicht gestellt.
 
 Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten Opportunity Files.
 
@@ -113,6 +118,8 @@ Ablauf (RAG):
 - Ein Opportunity File enthält Auswertung, Notizen und den ausgelesenen Text der Unterlagen im Klartext, nicht die Originaldateien. Es ist für alle Nutzer der
   Installation sichtbar und von ihnen änderbar und löschbar. Der Chatverlauf wird nicht gespeichert.
 - Auf dem Deckblatt ist geprüft, dass die Quelle existiert, nicht, ob die Antwort stimmt. Jedes Feld kostet bei der Auswertung bis zu drei zusätzliche KI-Anfragen, bei erweiterter Suche mehr.
+- Der Fragenkatalog hat höchstens 500 Fragen. Jede kostet so viele KI-Anfragen wie ein Feld des Deckblatts, mit Referenzdokument eine mehr. Texte der Referenzdokumente liegen
+  im Klartext in `data/question_catalog.json` und sind für alle Nutzer der Installation sichtbar.
 - Neu auswerten geht nur, solange die Ausschreibung in der Liste der Hauptseite steht. Nach dem Neuladen die Unterlagen erneut hochladen, das ergibt ein neues Opportunity File.
 - Nach einer neuen Auswertung können Einträge anders lauten. Ihr Status und ihre Notizen stehen dann weiter in der Arbeitsliste, mit dem Vermerk „frühere Auswertung“.
 - Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.

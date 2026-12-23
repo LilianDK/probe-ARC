@@ -49,6 +49,12 @@ export const api = {
   saveWorklist: (text, categories) => put("api/worklist", { text, categories }),
   saveCoverFields: (fields) => put("api/cover", fields),
 
+  // Fragenkatalog
+  getCatalog: () => request("api/catalog"),
+  saveCatalog: (questions) => put("api/catalog", questions),
+  getReference: (id) => request(`api/catalog/${encodeURIComponent(id)}/reference`),
+  readCatalog: (file) => upload("api/catalog/read", file),
+
   // Unterlagen
   unzip: (file) => upload("api/unzip", file),
   extract: (file) => upload("api/extract", file),
@@ -97,6 +103,7 @@ export const api = {
   saveOpportunity: (id, data) => put(`api/opportunities/${encodeURIComponent(id)}`, data),
   getCover: (id) => request(`api/opportunities/${encodeURIComponent(id)}/cover`),
   saveCover: (id, value) => put(`api/opportunities/${encodeURIComponent(id)}/cover`, value),
+  saveAnswer: (id, value) => put(`api/opportunities/${encodeURIComponent(id)}/answers`, value),
   saveCategory: (id, category, selected) => put(`api/opportunities/${encodeURIComponent(id)}/categories`, { id: category, selected }),
   findChecks: (name, categories, passages) => post("api/checks/find", { name, categories, passages }),
   describeChecks: (name, document, categories) => post("api/checks/describe", { name, document, categories }),

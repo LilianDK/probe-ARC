@@ -2,7 +2,7 @@
 from fastapi import APIRouter, HTTPException, Response
 
 from defaults import REPORT_SECTIONS
-from models import CategoryChoice, CheckItem, CheckResult, CoverValue, Opportunity, Progress, WorklistExport
+from models import CatalogAnswer, CategoryChoice, CheckItem, CheckResult, CoverValue, Opportunity, Progress, WorklistExport
 from storage import opportunities as store
 from worklist_xlsx import build
 
@@ -86,6 +86,12 @@ def get_cover(opportunity_id: str):
 def put_cover(opportunity_id: str, body: CoverValue):
     """Einen Wert auf dem Deckblatt speichern. Befüllte Werte überschreiben nichts, was von Hand eingetragen ist."""
     return _exists(store.set_cover(opportunity_id, body.model_dump()))
+
+
+@router.put("/{opportunity_id}/answers")
+def put_answer(opportunity_id: str, body: CatalogAnswer):
+    """Antwort auf eine Frage des Katalogs speichern. Antworten der KI überschreiben nichts, was von Hand eingetragen ist."""
+    return _exists(store.set_answer(opportunity_id, body.model_dump()))
 
 
 @router.delete("/{opportunity_id}")

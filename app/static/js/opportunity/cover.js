@@ -8,8 +8,8 @@ import { hint, refs } from "../viewer/html.js";
 const NO_FIELDS = "Noch keine Felder angelegt. Der Admin legt sie auf der Hauptseite unter „Opportunity File“ an, jeweils mit einer Frage an die Unterlagen.";
 
 /** Herkunft eines Werts. */
-function origin(t, value) {
-  if (!value) return '<span class="hint">noch nicht ausgefüllt</span>';
+export function origin(t, value, empty = "noch nicht ausgefüllt") {
+  if (!value) return `<span class="hint">${empty}</span>`;
   if (value.edited) return '<span class="hint">von Hand eingetragen</span>';
   return value.text ? refs(t, value) : '<span class="hint">in den Unterlagen nicht gefunden</span>';
 }

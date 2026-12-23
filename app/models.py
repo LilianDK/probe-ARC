@@ -170,6 +170,7 @@ class ChatRequest(BaseModel):
     passages: list[ChatPassage] = Field(min_length=1)
     parts: list[ChatPart] = []     # Teile, denen die Frage zugeordnet werden kann, leer = nicht zuordnen
     only: str = Field("", max_length=60)   # von Hand gewählt: nur in diesem Teil suchen
+    half: bool = False             # nur halb so viel Text liefern, wenn noch Text aus einem Referenzdokument dazukommt
 
     @field_validator("question")
     @classmethod
@@ -428,6 +429,47 @@ class CoverValue(BaseModel):
     text: str = Field("", max_length=5000)
     sources: list[int] = []
     edited: bool = False   # von Hand eingetragen, wird beim Befüllen nicht überschrieben
+
+
+MAX_REFERENCE = 500_000
+
+
+class CatalogQuestion(BaseModel):
+    """Frage aus dem Fragenkatalog des Admins. Der Chat beantwortet sie zu jeder Ausschreibung."""
+    id: str = Field(min_length=1, max_length=60)
+    topic: str = Field("", max_length=100)
+    question: str = Field(max_length=1500)
+    needs_reference: bool = False   # zusätzlich zu den Unterlagen das Referenzdokument heranziehen
+    reference: str = ""             # dessen Text, leer = fehlt noch, dann wird die Frage nicht gestellt
+
+    @field_validator("question")
+    @classmethod
+    def question_not_blank(cls, v: str) -> str:
+        return not_blank(v, "Im Fragenkatalog darf keine Frage leer sein.")
+
+    @field_validator("reference")
+    @classmethod
+    def reference_not_too_long(cls, v: str) -> str:
+        if len(v) > MAX_REFERENCE:
+            raise ValueError(f"Ein Referenzdokument darf höchstens {MAX_REFERENCE:,} Zeichen haben.".replace(",", "."))
+        return v.strip()
+
+
+Catalog = Annotated[list[CatalogQuestion], Field(max_length=500)]
+
+
+class ReferencePlace(BaseModel):
+    """Verwendete Stelle des Referenzdokuments. Der Text liegt bei der Antwort, weil der Admin ihn später ändern kann."""
+    location: str = Field("", max_length=1000)
+    text: str = Field(max_length=5000)
+
+
+class CatalogAnswer(CoverValue):
+    """Antwort auf eine Frage des Katalogs, field ist ihre Kennung. Thema und Frage stehen dabei, weil sich der Katalog ändern kann."""
+    topic: str = Field("", max_length=100)
+    question: str = Field(max_length=1500)
+    references: list[ReferencePlace] = []           # sources zählt nur Stellen der Ausschreibung
+    reference_key: str = Field("", max_length=64)   # Stand des Referenzdokuments bei der Antwort
 
 
 class Progress(BaseModel):

@@ -36,6 +36,16 @@ a.brand-name { color: inherit; text-decoration: none; }
 .cover-field { display: flex; flex-direction: column; gap: var(--space-1); }
 .cover-field .hint { margin: 0; }
 
+/* ---------- Fragenkatalog ---------- */
+.qa { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-1) var(--space-4); padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--line); break-inside: avoid; }
+.qa[hidden] { display: none; }
+.qa label { grid-row: span 2; overflow-wrap: anywhere; }
+.qa textarea { resize: none; field-sizing: content; }
+.qa .hint { margin: 0; }
+.qa .hint + .hint { display: block; }
+.qa-group { margin-top: var(--space-4); }
+.qa-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+
 /* ---------- Arbeitsliste ---------- */
 [data-status="0"] { --stage: var(--status-0); }
 [data-status="25"] { --stage: var(--status-25); }
@@ -109,7 +119,8 @@ a.brand-name { color: inherit; text-decoration: none; }
 
 @media (max-width: 640px) {
   .worklist { min-width: 640px; }
-  .op .task { grid-template-columns: minmax(0, 1fr); }
+  .op .task, .qa { grid-template-columns: minmax(0, 1fr); }
+  .qa label { grid-row: auto; }
   .stack { width: 60px; }
   .op .group > summary, .op h2 { flex-wrap: wrap; }
 }
@@ -120,6 +131,6 @@ a.brand-name { color: inherit; text-decoration: none; }
   .panel { margin-bottom: var(--space-4); padding: 0; border: 0; box-shadow: none; backdrop-filter: none; }
   .task, .evidence { break-inside: avoid; }
   .cover { break-after: page; }
-  .cover button, .cover .msg, .worklist-tools, .more, .scan, .group-foot, .add-entry, [data-delete] { display: none; }
+  .cover button, .cover .msg, .qa-tools .check, #catalog .part-tools, #catalog-msg, .worklist-tools, .more, .scan, .group-foot, .add-entry, [data-delete] { display: none; }
   .input { background: none; }
 }

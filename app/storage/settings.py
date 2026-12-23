@@ -10,6 +10,7 @@ CHAT_PROMPT_FILE = DATA / "chat_prompt.txt"
 COVER_FILE = DATA / "cover_fields.json"
 WORKLIST_FILE = DATA / "worklist_name.txt"
 CATEGORIES_FILE = DATA / "worklist_categories.json"
+CATALOG_FILE = DATA / "question_catalog.json"
 OLD_LLM_FILE = DATA / "llm.json"
 
 
@@ -88,6 +89,15 @@ def save_categories(categories: list[dict] | None) -> None:
         CATEGORIES_FILE.unlink(missing_ok=True)
     else:
         write_json(CATEGORIES_FILE, categories)
+
+
+# ---------- Fragenkatalog ----------
+def load_catalog() -> list[dict]:
+    return read_json(CATALOG_FILE, defaults.CATALOG)
+
+
+def save_catalog(questions: list[dict]) -> None:
+    write_json(CATALOG_FILE, questions)
 
 
 # ---------- Management-Bericht ----------

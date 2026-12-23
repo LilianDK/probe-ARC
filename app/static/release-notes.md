@@ -1,3 +1,10 @@
+## 0.8.0 (23.12.2026)
+- Neu: Fragenkatalog. Der Admin lädt ihn als Excel, CSV oder Text hoch oder trägt die Fragen von Hand ein, auf Wunsch nach Themen gruppiert
+- Nach jeder Auswertung beantwortet der Chat die Fragen aus den Unterlagen. Die Antworten stehen mit Quelle im Opportunity File und sind von Hand änderbar. Die Auswertung dauert dadurch je Frage länger
+- Eine Frage kann ein Referenzdokument haben: Der Admin fügt dessen Text direkt bei der Frage ein. Quellen daraus heißen [R1] und sind von denen der Ausschreibung getrennt. In den Chat zur Ausschreibung kommt der Text nicht
+- Eine Platzhalter-Frage mit Referenzdokument ist schon angelegt. Solange der Text fehlt, wird sie nicht gestellt
+- Pakete unverändert
+
 ## 0.7.0 (23.12.2026)
 - Jedes Opportunity File beginnt mit einem Deckblatt: Der Admin legt die Felder an, je mit einer Frage. Der Chat füllt sie aus den Unterlagen, mit Quelle und von Hand änderbar. Zu Beginn gibt es keine Felder
 - Arbeitsliste nach Kategorien, von „Vertragliche Bedingungen“ bis „Sonstiges“, oder als Tabelle. Kategorien lassen sich je Ausschreibung hinzufügen und entfernen, ohne dass Bearbeitetes verloren geht. Name und Kategorien ändert der Admin

@@ -79,6 +79,7 @@ const SECTIONS = [
   ["auftrag", "Auftrag", briefing],
   ["termine", "Termine", dates],
   ["kriterien", "Bewertungskriterien", criteria],
+  ["fragenkatalog", "Fragenkatalog", () => '<div id="catalog"></div>'],   // Inhalt aus catalog.js
   ["arbeitsliste", null, () => '<div id="worklist"></div>', true],   // Name aus den Einstellungen, Inhalt aus worklist.js
   ["risiken", "Risiken", risks],
   ["vertrag", "Vertrag", contract],

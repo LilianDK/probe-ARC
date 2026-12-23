@@ -220,6 +220,32 @@
       </div>
     </section>
 
+    <section class="acc-item" data-acc="catalog">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="catalog-box">
+        <span class="acc-caret">▸</span> Fragenkatalog <span id="catalog-count" class="badge">0</span>
+      </button>
+      <div id="catalog-box" class="acc-body" hidden>
+        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts zur Admin-Sicht wechseln.</p>
+        <p class="hint">Die App stellt diese Fragen nach jeder Auswertung an die Unterlagen und trägt die Antworten mit Quelle ins Opportunity File ein. Dort lassen sie sich von Hand ändern. Der Katalog gilt für alle Ausschreibungen dieser Installation. Jede Frage verlängert die Auswertung.</p>
+        <p class="hint">Bei einer Frage mit Referenzdokument zieht die KI zusätzlich den Text heran, den Sie dort einfügen. Er gilt nur für diese Frage und kommt nicht in den Chat zur Ausschreibung.</p>
+        <div data-admin>
+          <div class="part-tools">
+            <button id="catalog-pick" class="secondary" type="button">Katalog hochladen</button>
+            <button id="catalog-clear" class="ghost" type="button">Liste leeren</button>
+          </div>
+          <input id="catalog-file" type="file" accept=".xlsx,.csv,.txt" hidden>
+          <p class="hint">Excel, CSV oder Text, eine Frage je Zeile. Die Spalte heißt „Frage“, eine Spalte „Thema“ gruppiert die Fragen. Neue Fragen kommen zur Liste dazu und gelten erst nach dem Speichern.</p>
+        </div>
+        <div id="catalog-msg" class="msg" role="status"></div>
+        <div id="catalog-list"></div>
+        <button id="catalog-add" data-admin class="secondary" type="button">Frage hinzufügen</button>
+        <div class="panel-foot">
+          <button id="catalog-cancel" data-close class="ghost" type="button">Abbrechen</button>
+          <button id="catalog-save" data-admin class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
     <section class="acc-item" data-acc="upload">
       <button class="acc-head" type="button" aria-expanded="true" aria-controls="upload-box">
         <span class="acc-caret">▸</span> Unterlagen hochladen

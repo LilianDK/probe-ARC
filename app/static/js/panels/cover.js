@@ -38,7 +38,7 @@ const readCategories = () => [...document.querySelectorAll("#category-list .cate
 });
 
 /** Knöpfe zum Verschieben und Entfernen in einer Liste. */
-function initList(list, row) {
+export function initList(list, row) {
   $(list).addEventListener("click", (e) => {
     const el = e.target.closest(row);
     if (e.target.closest("[data-remove]")) el.remove();
