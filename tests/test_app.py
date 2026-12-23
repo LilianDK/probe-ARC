@@ -16,6 +16,7 @@ import httpx
 import pytest
 from docx import Document
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 
 import config
 import main
@@ -182,7 +183,7 @@ def test_opportunity_file_is_kept_with_its_progress():
             "parts": [{"id": "vertrag", "name": "Vertrag", "summary": [{"text": "S", "sources": [4]}]}]}
     path = "/api/opportunities/" + client.post("/api/opportunities", json=body).json()["id"]
     assert client.get("/api/opportunities").json()[0]["title"] == "Titel <b>"
-    entry = {"section": "muss", "text": "Muss A", "done": True, "note": "Kim"}
+    entry = {"section": "muss", "text": "Muss A", "done": True, "note": "Kim", "category": "vertrag"}
     for done in (False, True):
         assert client.put(path + "/progress", json={**entry, "done": done}).status_code == 200
     # Eine neue Auswertung ersetzt die Angaben, nicht die Notizen
@@ -223,11 +224,29 @@ def test_cover_fields_are_created_by_the_admin_and_keep_manual_values():
     client.put("/api/cover", json=[])
 
 
-def test_worklist_can_be_renamed_and_reset():
-    assert client.put("/api/worklist", json={"text": " Bid  Plan "}).json()["text"] == "Bid Plan"
-    r = client.put("/api/worklist", json={"text": " "}).json()
-    assert r["text"] == r["default"]
-    assert client.put("/api/worklist", json={"text": "x" * 101}).status_code == 422
+def test_worklist_name_and_categories_can_be_changed_and_reset():
+    anatomy = [(p["id"], p["name"]) for p in client.get("/api/anatomy").json()]
+    default = client.get("/api/worklist").json()
+    assert [(c["id"], c["name"]) for c in default["categories"]] == anatomy
+    own = [{"id": "vertrag", "name": "Recht"}, {"id": "kat-1", "name": "Vertrieb"}]
+    r = client.put("/api/worklist", json={"text": " Bid  Plan ", "categories": own}).json()
+    assert r["text"] == "Bid Plan" and r["categories"] == own
+    assert client.put("/api/worklist", json={"categories": own + [{"id": "x", "name": "recht"}]}).status_code == 400
+    assert client.put("/api/worklist", json={"categories": [{"id": "x", "name": " "}]}).status_code == 422
+    assert client.put("/api/worklist", json={"text": " "}).json() == default
+
+
+def test_worklist_export_contains_no_formulas():
+    row = {"category": "Recht", "kind": "Muss", "text": "=HYPERLINK(\"http://x\")\x0b", "done": True, "note": "+1", "source": "a.pdf, Seite 9"}
+    r = client.post("/api/opportunities/worklist", json={"name": "Plan: A/B", "title": "=1+1", "rows": [row, {"text": "B"}]})
+    sheet = load_workbook(io.BytesIO(r.content)).active
+    rows = list(sheet.iter_rows(min_row=3))
+    assert [c.value for c in rows[0]] == ["Kategorie", "Art", "Eintrag", "Status", "Zuständig, Notiz", "Quelle"]
+    assert [c.value for c in rows[1]] == ["Recht", "Muss", '=HYPERLINK("http://x")', "erledigt", "+1", "a.pdf, Seite 9"]
+    assert rows[2][3].value == "offen" and sheet.auto_filter.ref == "A3:F5"
+    # Im Dateiformat selbst nachsehen: Formeln stünden dort als <f>
+    xml = zipfile.ZipFile(io.BytesIO(r.content)).read("xl/worksheets/sheet1.xml").decode()
+    assert "<f>" not in xml and "<f " not in xml
 
 
 def test_analysis_flags_numbers_missing_in_source(monkeypatch):

@@ -1,9 +1,10 @@
 """Opportunity File: Arbeitsgrundlage für das Angebot, je Ausschreibung eine eigene Seite (static/opportunity.html)."""
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 
 from defaults import REPORT_SECTIONS
-from models import CoverValue, Opportunity, Progress
+from models import CoverValue, Opportunity, Progress, WorklistExport
 from storage import opportunities as store
+from worklist_xlsx import build
 
 router = APIRouter(prefix="/api/opportunities")
 TITLES = {key: title for sections in REPORT_SECTIONS.values() for key, (title, _) in sections.items()}
@@ -28,6 +29,13 @@ def get_list():
 @router.post("", status_code=201)
 def create(body: Opportunity):
     return {"id": store.create(*_split(body))}
+
+
+@router.post("/worklist")
+def export_worklist(body: WorklistExport):
+    """Arbeitsliste als Excel-Datei."""
+    return Response(build(body), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": 'attachment; filename="arbeitsliste.xlsx"'})
 
 
 @router.get("/{opportunity_id}")

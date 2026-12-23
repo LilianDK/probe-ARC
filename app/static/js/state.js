@@ -10,7 +10,7 @@ export const state = {
   chatPrompt: { text: "", default: "" }, // System-Prompt für den Chat mit den Unterlagen
   reportSections: [],                    // Bestandteile des Management-Berichts: {key, kind, title, prompt}
   coverFields: [],                       // Felder auf dem Deckblatt der Opportunity Files: {id, name, question}
-  worklist: { text: "", default: "" },   // Name der Arbeitsliste im Opportunity File
+  worklist: { text: "", default: "", categories: [] },   // Name und Kategorien der Arbeitsliste im Opportunity File
   tenders: [],                           // ein Eintrag je Ausschreibung (siehe newTender)
   selectedId: null,                      // Ausschreibung in der Ansicht rechts
 };

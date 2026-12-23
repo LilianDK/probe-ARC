@@ -2,11 +2,11 @@
 - Neu: Zu jeder Ausschreibung entsteht nach der Auswertung ein Opportunity File, eine eigene Seite als Arbeitsgrundlage für das Angebot: Auftrag, Termine, Bewertungskriterien, Arbeitsliste, Bieterfragen, Vertragsrisiken und RFx-Anatomie
 - Anforderungen, Nachweise und Bieterfragen lassen sich dort abhaken und mit Zuständigkeit oder Notiz versehen, gemeinsam für alle
 - Jedes Opportunity File beginnt mit einem Deckblatt: Der Admin legt die Felder an, je mit einer Frage. Der Chat füllt sie aus den Unterlagen, mit Quelle und von Hand änderbar. Zu Beginn gibt es keine Felder
-- Der Name der Arbeitsliste ist in der Admin-Sicht änderbar
+- Arbeitsliste nach Kategorien mit Fortschritt oder als Tabelle, Export als Excel-Datei. Name und Kategorien sind in der Admin-Sicht änderbar, zu Beginn gelten die Teile der RFx-Anatomie
 - Der Chat mit den Unterlagen ist auch im Opportunity File da
 - Neues Menü „Ausschreibungen“ in der Kopfzeile mit allen bisher ausgewerteten Ausschreibungen, auch nach dem Neuladen
 - Neu gespeichert wird dafür der ausgelesene Text der Unterlagen, sichtbar für alle Nutzer der Installation. Die Originaldateien werden nicht gespeichert.
-- Pakete unverändert
+- Neues Paket in der App: openpyxl 3.1.5 für den Excel-Export, bisher nur im Extractor
 
 ## 0.5.0 (23.12.2026)
 - Neuer Reiter „Chat“: Fragen zu den hochgeladenen Unterlagen stellen, jede Aussage verweist auf ihre Textstelle
@@ -136,8 +136,10 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 - **M2 Arbeitsliste führen:** Als Bid-Management möchte ich Anforderungen, Nachweise und Bieterfragen abhaken und mit Notizen versehen, damit klar ist, was offen ist und wer sich kümmert. Fertig, wenn der Stand für alle gilt und eine neue Auswertung keine Notiz löscht.
 - **M3 Im Opportunity File fragen:** Als Bid-Management möchte ich dort Fragen zu den Unterlagen stellen, damit ich beim Schreiben nicht suchen muss. Fertig, wenn der Chat nur diese eine Ausschreibung kennt.
 - **M4 Deckblatt:** Als Admin möchte ich die Felder des Deckblatts selbst anlegen, damit es zu unserem Vorgehen passt. Fertig, wenn jedes Feld einen Namen und eine Frage hat, nach der Auswertung mit Quelle befüllt ist, ohne Fund leer bleibt und von Hand Eingetragenes nie überschrieben wird.
-- **M5 Arbeitsliste umbenennen:** Als Admin möchte ich die Arbeitsliste anders nennen, damit sie unsere Begriffe nutzt. Fertig, wenn der Name in jedem Opportunity File gilt und ein leeres Feld den Standard wiederherstellt.
-- **M6 Alle Ausschreibungen finden:** Als Bid-Management möchte ich ein Menü mit allen bisher ausgewerteten Ausschreibungen, damit ich jede wieder öffnen kann. Fertig, wenn es auch nach dem Neuladen vollständig ist und sich Einträge löschen lassen.
+- **M5 Arbeitsliste anpassen:** Als Admin möchte ich Name und Kategorien der Arbeitsliste ändern, damit sie unsere Begriffe nutzt. Fertig, wenn beides in jedem Opportunity File gilt und sich auf den Standard zurücksetzen lässt.
+- **M6 Nach Kategorien abarbeiten:** Als Bid-Management möchte ich die Arbeitsliste nach Kategorien oder als Tabelle sehen, damit ich sie Schritt für Schritt abarbeite. Fertig, wenn jede Kategorie ihren Fortschritt zeigt, ich offene Einträge filtern und Einträge in eine andere Kategorie verschieben kann.
+- **M7 Excel-Export:** Als Bid-Management möchte ich die Arbeitsliste als Excel-Datei, damit ich sie weitergeben kann. Fertig, wenn Kategorie, Art, Eintrag, Status, Notiz und Quelle darin stehen und kein Text als Formel ausgeführt wird.
+- **M8 Alle Ausschreibungen finden:** Als Bid-Management möchte ich ein Menü mit allen bisher ausgewerteten Ausschreibungen, damit ich jede wieder öffnen kann. Fertig, wenn es auch nach dem Neuladen vollständig ist und sich Einträge löschen lassen.
 
 
 ## Bewusst nicht enthalten

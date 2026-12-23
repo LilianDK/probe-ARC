@@ -11,6 +11,7 @@ Aufbau:
   search.py            Chunks zu einer Frage suchen
   archive.py           Unterlagen aus ZIP-Archiven holen
   export.py, word.py   Ausgabedokumente als Word-Dateien in Ordnern (ZIP)
+  worklist_xlsx.py     Arbeitsliste eines Opportunity Files als Excel-Datei
   report_html.py       Management-Bericht als HTML (Aussehen: templates/)
   origin.py            Schreibzugriffe fremder Webseiten ablehnen
   extractor_client.py  Aufrufe an den Extractor-Microservice

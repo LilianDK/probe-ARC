@@ -9,6 +9,7 @@ REPORT_PROMPTS_FILE = DATA / "report_prompts.json"
 CHAT_PROMPT_FILE = DATA / "chat_prompt.txt"
 COVER_FILE = DATA / "cover_fields.json"
 WORKLIST_FILE = DATA / "worklist_name.txt"
+CATEGORIES_FILE = DATA / "worklist_categories.json"
 OLD_LLM_FILE = DATA / "llm.json"
 
 
@@ -60,7 +61,7 @@ def save_chat_prompt(text: str) -> None:
     write_text(CHAT_PROMPT_FILE, text.strip())
 
 
-# ---------- Opportunity File: Deckblatt und Name der Arbeitsliste ----------
+# ---------- Opportunity File: Deckblatt, Name und Kategorien der Arbeitsliste ----------
 def load_cover_fields() -> list[dict]:
     """Ohne Vorgaben: Die Felder legt der Admin an."""
     return read_json(COVER_FILE, [])
@@ -76,6 +77,22 @@ def load_worklist_name() -> str:
 
 def save_worklist_name(name: str) -> None:
     write_text(WORKLIST_FILE, " ".join(name.split()))
+
+
+def default_categories() -> list[dict]:
+    return [{"id": p["id"], "name": p["name"]} for p in load_anatomy()]
+
+
+def load_categories() -> list[dict]:
+    """Kategorien der Arbeitsliste. Ungeändert folgen sie der RFx-Anatomie."""
+    return read_json(CATEGORIES_FILE, None) or default_categories()
+
+
+def save_categories(categories: list[dict] | None) -> None:
+    if not categories or categories == default_categories():
+        CATEGORIES_FILE.unlink(missing_ok=True)
+    else:
+        write_json(CATEGORIES_FILE, categories)
 
 
 # ---------- Management-Bericht ----------

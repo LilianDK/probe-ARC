@@ -7,7 +7,8 @@ import { mountChat } from "../chat.js";
 import { label, place } from "../viewer/html.js";
 import { initCover } from "./cover.js";
 import { headHtml, sectionsHtml } from "./sections.js";
-import { initProgress } from "./progress.js";
+import { initProgress, loadProgress } from "./progress.js";
+import { initWorklist } from "./worklist.js";
 
 const CONTEXT = 2;   // so viele Absätze vor und nach der Textstelle
 
@@ -39,7 +40,7 @@ async function start() {
   let worklist;
   try {
     if (!id) throw new Error("In der Adresse fehlt die Kennung des Opportunity Files.");
-    [file, fields, worklist] = await Promise.all([api.getOpportunity(id), api.getCoverFields(), api.getWorklistName()]);
+    [file, fields, worklist] = await Promise.all([api.getOpportunity(id), api.getCoverFields(), api.getWorklist()]);
   } catch (err) {
     $("cover").innerHTML = `<h1>Opportunity File</h1><p>${errorHtml(err.message)}</p>`;
     return;
@@ -50,9 +51,11 @@ async function start() {
     parts: t.parts.map((p) => ({ id: p.id, name: p.name, description: p.description, passages: p.numbers.map((number) => ({ number })) })) };
   initCover(id, t, fields, file.cover, chatTender);
   $("head").innerHTML = headHtml(t, file.saved_at);
-  $("sections").innerHTML = sectionsHtml(t, file.titles, file.progress, worklist.text);
+  loadProgress(id, file.progress);
+  $("sections").innerHTML = sectionsHtml(t, file.titles, worklist.text);
   $("side").hidden = false;
-  initProgress(id);
+  initWorklist(t, file.titles, worklist);
+  initProgress();
   document.querySelector(".tabs").addEventListener("click", (e) => {
     const tab = e.target.closest("[data-side]");
     if (tab) openSide(tab.dataset.side);

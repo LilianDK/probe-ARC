@@ -1,5 +1,6 @@
 // Ausgabedokumente als ZIP herunterladen
 import { api } from "../api.js";
+import { saveBlob } from "../dom.js";
 import { reportData } from "../report.js";
 import { passage } from "./html.js";
 
@@ -23,7 +24,5 @@ function exportData(t) {
 
 export async function downloadDocuments(t) {
   const { blob, name } = await api.exportZip(exportData(t));
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  saveBlob(blob, name);
 }

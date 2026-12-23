@@ -37,7 +37,7 @@ initMenu({ newTab: true, onRemove: (id) => {
 } });
 
 [state.criteria, state.anatomy, state.legal, state.chatPrompt, state.reportSections, state.coverFields, state.worklist] = await Promise.all([
-  api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getChatPrompt(), api.getReportPrompts(), api.getCoverFields(), api.getWorklistName(),
+  api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getChatPrompt(), api.getReportPrompts(), api.getCoverFields(), api.getWorklist(),
 ]);
 renderCriteriaState();
 renderAnatomyState();

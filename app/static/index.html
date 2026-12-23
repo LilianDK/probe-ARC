@@ -200,10 +200,14 @@
       <div id="cover-box" class="acc-body" hidden>
         <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts zur Admin-Sicht wechseln.</p>
         <div class="form-grid">
-          <label for="worklist-name">Arbeitsliste</label>
+          <label for="worklist-name">Name der Liste</label>
           <input id="worklist-name" data-prompt class="input" maxlength="100" title="So heißt die Liste mit Anforderungen und Nachweisen im Opportunity File. Leer = Standard">
         </div>
         <p class="hint">Unter diesem Namen steht die Liste mit Anforderungen und Nachweisen in jedem Opportunity File. Ein leeres Feld stellt den Standard wieder her.</p>
+        <span class="label">Kategorien der Arbeitsliste</span>
+        <p class="hint">Zu Beginn sind das die Teile der RFx-Anatomie. Deren Einträge ordnet die App nach ihren Quellen selbst ein. Eigene Kategorien sind anfangs leer, Einträge lassen sich in der Listenansicht dorthin verschieben. Was zu keiner Kategorie passt, steht unter „Ohne Kategorie“.</p>
+        <div id="category-list"></div>
+        <div class="part-tools"><button id="category-add" data-admin class="secondary" type="button">Kategorie hinzufügen</button><button id="category-reset" data-admin class="ghost" type="button">Wie RFx-Anatomie</button></div>
         <span class="label">Deckblatt</span>
         <p class="hint">Jedes Opportunity File beginnt mit einem Deckblatt: dem Titel und den Feldern, die Sie hier anlegen. Nach der Auswertung stellt die App jede Frage dem Chat und trägt die Antwort mit Quelle ein. Im Opportunity File lassen sich die Werte von Hand ändern. Die Felder gelten für alle Ausschreibungen dieser Installation.</p>
         <div id="cover-list"></div>

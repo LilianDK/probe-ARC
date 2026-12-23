@@ -322,9 +322,35 @@ class Opportunity(ReportRequest):
     warnings: list[str] = []
 
 
-class ShortText(BaseModel):
-    """Bezeichnung in der Oberfläche. Leer = Standard."""
-    text: str = Field(max_length=100)
+class Category(BaseModel):
+    """Kategorie der Arbeitsliste. Stimmt die Kennung mit einem Teil der RFx-Anatomie überein, kommen dessen Einträge von selbst hinein."""
+    id: str = Field(min_length=1, max_length=60)
+    name: str = Field(max_length=100)
+
+    @field_validator("name")
+    @classmethod
+    def category_not_blank(cls, v: str) -> str:
+        return not_blank(v, "Jede Kategorie braucht einen Namen.")
+
+
+class WorklistSettings(BaseModel):
+    text: str = Field("", max_length=100)       # Name der Arbeitsliste, leer = Standard
+    categories: list[Category] | None = None    # None = Teile der RFx-Anatomie
+
+
+class WorklistRow(BaseModel):
+    category: str = ""
+    kind: str = ""      # z. B. Muss-Anforderungen
+    text: str
+    done: bool = False
+    note: str = ""
+    source: str = ""
+
+
+class WorklistExport(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    title: Name
+    rows: list[WorklistRow] = Field(max_length=10000)
 
 
 class CoverField(BaseModel):
@@ -353,6 +379,7 @@ class Progress(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
     done: bool = False
     note: str = Field("", max_length=2000)
+    category: str = Field("", max_length=60)   # von Hand gewählte Kategorie, leer = nach den Quellen
 
 
 # ---------- Export ----------

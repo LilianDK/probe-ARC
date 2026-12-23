@@ -219,3 +219,5 @@ a.button { display: inline-block; padding: var(--space-2) 14px; border-radius: v
 .file-row a[aria-current] { box-shadow: inset var(--accent-bar) 0 0 var(--primary); padding-left: var(--space-3); }
 .file-row .sub { display: block; font-size: var(--text-sm); color: var(--muted); }
 .file-row button { flex: none; }
+.category { margin-bottom: var(--space-2); }
+#cover-box > .label { display: block; margin: var(--space-4) 0 var(--space-1); }

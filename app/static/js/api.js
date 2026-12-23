@@ -45,8 +45,8 @@ export const api = {
   resetAnatomy: () => remove("api/anatomy"),
 
   getCoverFields: () => request("api/cover"),
-  getWorklistName: () => request("api/worklist"),
-  saveWorklistName: (text) => put("api/worklist", { text }),
+  getWorklist: () => request("api/worklist"),
+  saveWorklist: (text, categories) => put("api/worklist", { text, categories }),
   saveCoverFields: (fields) => put("api/cover", fields),
 
   // Unterlagen
@@ -98,6 +98,9 @@ export const api = {
   getCover: (id) => request(`api/opportunities/${encodeURIComponent(id)}/cover`),
   saveCover: (id, value) => put(`api/opportunities/${encodeURIComponent(id)}/cover`, value),
   saveProgress: (id, entry) => put(`api/opportunities/${encodeURIComponent(id)}/progress`, entry),
+  async exportWorklist(data) {
+    return (await download("api/opportunities/worklist", data, (status) => `Export fehlgeschlagen (${status})`)).blob();
+  },
   removeOpportunity: (id) => remove(`api/opportunities/${encodeURIComponent(id)}`),
 
   // Ergebnis weitergeben

@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 
 import defaults
 from api.common import dump
-from models import CoverField, Part, ShortText, TextSetting
+from models import CoverField, Part, TextSetting, WorklistSettings
 from storage import settings
 
 router = APIRouter(prefix="/api")
@@ -51,16 +51,20 @@ def put_cover_fields(fields: list[CoverField]):
 
 
 @router.get("/worklist")
-def get_worklist_name():
-    """Wie die Arbeitsliste im Opportunity File heißt."""
-    return {"text": settings.load_worklist_name(), "default": defaults.WORKLIST_NAME}
+def get_worklist():
+    """Name und Kategorien der Arbeitsliste im Opportunity File."""
+    return {"text": settings.load_worklist_name(), "default": defaults.WORKLIST_NAME, "categories": settings.load_categories()}
 
 
 @router.put("/worklist")
-def put_worklist_name(body: ShortText):
-    """Leerer Text setzt auf den Standard zurück."""
+def put_worklist(body: WorklistSettings):
+    """Ein leerer Name oder keine Kategorien setzen jeweils auf den Standard zurück."""
+    categories = dump(body.categories or [])
+    if len({c["name"].casefold() for c in categories}) != len(categories) or len({c["id"] for c in categories}) != len(categories):
+        raise HTTPException(400, "Die Namen der Kategorien müssen eindeutig sein.")
     settings.save_worklist_name(body.text)
-    return get_worklist_name()
+    settings.save_categories(categories)
+    return get_worklist()
 
 
 @router.delete("/anatomy")

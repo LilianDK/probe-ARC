@@ -2,10 +2,9 @@
 import { count, esc } from "../dom.js";
 import { VERDICTS } from "../state.js";
 import { hint, label, points, refs } from "../viewer/html.js";
-import { taskHtml } from "./progress.js";
+import { entriesOf, taskHtml } from "./progress.js";
 
 const NOTHING = hint("In den Unterlagen nichts gefunden.");
-const TASKS = ["muss", "nachweise", "deliverables", "kompetenzen", "soll"];   // Bestandteile der Arbeitsliste
 const TERMS = ["vertragsmodell", "haftung", "strafen", "ip", "zahlung", "kuendigung", "compliance"];
 
 const date = (iso) => new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -36,17 +35,16 @@ export function headHtml(t, savedAt) {
 }
 
 // ---------- Bausteine ----------
-const itemHtml = (t, i) => `${i.label ? `<strong>${esc(i.label)}</strong> ` : ""}${esc(i.text)} ${refs(t, i)}${i.unverified ? ' <span class="no-source">Zahl prüfen</span>' : ""}`;
+export const itemHtml = (t, i) => `${i.label ? `<strong>${esc(i.label)}</strong> ` : ""}${esc(i.text)} ${refs(t, i)}${i.unverified ? ' <span class="no-source">Zahl prüfen</span>' : ""}`;
 
 /** Alle Angaben zu einem Bestandteil, gleichlautende einmal. Ohne sie die verdichteten aus dem Bericht. */
-function all(t, key) {
+export function all(t, key) {
   const items = t.details[key] || t.content[key] || t.contract[key] || [];
   return [...new Map(items.map((i) => [`${i.label}|${i.text}`, i])).values()];
 }
 
 const condensed = (t, key) => t.content[key] || t.contract[key] || [];
 const list = (t, items) => (items.length ? `<ul>${items.map((i) => `<li>${itemHtml(t, i)}</li>`).join("")}</ul>` : NOTHING);
-const taskText = (i) => [i.label, i.text].filter(Boolean).join(": ");
 const taskList = (rows) => `<ul class="tasks">${rows.join("")}</ul>`;
 
 // ---------- Abschnitte ----------
@@ -63,20 +61,6 @@ function criteria(t) {
   }).join("")}</ul>` : NOTHING;
 }
 
-function tasks(t, titles, progress) {
-  const known = new Set();
-  const groups = TASKS.map((key) => {
-    const rows = all(t, key).map((i) => {
-      known.add(`${key}|${taskText(i)}`);
-      return taskHtml(progress, key, taskText(i), itemHtml(t, i));
-    });
-    return label(titles[key]) + (rows.length ? taskList(rows) : NOTHING);
-  });
-  // Nach einer neuen Auswertung können Einträge anders lauten. Ihre Notizen gehen nicht verloren
-  const old = progress.filter((x) => TASKS.includes(x.section) && !known.has(`${x.section}|${x.text}`));
-  return groups.join("") + (old.length ? label("Aus einer früheren Auswertung") + taskList(old.map((x) => taskHtml(progress, x.section, x.text, esc(x.text)))) : "");
-}
-
 const riskHtml = (t, c) => `<div class="evidence risk-${c.risk}"><span class="risk">Risiko ${c.risk}</span> <strong>${esc([c.clause, c.topic].filter(Boolean).join(" · "))}</strong>
   ${c.quote ? `<q>${esc(c.quote)}</q>` : ""}<span class="finding">${esc(c.issue)} ${refs(t, c)}</span>
   ${c.measure ? `<span class="finding"><strong>Handlungsmöglichkeit:</strong> ${esc(c.measure)}</span>` : ""}
@@ -85,20 +69,20 @@ const riskHtml = (t, c) => `<div class="evidence risk-${c.risk}"><span class="ri
 const contract = (t, titles) => (t.clauses.length ? t.clauses.map((c) => riskHtml(t, c)).join("") : hint("Keine ungünstigen Ziffern gefunden. Das ersetzt keine eigene Durchsicht."))
   + TERMS.map((key) => label(titles[key]) + list(t, condensed(t, key))).join("");
 
-function questions(t, titles, progress) {
+function questions(t, titles) {
   const known = new Set();
   const groups = t.parts.filter((p) => !p.questions || p.questions.length).map((p) => {
     if (!p.questions) return p.summary.length || p.error ? label(esc(p.name)) + hint("Der Fragenkatalog konnte nicht erstellt werden.") : "";
     const rows = p.questions.map((q) => {
       known.add(q.question);
-      return taskHtml(progress, "fragen", q.question, `<strong>${esc(q.question)}</strong>
+      return taskHtml("fragen", q.question, `<strong>${esc(q.question)}</strong>
         <span class="question-why">${esc([q.topic, q.issue].filter(Boolean).join(": "))} ${refs(t, q)}</span>`);
     });
     return label(esc(p.name)) + taskList(rows);
   });
-  const old = progress.filter((x) => x.section === "fragen" && !known.has(x.text));
+  const old = entriesOf(["fragen"]).filter((x) => !known.has(x.text));
   return (groups.join("") || hint("Keine offenen Fragen gefunden."))
-    + (old.length ? label("Aus einer früheren Auswertung") + taskList(old.map((x) => taskHtml(progress, "fragen", x.text, esc(x.text)))) : "")
+    + (old.length ? label("Aus einer früheren Auswertung") + taskList(old.map((x) => taskHtml("fragen", x.text, esc(x.text)))) : "")
     + label(titles.risiken) + list(t, all(t, "risiken"));
 }
 
@@ -111,7 +95,7 @@ const SECTIONS = [
   ["auftrag", "Auftrag", briefing],
   ["termine", "Termine", dates],
   ["kriterien", "Bewertungskriterien", criteria],
-  ["arbeitsliste", null, tasks, true],   // Name aus den Einstellungen
+  ["arbeitsliste", null, () => '<div id="worklist"></div>', true],   // Name aus den Einstellungen, Inhalt aus worklist.js
   ["fragen", "Bieterfragen und Risiken", questions, true],
   ["vertrag", "Vertrag", contract],
   ["anatomie", "RFx-Anatomie", anatomy],
@@ -119,8 +103,8 @@ const SECTIONS = [
 ];
 
 /** worklist: Name der Arbeitsliste, vom Admin einstellbar. */
-export function sectionsHtml(t, titles, progress, worklist) {
+export function sectionsHtml(t, titles, worklist) {
   const name = (title) => esc(title ?? worklist);
   return `<nav class="jump" aria-label="Abschnitte">${SECTIONS.map(([id, title]) => `<a href="#${id}">${name(title)}</a>`).join("")}</nav>`
-    + SECTIONS.map(([id, title, render, counted]) => `<section id="${id}" class="panel op"><h2>${name(title)}${counted ? '<span class="acc-meta label" data-tasks></span>' : ""}</h2>${render(t, titles, progress)}</section>`).join("");
+    + SECTIONS.map(([id, title, render, counted]) => `<section id="${id}" class="panel op"><h2>${name(title)}${counted ? '<span class="acc-meta label" data-tasks></span>' : ""}</h2>${render(t, titles)}</section>`).join("");
 }

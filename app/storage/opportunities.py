@@ -81,7 +81,7 @@ def set_progress(opportunity_id: str, entry: dict) -> bool:
         if folder is None:
             return False
         others = [x for x in read_json(folder / "progress.json", []) if (x["section"], x["text"]) != (entry["section"], entry["text"])]
-        write_json(folder / "progress.json", others + ([entry] if entry["done"] or entry["note"] else []))
+        write_json(folder / "progress.json", others + ([entry] if entry["done"] or entry["note"] or entry["category"] else []))
         return True
 
 
