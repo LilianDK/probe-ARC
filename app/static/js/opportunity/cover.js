@@ -2,26 +2,28 @@
 // In der Admin-Sicht lassen sich die Felder hier auch anlegen und ändern.
 import { $, errorHtml, esc, okHtml } from "../dom.js";
 import { api } from "../api.js";
+import { placed } from "../cover-layout.js";
 import { fillCover } from "../file-questions.js";
 import { loadMenu } from "../menu.js";
 import { hint } from "../html.js";
-import { addField, saveFields, showFields } from "../panels/cover-fields.js";
-import { initList } from "../panels/editor.js";
+import { addField, initFields, saveFields, showFields } from "../panels/cover-fields.js";
 import { state } from "../state.js";
 import { filler, origin, showValue } from "./filling.js";
 
 const NO_FIELDS = "Das Bid-Deckblatt hat noch keine Felder. Zum Anlegen oben rechts zur Admin-Sicht wechseln.";
 const NO_FIELDS_ADMIN = "Das Bid-Deckblatt hat noch keine Felder. Legen Sie fest, was darauf stehen soll, zum Beispiel Vergabeart oder Laufzeit.";
 
-const EDITOR = `<p class="hint">Jedes Feld hat eine Frage, die der Chat aus den Unterlagen beantwortet. Die Felder gelten für alle Ausschreibungen dieser Installation.</p>
-  <div id="cover-list"></div>
+const EDITOR = `<p class="hint">Jedes Feld hat eine Frage, die der Chat aus den Unterlagen beantwortet. Die Felder gelten für alle Ausschreibungen dieser Installation.
+  Das Deckblatt hat zwei Spalten: 1 steht links, 2 rechts und 3 über beide Spalten. Innerhalb einer Spalte gilt die Reihenfolge der Liste.</p>
+  <div class="cover-edit"><div id="cover-list"></div>
+    <figure><div id="cover-sheet" class="sheet"></div><figcaption class="hint">Vorschau als A4-Blatt</figcaption></figure></div>
   <button class="secondary" type="button" data-add>Feld hinzufügen</button>`;
 const EDITOR_FOOT = `<div class="panel-foot"><button class="ghost" type="button" data-cancel>Abbrechen</button>
   <button class="primary" type="button" data-save>Speichern</button></div>`;
 
 const originHtml = (t, value) => origin(t, value, "noch nicht ausgefüllt");
 
-const fieldHtml = (t, f, value) => `<div class="cover-field"><label class="label" for="cv-${esc(f.id)}">${esc(f.name)}</label>
+const fieldHtml = (t, f, value, place) => `<div class="cover-field" ${place}><label class="label" for="cv-${esc(f.id)}">${esc(f.name)}</label>
   <textarea id="cv-${esc(f.id)}" class="input" rows="1" maxlength="5000" data-cover="${esc(f.id)}" title="${esc(f.question)}">${esc(value?.text)}</textarea>
   <span class="cover-origin">${originHtml(t, value)}</span></div>`;
 
@@ -38,7 +40,8 @@ export function initCover(id, t, fields, cover, chatTender) {
 
   function valuesHtml() {
     if (!fields.length) return hint(state.admin ? NO_FIELDS_ADMIN : NO_FIELDS);
-    return `<div class="cover-fields">${fields.map((f) => fieldHtml(t, f, cover[f.id])).join("")}</div>`;
+    const places = placed(fields);
+    return `<div class="cover-grid">${fields.map((f, i) => fieldHtml(t, f, cover[f.id], places[i])).join("")}</div>`;
   }
 
   const toolsHtml = () => `<div class="part-tools">
@@ -79,7 +82,7 @@ export function initCover(id, t, fields, cover, chatTender) {
     if (!state.admin || busy) return;
     editing = true;
     render();
-    initList("cover-list");
+    initFields();
     showFields(fields);
     if (!fields.length) addField();
   }

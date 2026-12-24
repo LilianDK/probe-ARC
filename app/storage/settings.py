@@ -17,6 +17,11 @@ REPORT_PROMPTS_FILE = DATA / "report_prompts.json"
 OLD_LLM_FILE = DATA / "llm.json"
 
 
+def load_cover_fields() -> list[dict]:
+    """Felder aus Versionen vor 0.12.0 haben noch keinen Platz und stehen abwechselnd links und rechts."""
+    return [{"column": 1 + i % 2, **field} for i, field in enumerate(cover_fields.load())]
+
+
 def load_report_prompts() -> dict[str, str]:
     """Bestandteile des Management-Berichts: Schlüssel -> Prompt."""
     saved = read_json(REPORT_PROMPTS_FILE, {})

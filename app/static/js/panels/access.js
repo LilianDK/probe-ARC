@@ -17,7 +17,7 @@ function render() {
   $("view-toggle").title = admin ? "Zur Nicht-Admin-Sicht wechseln" : "Zur Admin-Sicht wechseln, um Prompts und Vorgaben zu ändern";
   document.body.classList.toggle("prompts-locked", !admin);
   document.querySelectorAll("[data-prompt]").forEach((el) => { el.readOnly = !admin; });
-  document.querySelectorAll("[data-source], [data-preset], [data-needs], [data-type]").forEach((el) => { el.disabled = !admin; });
+  document.querySelectorAll("[data-source], [data-preset], [data-needs], [data-type], select[data-field]").forEach((el) => { el.disabled = !admin; });
   document.querySelectorAll("[data-close]").forEach((el) => { el.textContent = admin ? "Abbrechen" : "Schließen"; });
   document.querySelectorAll("[data-access]").forEach((el) => { el.hidden = admin; });
 }
