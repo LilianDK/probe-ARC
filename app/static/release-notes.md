@@ -1,3 +1,7 @@
+## 0.14.1 (24.12.2026)
+- Kopfzeile: Das Info-Icon neben der Versionsnummer ist jetzt genauso hoch wie die Nummer und steht auf derselben Linie. Es bleibt gut anklickbar
+- Pakete unverändert
+
 ## 0.14.0 (24.12.2026)
 - Bid-Deckblatt als A4-Blatt auf der rechten Seite: Beim Anlegen und Ändern der Felder sieht der Admin dort, wie es aussieht. Jede Eingabe erscheint sofort. Das ersetzt die kleine Vorschau neben den Feldern
 - Im Opportunity File gibt es rechts den Reiter „Deckblatt“ für alle, mit den Werten der Ausschreibung
