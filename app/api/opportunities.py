@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Response
 from api.common import dump
 from defaults import REPORT_TITLES
 from documents.worklist_xlsx import build
-from models.opportunity import CatalogAnswer, CoverValue, Opportunity, RiskField, RiskValue
+from models.opportunity import CatalogAnswer, CoverValue, Opportunity, PhaseChoice, RiskField, RiskValue
 from models.worklist import CategoryChoice, CheckItem, CheckResult, Progress, WorklistExport
 from storage import settings
 from storage.opportunities import file, risks, values, worklist
@@ -84,6 +84,12 @@ def put_cover(opportunity_id: str, body: CoverValue):
 def put_answer(opportunity_id: str, body: CatalogAnswer):
     """Antwort auf eine Frage des Katalogs speichern. Antworten der KI überschreiben nichts, was von Hand eingetragen ist."""
     return values.set_answer(opportunity_id, body.field, body.model_dump(exclude={"field"}))
+
+
+@router.put("/{opportunity_id}/phase")
+def put_phase(opportunity_id: str, body: PhaseChoice):
+    """RFI oder RFP für den Fragenkatalog wählen."""
+    return values.set_phase(opportunity_id, body.phase)
 
 
 @router.post("/{opportunity_id}/risks", status_code=201)

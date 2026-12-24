@@ -25,8 +25,9 @@ const historyOf = (t) => t.chat.filter((c) => c.answer?.found).slice(-HISTORY)
 /** Eintrag im Verlauf: {question, progress | error | answer, passages, names, only, widened, numbers} und die Angaben der Suche
     (app/llm/retrieval.py, Found). choice: AUTO, EVERYWHERE oder die Kennung eines Teils.
     style: Zusatz zur Frage, der nur für die Antwort gilt und nicht für die Suche.
-    reference: Absätze eines Referenzdokuments, das nur für diese Frage zählt, nummeriert im Anschluss an t.passages. */
-export async function ask(t, question, choice, redraw, style = "", reference = []) {
+    reference: Absätze eines Referenzdokuments, das nur für diese Frage zählt, nummeriert im Anschluss an t.passages.
+    phase: RFI oder RFP, damit die KI bei einem RFI auch sagt, ob die Frage dort passt (answer.unsuitable). */
+export async function ask(t, question, choice, redraw, { style = "", reference = [], phase = "" } = {}) {
   const history = historyOf(t);
   const tagged = withParts(t);
   // passages merken: „Neu auswerten“ legt für die Ausschreibung eine neue Liste an
@@ -41,7 +42,7 @@ export async function ask(t, question, choice, redraw, style = "", reference = [
     Object.assign(entry, await api.chatSearch({ name: t.name, question, history, passages: tagged, parts, only: entry.only, half }));
     step("Antwort wird formuliert");
     entry.answer = entry.numbers.length
-      ? await api.chatAnswer({ name: t.name, question: question + style, history, passages: [...entry.numbers.map((n) => entry.passages[n - 1]), ...extra] })
+      ? await api.chatAnswer({ name: t.name, question: question + style, history, passages: [...entry.numbers.map((n) => entry.passages[n - 1]), ...extra], phase })
       : { found: false, points: [] };
   }
 
@@ -70,10 +71,10 @@ export async function ask(t, question, choice, redraw, style = "", reference = [
   redraw();
 }
 
-/** Eine einzelne Frage ohne Gespräch stellen, z. B. für das Deckblatt. style und reference wie bei ask(), das auch den Eintrag liefert. */
-export async function askOnce(t, question, style, reference) {
+/** Eine einzelne Frage ohne Gespräch stellen, z. B. für das Deckblatt. options wie bei ask(), das auch den Eintrag liefert. */
+export async function askOnce(t, question, options) {
   const single = { ...t, chat: [] };
-  await ask(single, question, AUTO, () => {}, style, reference);
+  await ask(single, question, AUTO, () => {}, options);
   t.indexed = single.indexed;
   return single.chat[0];
 }

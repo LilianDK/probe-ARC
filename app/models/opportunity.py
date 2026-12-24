@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from models.common import not_blank
+from models.common import Phase, not_blank
 from models.report import ReportItem, ReportRequest
 from models.tender import PartResult, Point, Question
 
@@ -89,6 +89,13 @@ class CatalogAnswer(CoverValue):
     question: str = Field(max_length=1500)
     references: list[ReferencePlace] = []           # sources zählt nur Stellen der Ausschreibung
     reference_key: str = Field("", max_length=64)   # Stand des Referenzdokuments bei der Antwort
+    phase: Phase = ""                               # Phase, für die der Vorschlag entstand
+    unsuitable: str = Field("", max_length=2000)    # Grund, warum die Frage in der RFI-Phase nicht passt, text ist dann leer
+
+
+class PhaseChoice(BaseModel):
+    """Von Hand gewählte Phase. Ohne Wahl gilt die Einstufung der KI."""
+    phase: Literal["RFI", "RFP"]
 
 
 _NUMBER = re.compile(r"-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")   # so liefert der Browser Zahlen

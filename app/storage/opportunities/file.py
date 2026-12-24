@@ -32,6 +32,7 @@ def load(opportunity_id: str) -> dict:
         raise NotFound(GONE)
     return {"id": opportunity_id, "saved_at": read_json(folder / "summary.json", {})["saved_at"], "data": read_json(folder / "data.json", {}),
             "progress": read_progress(folder), "cover": read_json(folder / "cover.json", {}), "answers": read_json(folder / "answers.json", {}),
+            "phase": read_json(folder / "phase.json", {}).get("phase", ""),
             "risks": read_json(folder / "risks.json", []), "categories": read_json(folder / "categories.json", {}), "checks": read_checks(folder)}
 
 

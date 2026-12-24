@@ -40,4 +40,4 @@ async def search(body: ChatRequest):
 async def answer(body: ChatRequest):
     """Frage aus den gefundenen Absätzen beantworten, jede Aussage mit Quellen."""
     return await run_llm(chat.answer(body.name, body.question, dump(body.history), dump(body.passages),
-                                     settings.chat_prompt.load()))
+                                     settings.chat_prompt.load(), body.phase))

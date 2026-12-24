@@ -54,6 +54,9 @@ def answer(system: str, prompt: str) -> dict:
         rows = re.findall(r"^\[(\d+)\] \(.*?\)\n(.*?)(?=\n\n\[\d+\] |\n\"\"\")", prompt, re.M | re.S)
         hits = sorted(((sum(w in t.lower() for w in asked), int(n), t) for n, t in rows), reverse=True)[:2]
         hits = [(n, t) for score, n, t in hits if score]
+        late = re.search("zuschlag|bindefrist|vertragsstrafe", prompt.rsplit("FRAGE:", 1)[1].lower())
+        if "ist ein RFI" in system and late:
+            return {"gefunden": False, "antwort": [], "passt": False, "grund": "Das legt der Auftraggeber erst im RFP fest."}
         return {"gefunden": bool(hits), "antwort": [{"text": " ".join(t.split())[:200], "quellen": [n, 999]} for n, t in hits]}
     if "BESTANDTEILE:" in system:
         keys = re.findall(r"^- (\w+) \(", system.split("BESTANDTEILE:")[1], re.M)

@@ -226,10 +226,36 @@ def test_answer_keeps_only_known_sources(monkeypatch):
     fake(monkeypatch, {"gefunden": True, "antwort": [{"text": "0,5 Prozent je Tag", "quellen": [60, 999]}]},
          {"gefunden": False, "antwort": []}, {"gefunden": True, "antwort": []})
     body = ask(passages=[PENALTY])
-    assert client.post("/api/chat/answer", json=body).json() == {"found": True, "points": [{"text": "0,5 Prozent je Tag", "sources": [60]}]}
-    assert client.post("/api/chat/answer", json=body).json() == {"found": False, "points": []}
+    assert client.post("/api/chat/answer", json=body).json() == {"found": True, "points": [{"text": "0,5 Prozent je Tag", "sources": [60]}], "unsuitable": ""}
+    assert client.post("/api/chat/answer", json=body).json() == {"found": False, "points": [], "unsuitable": ""}
     assert client.post("/api/chat/answer", json=body).status_code == 422
     assert client.post("/api/chat/answer", json={**body, "question": "  "}).status_code == 422
+
+
+def test_questions_that_do_not_fit_an_rfi_are_named(monkeypatch):
+    no = {"gefunden": False, "antwort": [], "passt": False, "grund": "Zuschlagskriterien gibt es erst im RFP."}
+    point = {"text": "0,5 Prozent", "quellen": [60]}
+
+    def answer(reply, phase="RFI"):
+        fake(monkeypatch, reply)
+        return client.post("/api/chat/answer", json=ask(passages=[PENALTY], phase=phase)).json()
+    assert answer(no) == {"found": False, "points": [], "unsuitable": "Zuschlagskriterien gibt es erst im RFP."}
+    assert answer({**no, "grund": ""})["unsuitable"]                                       # auch ohne Grund klar gekennzeichnet
+    assert answer({**no, "passt": True})["unsuitable"] == ""                               # nur nicht gefunden
+    assert answer({**no, "gefunden": True, "antwort": [point]})["found"] is True           # eine belegte Antwort geht vor
+    assert answer(no, "RFP")["unsuitable"] == answer(no, "")["unsuitable"] == ""
+
+
+def test_answer_rules_name_the_phase(monkeypatch):
+    seen = []
+
+    async def capture(name, system, user, schema, max_tokens=0):
+        seen.append((system, "passt" in schema["properties"]))
+        return {"gefunden": False, "antwort": []}
+    monkeypatch.setattr(llm_client, "ask", capture)
+    for phase in ("", "RFP", "RFI"):
+        client.post("/api/chat/answer", json=ask(passages=[PENALTY], phase=phase))
+    assert ["PHASE:" in s for s, _ in seen] == [False, True, True] and [x for _, x in seen] == [False, False, True]
 
 
 def test_answer_sees_recent_questions_only(monkeypatch):

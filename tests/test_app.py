@@ -555,7 +555,7 @@ def test_catalog_answers_keep_manual_text():
     def put(**value):
         return client.put(path + "/answers", json={"field": "q1", "topic": "Vertrag", "question": "Welche Haftung?", **value}).json().get("q1")
     assert put(text="1 Mio.", sources=[4]) == {"text": "1 Mio.", "sources": [4], "edited": False, "topic": "Vertrag", "question": "Welche Haftung?",
-                                                  "references": [], "reference_key": ""}
+                                                  "references": [], "reference_key": "", "phase": "", "unsuitable": ""}
     by_hand = put(text="2 Mio.", edited=True)
     assert by_hand["text"] == "2 Mio." and put(text="1 Mio.", sources=[4]) == by_hand
     client.put(path, json=report_body())
@@ -565,6 +565,18 @@ def test_catalog_answers_keep_manual_text():
     client.delete(path)
     assert client.put(path + "/answers", json={"field": "q1", "question": "Welche Haftung?"}).status_code == 404
     client.put("/api/catalog", json=[])
+
+
+def test_phase_is_chosen_per_opportunity():
+    paths = ["/api/opportunities/" + client.post("/api/opportunities", json=report_body()).json()["id"] for _ in range(2)]
+    assert client.get(paths[0]).json()["phase"] == ""   # es gilt die Einstufung der KI
+    assert client.put(paths[0] + "/phase", json={"phase": "RFI"}).json() == {"phase": "RFI"}
+    assert client.put(paths[0] + "/phase", json={"phase": "RFQ"}).status_code == 422
+    client.put(paths[0], json=report_body())
+    assert [client.get(p).json()["phase"] for p in paths] == ["RFI", ""]
+    for p in paths:
+        client.delete(p)
+    assert client.put(paths[0] + "/phase", json={"phase": "RFI"}).status_code == 404
 
 
 def test_reference_text_belongs_to_its_question_only():

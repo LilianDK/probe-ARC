@@ -7,6 +7,7 @@ from passages import place
 
 Name = Annotated[str, Field(max_length=1000)]      # Ausschreibung oder Dokument
 Verdict = Annotated[str, Field(max_length=20)]     # RFI, RFP oder unklar
+Phase = Literal["", "RFI", "RFP"]                  # Art der Ausschreibung für den Fragenkatalog, leer = offen
 Prompt = Annotated[str, Field(max_length=20000)]
 Risk = Literal["hoch", "mittel", "niedrig"]
 Amount = Annotated[float, Field(ge=0, allow_inf_nan=False)]

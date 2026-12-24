@@ -111,6 +111,7 @@ export const api = {
   getCover: (id) => request(opportunityUrl(id, "/cover")),
   saveCover: (id, value) => put(opportunityUrl(id, "/cover"), value),
   saveAnswer: (id, value) => put(opportunityUrl(id, "/answers"), value),
+  savePhase: (id, phase) => put(opportunityUrl(id, "/phase"), { phase }),
   addRisk: (id) => post(opportunityUrl(id, "/risks")),
   saveRisk: (id, risk, field, text) => put(opportunityUrl(id, `/risks/${encodeURIComponent(risk)}`), { field, text }),
   removeRisk: (id, risk) => remove(opportunityUrl(id, `/risks/${encodeURIComponent(risk)}`)),

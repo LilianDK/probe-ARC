@@ -34,7 +34,7 @@ function show(id, { file, fields, worklist, catalog, riskTemplate }) {
   $("sections").innerHTML = sectionsHtml(t, file.titles, worklist.text);
   $("view-toggle").hidden = false;
   $("side").hidden = false;
-  initCatalog(id, t, catalog, file.answers, chatTender, showReference);
+  initCatalog(id, file, catalog, chatTender, showReference);
   initRisks(id, riskTemplate.fields, file.risks);
   initWorklist(id, t, file.titles, worklist, file);
   mountChat($("pane-chat"), { onSource: (p) => showSource(t, p.number) }).show(chatTender);

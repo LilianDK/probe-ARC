@@ -1,7 +1,7 @@
 """Chat mit den Unterlagen."""
 from pydantic import BaseModel, Field, field_validator
 
-from models.common import Name, not_blank
+from models.common import Name, Phase, not_blank
 from models.tender import Passage
 
 
@@ -35,6 +35,7 @@ class ChatRequest(BaseModel):
     parts: list[ChatPart] = []     # Teile, denen die Frage zugeordnet werden kann, leer = nicht zuordnen
     only: str = Field("", max_length=60)   # von Hand gewählt: nur in diesem Teil suchen
     half: bool = False             # nur halb so viel Text liefern, wenn noch Text aus einem Referenzdokument dazukommt
+    phase: Phase = ""              # nur Fragenkatalog: Bei RFI sagt die KI auch, ob die Frage in diese Phase passt
 
     @field_validator("question")
     @classmethod

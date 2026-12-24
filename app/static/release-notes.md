@@ -1,3 +1,9 @@
+## 0.11.0 (24.12.2026)
+- Fragenkatalog: Je Ausschreibung wählt das Team im Opportunity File RFI oder RFP. Voreingestellt ist die Einstufung der KI
+- Die KI berücksichtigt die Wahl bei ihren Antwortvorschlägen. Passt eine Frage nicht in die RFI-Phase, sagt sie das klar und nennt den Grund. Das ist etwas anderes als „in den Unterlagen nicht gefunden“
+- Nach einem Wechsel zwischen RFI und RFP lassen sich die Vorschläge neu erstellen. Von Hand Eingetragenes bleibt stehen
+- Pakete unverändert
+
 ## 0.10.0 (24.12.2026)
 - Bid-Deckblatt direkt im Opportunity File anlegen: In der Admin-Sicht gibt es dort jetzt „Deckblatt anlegen“ und „Deckblatt bearbeiten“. Die Felder gelten weiter für alle Ausschreibungen
 - Auch im Opportunity File lässt sich oben rechts zwischen Admin- und Nicht-Admin-Sicht wechseln

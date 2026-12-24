@@ -46,6 +46,11 @@ a.brand-name { color: inherit; text-decoration: none; }
 .qa-group { margin-top: var(--space-4); }
 .qa-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 
+.phase { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-3); padding: 0; border: 0; }
+.phase legend { float: left; margin-right: var(--space-1); padding: 0; font-weight: var(--weight-bold); }
+.phase .hint { margin: 0; }
+.unsuitable { border-color: var(--warn); color: var(--warn); }
+
 /* ---------- Risikokatalog ---------- */
 .risk-entry { margin-bottom: var(--space-3); padding: var(--space-3); border: var(--border-width) solid var(--line); border-left: var(--accent-bar) solid var(--primary); border-radius: var(--radius-sm); break-inside: avoid; }
 .risk-entry .hint { margin-bottom: 0; overflow-wrap: anywhere; }
