@@ -1,4 +1,4 @@
-// Ansicht rechts neben dem Opportunity File: Chat oder die Textstelle zu einer Quelle
+// Ansicht rechts neben dem Opportunity File: Chat, die Textstelle zu einer Quelle oder das Deckblatt als A4-Blatt
 import { $, esc } from "../dom.js";
 import { hint, label, passage, place } from "../html.js";
 
@@ -6,7 +6,7 @@ const CONTEXT = 2;   // so viele Absätze vor und nach der Textstelle
 
 export function openSide(name) {
   document.querySelectorAll("[data-side]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.side === name)));
-  ["chat", "source"].forEach((x) => { $(`pane-${x}`).hidden = x !== name; });
+  ["chat", "source", "cover"].forEach((x) => { $(`pane-${x}`).hidden = x !== name; });
 }
 
 /** Auf schmalen Bildschirmen steht die Ansicht unter dem Inhalt. */

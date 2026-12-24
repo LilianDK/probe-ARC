@@ -51,7 +51,7 @@ export async function fillCover(id, t, { onStep, onCover = () => {} }) {
 export const verdictPhase = (verdict) => (["RFI", "RFP"].includes(verdict) ? verdict : "");
 
 /** Liefert answerOf(Frage, Antworten): die gespeicherte Antwort zu einer Frage oder null. Eine Antwort der KI gilt nur, solange Frage,
-    Referenzdokument und Phase gleich sind. Antworten aus Versionen vor 0.13.0 kennen keine Phase, für sie zählt die Einstufung. */
+    Referenzdokument und Phase gleich sind. Antworten aus Versionen vor 0.15.0 kennen keine Phase, für sie zählt die Einstufung. */
 export const answersFor = (phase, verdict) => (q, answers) => {
   const found = answers[q.id];
   if (!found || found.edited) return found || null;

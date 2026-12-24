@@ -2,21 +2,21 @@
 // In der Admin-Sicht lassen sich die Felder hier auch anlegen und ändern.
 import { $, errorHtml, esc, okHtml } from "../dom.js";
 import { api } from "../api.js";
-import { placed } from "../cover-layout.js";
+import { placed, sheetHtml } from "../cover-layout.js";
 import { fillCover } from "../file-questions.js";
 import { loadMenu } from "../menu.js";
 import { hint } from "../html.js";
-import { addField, initFields, saveFields, showFields } from "../panels/cover-fields.js";
+import { addField, fieldsIn, initFields, saveFields, showFields } from "../panels/cover-fields.js";
 import { state } from "../state.js";
 import { filler, origin, showValue } from "./filling.js";
+import { openSide } from "./side.js";
 
 const NO_FIELDS = "Das Bid-Deckblatt hat noch keine Felder. Zum Anlegen oben rechts zur Admin-Sicht wechseln.";
 const NO_FIELDS_ADMIN = "Das Bid-Deckblatt hat noch keine Felder. Legen Sie fest, was darauf stehen soll, zum Beispiel Vergabeart oder Laufzeit.";
 
 const EDITOR = `<p class="hint">Jedes Feld hat eine Frage, die der Chat aus den Unterlagen beantwortet. Die Felder gelten für alle Ausschreibungen dieser Installation.
   Das Deckblatt hat zwei Spalten: 1 steht links, 2 rechts und 3 über beide Spalten. Innerhalb einer Spalte gilt die Reihenfolge der Liste.</p>
-  <div class="cover-edit"><div id="cover-list"></div>
-    <figure><div id="cover-sheet" class="sheet"></div><figcaption class="hint">Vorschau als A4-Blatt</figcaption></figure></div>
+  <div id="cover-list"></div>
   <button class="secondary" type="button" data-add>Feld hinzufügen</button>`;
 const EDITOR_FOOT = `<div class="panel-foot"><button class="ghost" type="button" data-cancel>Abbrechen</button>
   <button class="primary" type="button" data-save>Speichern</button></div>`;
@@ -48,6 +48,13 @@ export function initCover(id, t, fields, cover, chatTender) {
     ${fields.length ? button("secondary", "data-fill", fields.some((f) => cover[f.id]) ? "Felder neu ausfüllen" : "Felder ausfüllen") : ""}
     ${button(fields.length ? "ghost" : "primary", "data-edit data-admin", fields.length ? "Deckblatt bearbeiten" : "Deckblatt anlegen")}</div>`;
 
+  /** Vorschau rechts, auch mit dem, was gerade erst eingetippt wird. */
+  function preview() {
+    const text = (f) => $(`cv-${f.id}`)?.value ?? cover[f.id]?.text;
+    $("pane-cover").innerHTML = sheetHtml(root.querySelector(".cover-title").value || title(),
+      (editing ? fieldsIn() : fields).map((f) => ({ ...f, text: text(f), note: originHtml(t, cover[f.id]) })));
+  }
+
   function render() {
     showTitle();
     root.innerHTML = `<span class="label">Opportunity File</span>
@@ -64,6 +71,7 @@ export function initCover(id, t, fields, cover, chatTender) {
     cover = next;
     if (editing) return;
     for (const f of fields) showValue($(`cv-${f.id}`), cover[f.id]?.text, originHtml(t, cover[f.id]));
+    preview();
   }
 
   const fill = filler({ message, onBusy: (value) => {
@@ -74,6 +82,7 @@ export function initCover(id, t, fields, cover, chatTender) {
   function close() {
     editing = false;
     render();
+    preview();
   }
 
   /** Felder bearbeiten, immer ab dem Stand vom Server: Er gilt für alle Ausschreibungen und kann sich geändert haben. */
@@ -82,8 +91,9 @@ export function initCover(id, t, fields, cover, chatTender) {
     if (!state.admin || busy) return;
     editing = true;
     render();
-    initFields();
+    initFields(preview);
     showFields(fields);
+    openSide("cover");
     if (!fields.length) addField();
   }
 
@@ -105,6 +115,7 @@ export function initCover(id, t, fields, cover, chatTender) {
       message(errorHtml(err.message));
     }
   });
+  root.addEventListener("input", (e) => { if (e.target.dataset.cover) preview(); });
   root.addEventListener("change", async (e) => {
     const field = e.target.dataset.cover;
     if (!field) return;
@@ -113,11 +124,13 @@ export function initCover(id, t, fields, cover, chatTender) {
       if (field !== "title") return;
       showTitle();
       root.querySelector(".cover-title").value = title();
+      preview();
       loadMenu();
     } catch (err) {
       message(errorHtml(`Nicht gespeichert: ${err.message}`));
     }
   });
   render();
+  preview();
   return () => { if (editing || !fields.length) close(); };
 }
