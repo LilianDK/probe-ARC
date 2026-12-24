@@ -1,28 +1,15 @@
 """Opportunity File: Arbeitsgrundlage für das Angebot, je Ausschreibung eine eigene Seite (static/opportunity.html)."""
-import re
-from datetime import date
-
 from fastapi import APIRouter, HTTPException, Response
 
-from defaults import REPORT_SECTIONS
-from models import CatalogAnswer, CategoryChoice, CheckItem, CheckResult, CoverValue, Opportunity, Progress, RiskValue, WorklistExport
-from storage import opportunities as store
-from storage.settings import load_risk_template
-from worklist_xlsx import build
+from api.common import dump
+from defaults import REPORT_TITLES
+from documents.worklist_xlsx import build
+from models.opportunity import CatalogAnswer, CoverValue, Opportunity, RiskField, RiskValue
+from models.worklist import CategoryChoice, CheckItem, CheckResult, Progress, WorklistExport
+from storage import settings
+from storage.opportunities import file, risks, values, worklist
 
 router = APIRouter(prefix="/api/opportunities")
-NUMBER = r"-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?"   # so liefert der Browser Zahlen
-TITLES = {key: title for sections in REPORT_SECTIONS.values() for key, (title, _) in sections.items()}
-
-
-def _exists(result):
-    if result is None:
-        raise HTTPException(404, "Dieses Opportunity File gibt es nicht mehr.")
-    return result
-
-
-def _found(result):
-    return _exists(result or None)
 
 
 def _split(body: Opportunity) -> tuple[dict, dict]:
@@ -32,12 +19,12 @@ def _split(body: Opportunity) -> tuple[dict, dict]:
 
 @router.get("")
 def get_list():
-    return store.listing()
+    return file.listing()
 
 
 @router.post("", status_code=201)
 def create(body: Opportunity):
-    return {"id": store.create(*_split(body))}
+    return {"id": file.create(*_split(body))}
 
 
 @router.post("/worklist")
@@ -49,104 +36,84 @@ def export_worklist(body: WorklistExport):
 
 @router.get("/{opportunity_id}")
 def get_one(opportunity_id: str):
-    return {**_found(store.load(opportunity_id)), "titles": TITLES}
+    return {**file.load(opportunity_id), "titles": REPORT_TITLES}
 
 
 @router.put("/{opportunity_id}")
 def replace(opportunity_id: str, body: Opportunity):
     """Auswertung erneuern. Status und Notizen bleiben erhalten."""
-    _found(store.replace(opportunity_id, *_split(body)))
+    file.replace(opportunity_id, *_split(body))
     return {"id": opportunity_id}
 
 
 @router.put("/{opportunity_id}/progress")
 def put_progress(opportunity_id: str, body: Progress):
-    _found(store.set_progress(opportunity_id, body.model_dump()))
+    worklist.set_progress(opportunity_id, body.model_dump(exclude={"remove"}), body.remove)
     return body
 
 
 @router.put("/{opportunity_id}/categories")
 def put_category(opportunity_id: str, body: CategoryChoice):
-    return _exists(store.set_category(opportunity_id, body.id, body.selected))
+    return worklist.set_category(opportunity_id, body.id, body.selected)
 
 
 @router.put("/{opportunity_id}/checks")
 def put_checks(opportunity_id: str, body: CheckResult):
     """Vorschläge der KI zu einem Dokument speichern."""
-    return _exists(store.save_checks(opportunity_id, body.document, body.categories, [x.model_dump() for x in body.items]))
+    return worklist.save_checks(opportunity_id, body.document, body.categories, dump(body.items))
 
 
 @router.put("/{opportunity_id}/checks/item")
 def put_check(opportunity_id: str, body: CheckItem):
     """Beschreibung eines Dokuments oder einer Stelle von Hand ändern."""
-    return _exists(store.edit_check(opportunity_id, body.model_dump()))
+    return worklist.edit_check(opportunity_id, body.model_dump())
 
 
 @router.get("/{opportunity_id}/cover")
 def get_cover(opportunity_id: str):
-    return _found(store.load(opportunity_id))["cover"]
+    return file.load(opportunity_id)["cover"]
 
 
 @router.put("/{opportunity_id}/cover")
 def put_cover(opportunity_id: str, body: CoverValue):
     """Einen Wert auf dem Deckblatt speichern. Befüllte Werte überschreiben nichts, was von Hand eingetragen ist."""
-    return _exists(store.set_cover(opportunity_id, body.model_dump()))
+    return values.set_cover(opportunity_id, body.field, body.model_dump(exclude={"field"}))
 
 
 @router.put("/{opportunity_id}/answers")
 def put_answer(opportunity_id: str, body: CatalogAnswer):
     """Antwort auf eine Frage des Katalogs speichern. Antworten der KI überschreiben nichts, was von Hand eingetragen ist."""
-    return _exists(store.set_answer(opportunity_id, body.model_dump()))
+    return values.set_answer(opportunity_id, body.field, body.model_dump(exclude={"field"}))
 
 
 @router.post("/{opportunity_id}/risks", status_code=201)
 def add_risk(opportunity_id: str):
     """Leeren Eintrag im Risikokatalog anlegen."""
-    risk = _exists(store.add_risk(opportunity_id))
-    if not risk:
-        raise HTTPException(400, f"Ein Risikokatalog hat höchstens {store.MAX_RISKS} Einträge.")
-    return risk
+    try:
+        return risks.add_risk(opportunity_id)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
 
 
 @router.put("/{opportunity_id}/risks/{risk_id}")
 def put_risk(opportunity_id: str, risk_id: str, body: RiskValue):
     """Ein Feld speichern. Alle anderen Werte des Eintrags bleiben, auch die zu Feldern, die nicht mehr im Template stehen."""
-    field = next((f for f in load_risk_template() if f["id"] == body.field), None)
+    field = next((f for f in settings.risk_template.load() if f["id"] == body.field), None)
     if field is None:
         raise HTTPException(400, "Dieses Feld steht nicht mehr im Template. Bitte die Seite neu laden.")
     text = body.text.strip()
-    if text and not _fits(field, text):
+    if text and not RiskField(**field).accepts(text):
         raise HTTPException(400, f"Der Wert passt nicht zum Feld „{field['name']}“. Wurde das Template geändert, bitte die Seite neu laden.")
-    return _found_risk(store.set_risk(opportunity_id, risk_id, field, text))
+    return risks.set_risk(opportunity_id, risk_id, field["id"], field["name"], text)
 
 
 @router.delete("/{opportunity_id}/risks/{risk_id}")
 def delete_risk(opportunity_id: str, risk_id: str):
-    _found_risk(store.delete_risk(opportunity_id, risk_id))
+    risks.delete_risk(opportunity_id, risk_id)
     return {"id": risk_id}
-
-
-def _found_risk(result):
-    if not result:
-        raise HTTPException(404, "Diesen Eintrag im Risikokatalog gibt es nicht mehr.")
-    return result
-
-
-def _fits(field: dict, text: str) -> bool:
-    """Passt der Wert zum Typ des Feldes? Gleiche Regeln wie fits in static/js/opportunity/risks.js."""
-    if field["type"] == "choice":
-        return text in field["options"]
-    if field["type"] == "number":
-        return re.fullmatch(NUMBER, text) is not None
-    if field["type"] == "date":
-        try:
-            return date.fromisoformat(text).isoformat() == text
-        except ValueError:
-            return False
-    return True
 
 
 @router.delete("/{opportunity_id}")
 def delete(opportunity_id: str):
-    _found(store.delete(opportunity_id))
+    file.delete(opportunity_id)
     return get_list()

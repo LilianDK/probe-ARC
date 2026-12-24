@@ -8,11 +8,12 @@ import config
 import spotter_client
 from api.common import MAX_BYTES, dump, extract_chunks, read_upload, run_llm
 from archive import files_from_zip
-from export import build_archive
+from documents.tender_zip import build_archive
 from llm import anatomy, classification, findings, questions
 from llm.overview import overview
-from models import (AssignRequest, ClassifyRequest, ExportRequest, MergeRequest, OverviewRequest, PartRequest, QuestionMergeRequest,
-                    QuestionRequest, SignalRequest, SpotterEntry)
+from models.export import ExportRequest
+from models.tender import (AssignRequest, ClassifyRequest, MergeRequest, OverviewRequest, PartRequest, QuestionMergeRequest, QuestionRequest,
+                           SignalRequest, SpotterEntry)
 from storage import settings
 
 router = APIRouter(prefix="/api")
@@ -40,14 +41,14 @@ async def extract(file: UploadFile = File(...)):
 @router.post("/signals")
 async def signals(body: SignalRequest):
     """Textstellen für RFI oder RFP in einem Textpaket suchen. Nur wörtlich belegte Zitate kommen zurück."""
-    found, rejected = await run_llm(classification.find_signals(body.document, dump(body.sections), settings.load_criteria()))
+    found, rejected = await run_llm(classification.find_signals(body.document, dump(body.sections), settings.criteria.load()))
     return {"signals": found, "rejected": rejected}
 
 
 @router.post("/classify")
 async def classify(body: ClassifyRequest):
     """Ausschreibung anhand aller gefundenen Textstellen einstufen und begründen."""
-    return await run_llm(classification.classify(body.name, dump(body.signals), settings.load_criteria()))
+    return await run_llm(classification.classify(body.name, dump(body.signals), settings.criteria.load()))
 
 
 # ---------- RFx-Anatomie ----------

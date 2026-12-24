@@ -4,9 +4,11 @@ import re
 import zipfile
 from collections.abc import Iterator
 
-from models import ExportPart, ExportRequest, Finding, verdict_text
-from report_html import render
-from word import WordFile
+from models.common import verdict_text
+from models.export import ExportPart, ExportRequest
+from models.legal import Finding
+from documents.report_html import render
+from documents.word import WordFile
 
 
 def build_archive(req: ExportRequest) -> bytes:

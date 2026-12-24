@@ -109,6 +109,8 @@ REPORT_SECTIONS = {
     },
 }
 
+REPORT_TITLES = {key: title for sections in REPORT_SECTIONS.values() for key, (title, _) in sections.items()}
+
 # System-Prompt für den Chat mit den Unterlagen (geändert: data/chat_prompt.txt)
 CHAT_PROMPT = (
     "Du beantwortest Fragen zu einer Ausschreibung auf Deutsch, für jemanden, der ein Angebot vorbereitet.\n"

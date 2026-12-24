@@ -2,7 +2,7 @@
 import threading
 from uuid import uuid4
 
-from storage.files import DATA, read_json, write_json
+from storage.files import DATA, NotFound, read_json, write_json
 
 LEGAL_FILE = DATA / "legal.json"
 _lock = threading.Lock()   # Lesen, Ändern und Schreiben gehören zusammen
@@ -27,13 +27,12 @@ def add_document(organisation: str, name: str, points: list[dict]) -> None:
         write_json(LEGAL_FILE, organisations)
 
 
-def delete_document(document_id: str) -> bool:
-    """False, wenn es das Dokument nicht gibt. Organisationen ohne Dokumente verschwinden."""
+def delete_document(document_id: str) -> None:
+    """Organisationen ohne Dokumente verschwinden."""
     with _lock:
         organisations = read_json(LEGAL_FILE, [])
         if not any(d["id"] == document_id for o in organisations for d in o["documents"]):
-            return False
+            raise NotFound("Dieses Dokument gibt es nicht mehr.")
         for org in organisations:
             org["documents"] = [d for d in org["documents"] if d["id"] != document_id]
         write_json(LEGAL_FILE, [o for o in organisations if o["documents"]])
-        return True

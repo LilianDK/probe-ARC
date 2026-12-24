@@ -1,8 +1,10 @@
 """probe-ARC · Einstieg: Schnittstellen und Oberfläche zusammensetzen.
 
 Aufbau:
-  api/                 Schnittstellen: Einstellungen, Verarbeitung, Chat, Legal-Kommentare, Berichte, Opportunity Files, Prüfliste
+  api/                 Schnittstellen, je Aufgabe eine Datei
+  models/              Datenmodelle der Schnittstellen
   llm/                 Aufgaben für das lokale Sprachmodell
+  documents/           Dateien zum Herunterladen: Word, Excel, ZIP und Management-Bericht
   storage/             Dateien im Datenordner
   defaults.py          Standardtexte: Kriterien, Anatomie-Teile und Prompts
   passages.py          Text in Abschnitte teilen, Zitate am Original prüfen
@@ -11,9 +13,6 @@ Aufbau:
   search.py            Chunks zu einer Frage suchen
   catalog.py           Fragenkatalog aus Excel, CSV oder Text lesen
   archive.py           Unterlagen aus ZIP-Archiven holen
-  export.py, word.py   Ausgabedokumente als Word-Dateien in Ordnern (ZIP)
-  worklist_xlsx.py     Arbeitsliste eines Opportunity Files als Excel-Datei
-  report_html.py       Management-Bericht als HTML (Aussehen: templates/)
   origin.py            Schreibzugriffe fremder Webseiten ablehnen
   extractor_client.py  Aufrufe an den Extractor-Microservice
   spotter_client.py    Eintrag in spotter-ARC anlegen
@@ -31,10 +30,11 @@ import config
 import extractor_client
 import steering
 import tracing
-from api import chat, checks, legal, opportunities, processing, reports, settings
+from api import catalog, chat, checks, legal, opportunities, processing, reports, settings
 from llm import client as llm_client
 from llm import embeddings, reranker
 from origin import is_foreign
+from storage.files import NotFound
 from storage.settings import remove_old_llm_settings
 
 ROOT = Path(__file__).parent
@@ -69,6 +69,12 @@ async def no_foreign_writes(request, call_next):
     return await call_next(request)
 
 
+@app.exception_handler(NotFound)
+async def not_found(_, exc: NotFound):
+    """Gespeichertes, das jemand anderes inzwischen gelöscht hat."""
+    return JSONResponse({"detail": str(exc)}, 404)
+
+
 @app.get("/healthz")
 def healthz():
     """Leichter Lebenszeichen-Check für Kubernetes (prüft weder Extractor noch KI)."""
@@ -89,6 +95,6 @@ async def chat_status() -> dict:
             "steering_problems": steering.values.problems}
 
 
-for module in (settings, processing, chat, legal, reports, opportunities, checks):
+for module in (settings, catalog, processing, chat, legal, reports, opportunities, checks):
     app.include_router(module.router)
 app.mount("/", StaticFiles(directory=ROOT / "static", html=True), name="static")   # zuletzt, fängt alle übrigen Pfade ab

@@ -7,21 +7,20 @@ from pydantic import Field
 
 import config
 from api.common import dump, run_llm
-from defaults import REPORT_SECTIONS
+from defaults import REPORT_SECTIONS, REPORT_TITLES
+from documents.report_html import render
 from llm import report
-from models import AnalysisRequest, CondenseRequest, ReportRequest
-from report_html import render
+from models.report import AnalysisRequest, CondenseRequest, ReportRequest
 from storage import reports, settings
 
 router = APIRouter()
-TITLES = {key: title for sections in REPORT_SECTIONS.values() for key, (title, _) in sections.items()}
 
 
 @router.get("/api/report/prompts")
 def get_prompts():
     """Bestandteile des Berichts mit ihrem aktuellen Prompt."""
     prompts = settings.load_report_prompts()
-    return [{"key": key, "kind": kind, "title": TITLES[key], "prompt": prompts[key]}
+    return [{"key": key, "kind": kind, "title": REPORT_TITLES[key], "prompt": prompts[key]}
             for kind, sections in REPORT_SECTIONS.items() for key in sections]
 
 
@@ -41,9 +40,9 @@ async def collect(body: AnalysisRequest):
 @router.post("/api/report/condense")
 async def condense(body: CondenseRequest):
     """Einen Bestandteil des Berichts mit seinem eigenen Prompt verdichten."""
-    if body.key not in TITLES:
+    if body.key not in REPORT_TITLES:
         raise HTTPException(404, "Diesen Bestandteil gibt es nicht.")
-    return await run_llm(report.condense(body.name, TITLES[body.key], settings.load_report_prompts()[body.key],
+    return await run_llm(report.condense(body.name, REPORT_TITLES[body.key], settings.load_report_prompts()[body.key],
                                          dump(body.items), dump(body.passages)))
 
 

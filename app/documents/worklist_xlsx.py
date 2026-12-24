@@ -9,7 +9,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from defaults import STATUSES
-from models import WorklistExport
+from models.worklist import WorklistExport
 
 COLUMNS = (("Kategorie", 26), ("Art", 22), ("Eintrag", 70), ("Status", 19), ("Zuständig, Notiz", 34), ("Quelle", 42))
 STATUS_COLUMN = 3
