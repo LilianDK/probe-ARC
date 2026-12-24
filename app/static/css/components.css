@@ -224,3 +224,4 @@ a.button { display: inline-block; padding: var(--space-2) 14px; border-radius: v
 .check, .part-edit .check { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--text-sm); color: var(--text); }
 #cover-box > .label { display: block; margin: var(--space-4) 0 var(--space-1); }
 #catalog-list textarea { margin-top: var(--space-1); }
+.field-type { flex: none; width: auto; }

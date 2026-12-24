@@ -8,6 +8,7 @@ import { hint, label, place } from "../viewer/html.js";
 import { initCatalog } from "./catalog.js";
 import { initCover } from "./cover.js";
 import { headHtml, sectionsHtml } from "./sections.js";
+import { initRisks } from "./risks.js";
 import { loadProgress } from "./progress.js";
 import { initWorklist } from "./worklist.js";
 
@@ -51,9 +52,10 @@ async function start() {
   let fields;
   let worklist;
   let catalog;
+  let riskTemplate;
   try {
     if (!id) throw new Error("In der Adresse fehlt die Kennung des Opportunity Files.");
-    [file, fields, worklist, catalog] = await Promise.all([api.getOpportunity(id), api.getCoverFields(), api.getWorklist(), api.getCatalog()]);
+    [file, fields, worklist, catalog, riskTemplate] = await Promise.all([api.getOpportunity(id), api.getCoverFields(), api.getWorklist(), api.getCatalog(), api.getRiskTemplate()]);
   } catch (err) {
     $("cover").innerHTML = `<h1>Opportunity File</h1><p>${errorHtml(err.message)}</p>`;
     return;
@@ -68,6 +70,7 @@ async function start() {
   $("sections").innerHTML = sectionsHtml(t, file.titles, worklist.text);
   $("side").hidden = false;
   initCatalog(id, t, catalog, file.answers, chatTender, showReference);
+  initRisks(id, riskTemplate.fields, file.risks);
   initWorklist(id, t, file.titles, worklist, file);
   document.querySelector(".tabs").addEventListener("click", (e) => {
     const tab = e.target.closest("[data-side]");

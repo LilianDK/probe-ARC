@@ -1,4 +1,4 @@
-"""Kriterien, RFx-Anatomie, Felder des Deckblatts und Fragenkatalog ansehen und ändern."""
+"""Kriterien, RFx-Anatomie, Felder des Deckblatts, Fragenkatalog und Template des Risikokatalogs ansehen und ändern."""
 from hashlib import sha256
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
@@ -8,7 +8,7 @@ import config
 import defaults
 from api.common import dump, read_upload
 from catalog import read_catalog
-from models import Catalog, CoverField, Part, TextSetting, WorklistSettings
+from models import Catalog, CoverField, Part, RiskTemplate, TextSetting, WorklistSettings
 from passages import blocks
 from storage import settings
 
@@ -89,6 +89,21 @@ async def read_catalog_file(file: UploadFile = File(...)):
         return await run_in_threadpool(read_catalog, file.filename or "", data)
     except ValueError as exc:
         raise HTTPException(422, str(exc))
+
+
+@router.get("/risk-template")
+def get_risk_template():
+    """Felder des Risikokatalogs in den Opportunity Files."""
+    return {"fields": settings.load_risk_template(), "default": defaults.RISK_TEMPLATE}
+
+
+@router.put("/risk-template")
+def put_risk_template(fields: RiskTemplate):
+    """Eine leere Liste setzt auf den Standard zurück. Schon eingetragene Werte bleiben in den Opportunity Files."""
+    if len({f.name.casefold() for f in fields}) != len(fields) or len({f.id for f in fields}) != len(fields):
+        raise HTTPException(400, "Die Namen der Felder im Risikokatalog müssen eindeutig sein.")
+    settings.save_risk_template(dump(fields))
+    return get_risk_template()
 
 
 @router.get("/worklist")

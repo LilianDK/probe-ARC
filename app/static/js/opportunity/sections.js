@@ -82,6 +82,7 @@ const SECTIONS = [
   ["fragenkatalog", "Fragenkatalog", () => '<div id="catalog"></div>'],   // Inhalt aus catalog.js
   ["arbeitsliste", null, () => '<div id="worklist"></div>', true],   // Name aus den Einstellungen, Inhalt aus worklist.js
   ["risiken", "Risiken", risks],
+  ["risikokatalog", "Risikokatalog", () => '<div id="risk-catalog"></div>'],   // Inhalt aus risks.js
   ["vertrag", "Vertrag", contract],
   ["anatomie", "RFx-Anatomie", anatomy],
   ["unterlagen", "Ausgewertete Unterlagen", documents],

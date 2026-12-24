@@ -11,6 +11,7 @@ COVER_FILE = DATA / "cover_fields.json"
 WORKLIST_FILE = DATA / "worklist_name.txt"
 CATEGORIES_FILE = DATA / "worklist_categories.json"
 CATALOG_FILE = DATA / "question_catalog.json"
+RISK_TEMPLATE_FILE = DATA / "risk_template.json"
 OLD_LLM_FILE = DATA / "llm.json"
 
 
@@ -98,6 +99,18 @@ def load_catalog() -> list[dict]:
 
 def save_catalog(questions: list[dict]) -> None:
     write_json(CATALOG_FILE, questions)
+
+
+# ---------- Risikokatalog ----------
+def load_risk_template() -> list[dict]:
+    return read_json(RISK_TEMPLATE_FILE, defaults.RISK_TEMPLATE)
+
+
+def save_risk_template(fields: list[dict]) -> None:
+    if not fields or fields == defaults.RISK_TEMPLATE:
+        RISK_TEMPLATE_FILE.unlink(missing_ok=True)
+    else:
+        write_json(RISK_TEMPLATE_FILE, fields)
 
 
 # ---------- Management-Bericht ----------

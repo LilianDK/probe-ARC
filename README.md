@@ -66,6 +66,10 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
     Quelle im Opportunity File. Von Hand geänderte bleiben stehen, auch wenn die Frage aus dem Katalog verschwindet. Ändert sich eine Frage, gilt ihre Antwort wieder als offen.
     Eine Frage kann ein Referenzdokument haben, dessen Text der Admin dort einfügt. Die KI durchsucht ihn getrennt von der Ausschreibung und bekommt von beiden je
     höchstens die Hälfte von `kontext` aus der Steering-Datei. Fehlt der Text, wird die Frage nicht gestellt.
+14. **Risikokatalog:** Jedes Opportunity File enthält einen Risikokatalog, den das Team von Hand ausfüllt. Welche Felder ein Risiko hat, legt der Admin unter
+    **Risikokatalog: Template** fest: Name, Reihenfolge und Typ (Text ein- oder mehrzeilig, Zahl, Datum, Dropdown mit eigenen Werten). Das Template gilt für alle
+    Ausschreibungen. Ändert es sich, bleiben eingetragene Werte erhalten: Passt ein Wert nicht mehr zum Feld oder gibt es das Feld nicht mehr, steht er als früherer Wert
+    beim Risiko. Das gilt auch, wenn ein Dropdown-Wert umbenannt wird. Die Risiken aus der Auswertung stehen weiter in eigenen Abschnitten.
 
 Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten Opportunity Files.
 
@@ -120,6 +124,7 @@ Ablauf (RAG):
 - Auf dem Deckblatt ist geprüft, dass die Quelle existiert, nicht, ob die Antwort stimmt. Jedes Feld kostet bei der Auswertung bis zu drei zusätzliche KI-Anfragen, bei erweiterter Suche mehr.
 - Der Fragenkatalog hat höchstens 500 Fragen. Jede kostet so viele KI-Anfragen wie ein Feld des Deckblatts, mit Referenzdokument eine mehr. Texte der Referenzdokumente liegen
   im Klartext in `data/question_catalog.json` und sind für alle Nutzer der Installation sichtbar.
+- Ein Risikokatalog hat höchstens 1000 Einträge, das Template höchstens 50 Felder. Der Katalog wird nicht von der KI befüllt und steht nicht im Excel-Export der Arbeitsliste.
 - Neu auswerten geht nur, solange die Ausschreibung in der Liste der Hauptseite steht. Nach dem Neuladen die Unterlagen erneut hochladen, das ergibt ein neues Opportunity File.
 - Nach einer neuen Auswertung können Einträge anders lauten. Ihr Status und ihre Notizen stehen dann weiter in der Arbeitsliste, mit dem Vermerk „frühere Auswertung“.
 - Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.

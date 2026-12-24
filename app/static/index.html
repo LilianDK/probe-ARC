@@ -246,6 +246,26 @@
       </div>
     </section>
 
+    <section class="acc-item" data-acc="risks">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="risks-box">
+        <span class="acc-caret">▸</span> Risikokatalog: Template <span id="risks-count" class="badge">0</span>
+      </button>
+      <div id="risks-box" class="acc-body" hidden>
+        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts zur Admin-Sicht wechseln.</p>
+        <p class="hint">Jedes Opportunity File enthält einen Risikokatalog. Hier legen Sie fest, welche Felder ein Risiko hat und welchen Typ sie haben, zum Beispiel Text, Datum oder Dropdown mit eigenen Werten. Das Template gilt für alle Ausschreibungen dieser Installation.</p>
+        <p class="hint">Eingetragene Werte gehen durch eine Änderung nicht verloren. Was nicht mehr zum Template passt, bleibt beim Risiko als früherer Wert sichtbar.</p>
+        <div id="risks-list"></div>
+        <button id="risks-add" data-admin class="secondary" type="button">Feld hinzufügen</button>
+        <div id="risks-msg" class="msg" role="status"></div>
+        <div class="panel-foot">
+          <button id="risks-reset" data-admin class="ghost" type="button">Auf Standard zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="risks-cancel" data-close class="ghost" type="button">Abbrechen</button>
+          <button id="risks-save" data-admin class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
     <section class="acc-item" data-acc="upload">
       <button class="acc-head" type="button" aria-expanded="true" aria-controls="upload-box">
         <span class="acc-caret">▸</span> Unterlagen hochladen

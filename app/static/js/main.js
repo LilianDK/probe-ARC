@@ -9,6 +9,7 @@ import { initLegal, renderLegal } from "./panels/legal.js";
 import { initChatPrompt, renderChatPromptState } from "./panels/chat-prompt.js";
 import { initCoverFields, renderCoverState } from "./panels/cover.js";
 import { initCatalog, renderCatalogState } from "./panels/catalog.js";
+import { initRiskTemplate, renderRiskTemplateState } from "./panels/risk-template.js";
 import { initReportPrompts } from "./panels/report-prompts.js";
 import { initUpload } from "./panels/upload.js";
 import { initResults, renderResults } from "./results.js";
@@ -29,6 +30,7 @@ initChatPrompt();
 initReportPrompts();
 initCoverFields();
 initCatalog();
+initRiskTemplate();
 initUpload();
 initResults();
 initViewer();
@@ -38,8 +40,8 @@ initMenu({ newTab: true, onRemove: (id) => {
   renderResults();
 } });
 
-[state.criteria, state.anatomy, state.legal, state.chatPrompt, state.reportSections, state.coverFields, state.worklist, state.catalog] = await Promise.all([
-  api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getChatPrompt(), api.getReportPrompts(), api.getCoverFields(), api.getWorklist(), api.getCatalog(),
+[state.criteria, state.anatomy, state.legal, state.chatPrompt, state.reportSections, state.coverFields, state.worklist, state.catalog, state.riskTemplate] = await Promise.all([
+  api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getChatPrompt(), api.getReportPrompts(), api.getCoverFields(), api.getWorklist(), api.getCatalog(), api.getRiskTemplate(),
 ]);
 renderCriteriaState();
 renderAnatomyState();
@@ -47,6 +49,7 @@ renderLegal();
 renderChatPromptState();
 renderCoverState();
 renderCatalogState();
+renderRiskTemplateState();
 initAccordion();   // erst nach dem Laden, damit aufgeklappte Abschnitte gefüllt werden
 renderResults();
 checkHealth();

@@ -2,7 +2,7 @@
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from passages import place
 
@@ -470,6 +470,36 @@ class CatalogAnswer(CoverValue):
     question: str = Field(max_length=1500)
     references: list[ReferencePlace] = []           # sources zählt nur Stellen der Ausschreibung
     reference_key: str = Field("", max_length=64)   # Stand des Referenzdokuments bei der Antwort
+
+
+class RiskField(BaseModel):
+    """Feld im Template des Risikokatalogs, vom Admin angelegt."""
+    id: str = Field(min_length=1, max_length=60)
+    name: str = Field(max_length=100)
+    type: Literal["text", "long", "number", "date", "choice"] = "text"   # wie in defaults.RISK_TEMPLATE
+    options: list[Annotated[str, Field(max_length=200)]] = Field([], max_length=100)   # Werte im Dropdown
+
+    @field_validator("name")
+    @classmethod
+    def risk_field_not_blank(cls, v: str) -> str:
+        return not_blank(v, "Jedes Feld im Risikokatalog braucht einen Namen.")
+
+    @model_validator(mode="after")
+    def choice_has_options(self):
+        """Leere und doppelte Werte entfallen, andere Typen haben keine."""
+        self.options = list(dict.fromkeys(x.strip() for x in self.options if x.strip())) if self.type == "choice" else []
+        if self.type == "choice" and not self.options:
+            raise ValueError(f"Das Dropdown „{self.name}“ braucht mindestens einen Wert.")
+        return self
+
+
+RiskTemplate = Annotated[list[RiskField], Field(max_length=50)]
+
+
+class RiskValue(BaseModel):
+    """Wert eines Feldes zu einem Risiko. Zahlen mit Punkt, Daten als JJJJ-MM-TT, leer = nicht ausgefüllt."""
+    field: str = Field(min_length=1, max_length=60)
+    text: str = Field("", max_length=5000)
 
 
 class Progress(BaseModel):

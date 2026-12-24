@@ -55,6 +55,10 @@ export const api = {
   getReference: (id) => request(`api/catalog/${encodeURIComponent(id)}/reference`),
   readCatalog: (file) => upload("api/catalog/read", file),
 
+  // Template des Risikokatalogs
+  getRiskTemplate: () => request("api/risk-template"),
+  saveRiskTemplate: (fields) => put("api/risk-template", fields),
+
   // Unterlagen
   unzip: (file) => upload("api/unzip", file),
   extract: (file) => upload("api/extract", file),
@@ -110,6 +114,9 @@ export const api = {
   saveChecks: (id, document, categories, items) => put(`api/opportunities/${encodeURIComponent(id)}/checks`, { document, categories, items }),
   editCheck: (id, item) => put(`api/opportunities/${encodeURIComponent(id)}/checks/item`, item),
   saveProgress: (id, entry) => put(`api/opportunities/${encodeURIComponent(id)}/progress`, entry),
+  addRisk: (id) => post(`api/opportunities/${encodeURIComponent(id)}/risks`),
+  saveRisk: (id, risk, field, text) => put(`api/opportunities/${encodeURIComponent(id)}/risks/${encodeURIComponent(risk)}`, { field, text }),
+  removeRisk: (id, risk) => remove(`api/opportunities/${encodeURIComponent(id)}/risks/${encodeURIComponent(risk)}`),
   async exportWorklist(data) {
     return (await download("api/opportunities/worklist", data, (status) => `Export fehlgeschlagen (${status})`)).blob();
   },

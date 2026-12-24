@@ -11,6 +11,7 @@ from storage.files import DATA, read_json, write_json
 OPPORTUNITY_DIR = DATA / "opportunities"
 OWN = "eigen:"        # Anfang des Bereichs von Einträgen, die das Team selbst ergänzt hat, danach die Kennung der Kategorie
 CHECKS = "pruefung"   # Bereich der Dokumente und Stellen aus der Prüfliste
+MAX_RISKS = 1000      # Einträge im Risikokatalog
 _lock = Lock()   # Bearbeitungsstände werden gelesen, geändert und zurückgeschrieben
 
 
@@ -46,6 +47,7 @@ def load(opportunity_id: str) -> dict | None:
     return {"id": opportunity_id, "saved_at": read_json(folder / "summary.json", {})["saved_at"],
             "data": read_json(folder / "data.json", {}), "progress": _progress(folder), "cover": read_json(folder / "cover.json", {}),
             "answers": read_json(folder / "answers.json", {}),
+            "risks": read_json(folder / "risks.json", []),
             "categories": read_json(folder / "categories.json", {}), "checks": _checks(folder)}
 
 
@@ -164,6 +166,47 @@ def set_progress(opportunity_id: str, entry: dict) -> bool:
         if not keep:
             del entries[entry["section"], entry["text"]]
         write_json(folder / "progress.json", list(entries.values()))
+        return True
+
+
+def add_risk(opportunity_id: str) -> dict | None:
+    """Leeren Eintrag am Ende des Risikokatalogs anlegen. None ohne Opportunity File, {} wenn der Katalog voll ist."""
+    with _lock:
+        folder = _folder(opportunity_id)
+        if folder is None:
+            return None
+        risks = read_json(folder / "risks.json", [])
+        if len(risks) >= MAX_RISKS:
+            return {}
+        risks.append({"id": uuid4().hex, "values": {}})
+        write_json(folder / "risks.json", risks)
+        return risks[-1]
+
+
+def set_risk(opportunity_id: str, risk_id: str, field: dict, text: str) -> dict | None:
+    """Ein Feld speichern und den Eintrag liefern. Der Name des Feldes steht beim Wert, weil der Admin es später entfernen kann."""
+    with _lock:
+        folder = _folder(opportunity_id)
+        risks = read_json(folder / "risks.json", []) if folder else []
+        risk = next((r for r in risks if r["id"] == risk_id), None)
+        if risk is None:
+            return None
+        if text:
+            risk["values"][field["id"]] = {"name": field["name"], "text": text}
+        else:
+            risk["values"].pop(field["id"], None)
+        write_json(folder / "risks.json", risks)
+        return risk
+
+
+def delete_risk(opportunity_id: str, risk_id: str) -> bool:
+    with _lock:
+        folder = _folder(opportunity_id)
+        risks = read_json(folder / "risks.json", []) if folder else []
+        keep = [r for r in risks if r["id"] != risk_id]
+        if len(keep) == len(risks):
+            return False
+        write_json(folder / "risks.json", keep)
         return True
 
 
