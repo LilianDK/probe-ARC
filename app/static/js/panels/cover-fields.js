@@ -1,7 +1,7 @@
 // Felder des Bid-Deckblatts bearbeiten. Genutzt auf der Hauptseite (cover.js) und direkt auf dem Deckblatt (opportunity/cover.js)
 import { $, esc } from "../dom.js";
 import { api } from "../api.js";
-import { COLUMNS, placed } from "../cover-layout.js";
+import { COLUMNS } from "../cover-layout.js";
 import { disabled, locked } from "./access.js";
 import { addEntry, entriesIn, initList, moveButton, newId, readFields, removeButton } from "./editor.js";
 
@@ -19,30 +19,27 @@ const card = (f) => `<div class="part-edit" data-id="${esc(f.id)}">
     .map(([number, name]) => `<option value="${number}"${Number(number) === f.column ? " selected" : ""}>${number} – ${name}</option>`).join("")}</select></label>
 </div>`;
 
-const fieldsIn = () => entriesIn(LIST).map(readFields).map((f) => ({ ...f, column: Number(f.column) }));
+let changed = () => {};   // läuft nach jeder Änderung an der Liste, für die Vorschau
 
-/** Vorschau als A4-Blatt, auch vor dem Speichern. */
-function drawSheet() {
-  const fields = fieldsIn();
-  const places = placed(fields);
-  $("cover-sheet").innerHTML = `<b>Titel</b><div class="cover-grid">${fields.map((f, i) => `<span ${places[i]}>${esc(f.name) || "…"}</span>`).join("")}</div>`;
-}
+/** Felder, wie sie gerade in der Liste stehen, auch vor dem Speichern. */
+export const fieldsIn = () => entriesIn(LIST).map(readFields).map((f) => ({ ...f, column: Number(f.column) }));
 
 export function showFields(fields) {
   $(LIST).innerHTML = fields.map(card).join("") || NONE;
-  drawSheet();
+  changed();
 }
 
 /** Neues Feld, abwechselnd links und rechts vorgeschlagen. */
 export function addField() {
   addEntry(LIST, card({ id: newId("feld"), name: "", question: "", column: fieldsIn().at(-1)?.column === 1 ? 2 : 1 }));
-  drawSheet();
+  changed();
 }
 
-/** Liste verbinden: verschieben, entfernen und die Vorschau aktuell halten. */
-export function initFields() {
+/** Liste verbinden: verschieben, entfernen und jede Änderung melden. */
+export function initFields(onChanged) {
+  changed = onChanged;
   initList(LIST);
-  for (const event of ["click", "input"]) $(LIST).addEventListener(event, drawSheet);
+  for (const event of ["click", "input"]) $(LIST).addEventListener(event, changed);
 }
 
 /** Speichert die Felder aus der Liste und liefert den neuen Stand. */

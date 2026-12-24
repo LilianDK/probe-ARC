@@ -1,4 +1,5 @@
-// Ansicht rechts: Reiter Überblick, Einstufung, Anatomie, Dokument und Chat der gewählten Ausschreibung
+// Ansicht rechts: Reiter Überblick, Einstufung, Anatomie, Dokument und Chat der gewählten Ausschreibung.
+// Solange der Abschnitt „Bid-Deckblatt“ offen ist, gibt es dazu den Reiter „Deckblatt“, auch ohne Ausschreibung.
 import { $ } from "../dom.js";
 import { state } from "../state.js";
 import { analyze, rebuildReport, rewritePart } from "../analysis/index.js";
@@ -13,7 +14,7 @@ import { overviewHtml } from "./overview.js";
 import { fillEntry, initSpotter } from "./spotter.js";
 import { verdictHtml } from "./verdict.js";
 
-const TABS = ["overview", "verdict", "anatomy", "doc", "chat"];
+const TABS = ["overview", "verdict", "anatomy", "doc", "chat", "cover"];
 let tab = "overview";
 let cite = null;   // angezeigte Fundstelle: {document, location, text}
 let chat;          // Reiter „Chat“ (chat.js)
@@ -35,6 +36,18 @@ export function showTender(t) {
 
 function openTab(name) { tab = name; renderViewer(); }
 
+/** Vorschau des Bid-Deckblatts zeigen oder erneuern. */
+export function openCover(html) {
+  $("pane-cover").innerHTML = html;
+  $("tab-cover").hidden = false;
+  openTab("cover");
+}
+
+export function closeCover() {
+  $("tab-cover").hidden = true;
+  if (tab === "cover") openTab("overview");
+}
+
 function openCite(x) {
   cite = x;
   $("pane-doc").innerHTML = "";
@@ -52,12 +65,14 @@ function setHtml(id, t, html) {
 
 export function renderViewer() {
   const t = current();
-  $("viewer-title").textContent = t ? t.name : "–";
-  $("viewer-id").textContent = t ? t.id : "";
-  $("viewer-empty").hidden = !!t;
+  const cover = tab === "cover";
+  $("viewer-kind").textContent = cover ? "Bid-Deckblatt" : "Ausschreibung";
+  $("viewer-title").textContent = cover ? "Vorschau als A4-Blatt" : t?.name ?? "–";
+  $("viewer-id").textContent = t && !cover ? t.id : "";
+  $("viewer-empty").hidden = !!t || cover;
   $("tabs").hidden = !t;
   document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
-  TABS.forEach((name) => { $(`pane-${name}`).hidden = !t || tab !== name; });
+  TABS.forEach((name) => { $(`pane-${name}`).hidden = tab !== name || (!t && !cover); });
   if (!t) return;
   if (setHtml("pane-overview", t, overviewHtml(t))) fillEntry(t);
   setHtml("pane-verdict", t, verdictHtml(t));
