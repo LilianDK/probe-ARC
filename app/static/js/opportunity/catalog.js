@@ -1,9 +1,9 @@
 // Fragenkatalog des Admins mit den Antworten zu dieser Ausschreibung, von Hand änderbar
 import { $, errorHtml, esc } from "../dom.js";
 import { api } from "../api.js";
-import { answerOf, fillCatalog, isWaiting } from "../cover.js";
-import { hint, label, refs } from "../viewer/html.js";
-import { origin } from "./cover.js";
+import { answerOf, fillCatalog, isWaiting } from "../file-questions.js";
+import { hint, label, refs } from "../html.js";
+import { filler, origin, showValue } from "./filling.js";
 
 const EMPTY = "Noch kein Fragenkatalog hinterlegt. Der Admin lädt ihn auf der Hauptseite unter „Fragenkatalog“ hoch.";
 const MARK = '<span class="risk">Referenzdokument</span>';
@@ -59,30 +59,11 @@ export function initCatalog(id, t, catalog, answers, chatTender, onReference) {
   /** Neuer Stand vom Server: nur Antworten ersetzen, in denen gerade niemand schreibt. */
   function update(next) {
     answers = next;
-    for (const [i, q] of questions.entries()) {
-      const input = $(`qa-${i}`);
-      if (input === document.activeElement) continue;
-      input.value = answerOf(q, answers)?.text ?? "";
-      input.parentElement.querySelector(".cover-origin").innerHTML = originHtml(q);
-    }
+    questions.forEach((q, i) => showValue($(`qa-${i}`), answerOf(q, answers)?.text, originHtml(q)));
     renderState();
   }
 
-  async function ask(missing) {
-    if (busy) return;
-    busy = true;
-    renderState();
-    let result = "";
-    try {
-      const failed = await fillCatalog(id, chatTender, { missing, onStep: (text) => message(`${esc(text)} …`), onAnswers: update });
-      result = failed.map((x) => errorHtml(x)).join("<br>");
-    } catch (err) {
-      result = errorHtml(err.message);
-    }
-    busy = false;
-    renderState();
-    message(result);
-  }
+  const fill = filler({ message, onBusy: (value) => { busy = value; renderState(); } });
 
   if (!questions.length) { root.innerHTML = hint(EMPTY); return; }
   root.innerHTML = `<div class="qa-tools"><strong id="catalog-state"></strong>
@@ -95,7 +76,7 @@ export function initCatalog(id, t, catalog, answers, chatTender, onReference) {
   $("catalog-open").addEventListener("change", filter);
   root.addEventListener("click", (e) => {
     const button = e.target.closest("[data-ask]");
-    if (button) ask(button.dataset.ask === "missing");
+    if (button) fill((onStep) => fillCatalog(id, chatTender, { missing: button.dataset.ask === "missing", onStep, onAnswers: update }));
     const ref = e.target.closest("[data-reference]");
     if (ref) onReference(answerOf(questions[ref.closest("[data-row]").dataset.row], answers).references[ref.dataset.reference]);
   });

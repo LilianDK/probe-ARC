@@ -7,6 +7,9 @@ import { refreshOpen } from "./accordion.js";
 /** Attribute für Eingabefelder, die nur in der Admin-Sicht änderbar sind. */
 export const locked = () => ` data-prompt${state.admin ? "" : " readonly"}`;
 
+/** Dasselbe für Auswahlfelder und Häkchen, die kein readonly kennen. */
+export const disabled = () => (state.admin ? "" : " disabled");
+
 /** Knöpfe zum Ändern ein- oder ausblenden (base.css), Felder sperren oder freigeben, Hinweis zeigen. */
 function render() {
   const { admin } = state;

@@ -1,6 +1,7 @@
 """Chat mit den Unterlagen: Steering-Datei, Chunks, Suche und Antwort. Ohne echtes LLM und ohne echtes Embedding-Modell."""
 import asyncio
 import json
+import threading
 from pathlib import Path
 
 import httpx
@@ -10,7 +11,7 @@ from test_app import client, fake
 import config
 import steering
 from chunks import cut
-from llm import embeddings, reranker
+from llm import embeddings, reranker, retrieval
 from llm import client as llm_client
 from search import by_words, fuse
 
@@ -267,3 +268,29 @@ def test_reference_leaves_room_for_the_tender(monkeypatch):
         sizes.append(sum(len(p["text"]) for p in TENDER if p["number"] in numbers))
     limit = steering.values.chars(steering.values.context_tokens)
     assert limit / 2 < sizes[0] <= limit and 0 < sizes[1] <= limit / 2
+
+
+def test_search_does_not_block_other_requests(monkeypatch):
+    """Rechenarbeit über alle Chunks läuft neben der Schleife, die die Anfragen annimmt. Sonst stünde die App bei großen Unterlagen."""
+    threads = {}
+    for name in ("cut", "by_words", "by_meaning"):
+        def watched(*args, name=name, real=getattr(retrieval, name)):
+            threads[name] = threading.get_ident()
+            return real(*args)
+        monkeypatch.setattr(retrieval, name, watched)
+    embedder(monkeypatch, lambda text: [1.0, 0.5])
+    fake(monkeypatch, plan("Pönale"))
+
+    async def run():
+        found = await retrieval.find_passages("A", "Welche Strafe droht?", [], TENDER, [])
+        return found, threading.get_ident()
+    found, loop = asyncio.run(run())
+    assert 60 in found["numbers"] and len(threads) == 3 and loop not in threads.values()
+
+
+def test_chunks_keep_empty_and_very_long_passages_in_order():
+    passages = [passage(1, ""), passage(2, "Kurz."), passage(3, "Wort " * 600), passage(4, ""), passage(5, "Ende.")]
+    chunks = cut(passages, 500, 50)
+    assert all(c["text"] and len(c["text"]) <= 500 and c["numbers"] == sorted(c["numbers"]) for c in chunks)
+    assert chunks[0]["numbers"][0] == 2 and chunks[-1]["numbers"][-1] == 5
+    assert all(c["numbers"] == [3] for c in chunks[1:-1]) and len(chunks) > 6

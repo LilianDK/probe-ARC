@@ -1,6 +1,6 @@
 // Fragen an die Unterlagen für ein Opportunity File beantworten: Felder des Deckblatts und Fragenkatalog. Beide nutzen den Chat.
 import { api } from "./api.js";
-import { askOnce } from "./chat.js";
+import { askOnce } from "./ask.js";
 
 // Gelten nur für die Antwort, die Suche läuft mit der Frage selbst
 const COVER_STYLE = "\nAntworte so knapp wie auf einem Deckblatt: nur die gesuchte Angabe in Stichworten, kein ganzer Satz.";

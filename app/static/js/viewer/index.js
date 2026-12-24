@@ -8,7 +8,7 @@ import { openReport } from "../report.js";
 import { anatomyHtml, closeParts, initAnatomyPane } from "./anatomy.js";
 import { renderDocument } from "./document.js";
 import { downloadDocuments } from "./export.js";
-import { passage } from "./html.js";
+import { passage } from "../html.js";
 import { overviewHtml } from "./overview.js";
 import { fillEntry, initSpotter } from "./spotter.js";
 import { verdictHtml } from "./verdict.js";

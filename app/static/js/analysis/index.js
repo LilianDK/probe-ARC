@@ -8,7 +8,7 @@ import { summarize } from "./overview.js";
 import { askQuestions, newPart, predict, review, writeDocument } from "./parts.js";
 import { analyzeReport } from "./report.js";
 import { saveFile } from "../opportunity-file.js";
-import { fillCatalog, fillCover } from "../cover.js";
+import { fillCatalog, fillCover } from "../file-questions.js";
 import { fillChecks, isActive } from "../checks.js";
 
 /** Auswertung einreihen und danach das Opportunity File ablegen oder erneuern. full: auch Fragenkatalog und Prüfliste neu erstellen. */

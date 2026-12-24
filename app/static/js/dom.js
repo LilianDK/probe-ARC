@@ -16,6 +16,29 @@ export const okHtml = (text) => `<span class="status-ok">${esc(text)}</span>`;
 /** Anzahl mit passendem Wort, z. B. count(2, "Absatz", "Absätze") -> "2 Absätze". */
 export const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+/** Datum für die Anzeige, z. B. "24.12.2026". */
+export const dateText = (iso) => new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+/** Der Reihe nach auf Gruppen verteilen, deren Größe zusammen höchstens limit ist. */
+export function split(items, sizeOf, limit) {
+  const groups = [];
+  let size = Infinity;
+  for (const item of items) {
+    if (size + sizeOf(item) > limit) { groups.push([]); size = 0; }
+    groups.at(-1).push(item);
+    size += sizeOf(item);
+  }
+  return groups;
+}
+
+/** Löschen erst beim zweiten Klick: Der erste ändert nur die Aufschrift und liefert false. */
+export function isSure(button, question) {
+  if (button.dataset.sure) return true;
+  button.dataset.sure = "1";
+  button.textContent = question;
+  return false;
+}
+
 /** Eine Aktion erst beim zweiten Klick ausführen, weil dabei eigene Prompts verloren gehen. Nach vier Sekunden zurück auf Anfang. */
 export function confirmClick(button, action) {
   const label = button.textContent;

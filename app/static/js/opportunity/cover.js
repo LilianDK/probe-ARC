@@ -1,27 +1,22 @@
 // Deckblatt: Titel und die vom Admin angelegten Felder, befüllt aus den Unterlagen und von Hand änderbar
 import { $, errorHtml, esc } from "../dom.js";
 import { api } from "../api.js";
-import { fillCover } from "../cover.js";
+import { fillCover } from "../file-questions.js";
 import { loadMenu } from "../menu.js";
-import { hint, refs } from "../viewer/html.js";
+import { hint } from "../html.js";
+import { filler, origin, showValue } from "./filling.js";
 
 const NO_FIELDS = "Noch keine Felder angelegt. Der Admin legt sie auf der Hauptseite unter „Opportunity File“ an, jeweils mit einer Frage an die Unterlagen.";
 
-/** Herkunft eines Werts. */
-export function origin(t, value, empty = "noch nicht ausgefüllt") {
-  if (!value) return `<span class="hint">${empty}</span>`;
-  if (value.edited) return '<span class="hint">von Hand eingetragen</span>';
-  return value.text ? refs(t, value) : '<span class="hint">in den Unterlagen nicht gefunden</span>';
-}
+const originHtml = (t, value) => origin(t, value, "noch nicht ausgefüllt");
 
 const fieldHtml = (t, f, value) => `<div class="cover-field"><label class="label" for="cv-${esc(f.id)}">${esc(f.name)}</label>
   <textarea id="cv-${esc(f.id)}" class="input" rows="1" maxlength="5000" data-cover="${esc(f.id)}" title="${esc(f.question)}">${esc(value?.text)}</textarea>
-  <span class="cover-origin">${origin(t, value)}</span></div>`;
+  <span class="cover-origin">${originHtml(t, value)}</span></div>`;
 
 /** t: Daten des Opportunity Files, chatTender: dieselbe Ausschreibung in der Form für den Chat. */
 export function initCover(id, t, fields, cover, chatTender) {
   const root = $("cover");
-  let busy = false;
 
   function render() {
     const title = cover.title?.text || t.title;
@@ -38,31 +33,12 @@ export function initCover(id, t, fields, cover, chatTender) {
   /** Neuer Stand vom Server: nur Felder ersetzen, in denen gerade niemand schreibt. */
   function update(next) {
     cover = next;
-    for (const f of fields) {
-      const input = $(`cv-${f.id}`);
-      if (input === document.activeElement) continue;
-      input.value = cover[f.id]?.text ?? "";
-      input.parentElement.querySelector(".cover-origin").innerHTML = origin(t, cover[f.id]);
-    }
+    for (const f of fields) showValue($(`cv-${f.id}`), cover[f.id]?.text, originHtml(t, cover[f.id]));
   }
 
-  async function fill() {
-    if (busy) return;
-    busy = true;
-    root.querySelector("[data-fill]").disabled = true;
-    let result = "";
-    try {
-      const failed = await fillCover(id, chatTender, { onStep: (text) => message(`${esc(text)} …`), onCover: update });
-      result = failed.map((x) => errorHtml(x)).join("<br>");
-    } catch (err) {
-      result = errorHtml(err.message);
-    }
-    busy = false;
-    root.querySelector("[data-fill]").disabled = false;
-    message(result);
-  }
+  const fill = filler({ message, onBusy: (busy) => { root.querySelector("[data-fill]").disabled = busy; } });
 
-  root.addEventListener("click", (e) => { if (e.target.closest("[data-fill]")) fill(); });
+  root.addEventListener("click", (e) => { if (e.target.closest("[data-fill]")) fill((onStep) => fillCover(id, chatTender, { onStep, onCover: update })); });
   root.addEventListener("change", async (e) => {
     const field = e.target.dataset.cover;
     if (!field) return;

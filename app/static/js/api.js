@@ -33,6 +33,9 @@ async function download(path, data, errorText) {
   return r;
 }
 
+/** Adresse eines Opportunity Files oder von etwas darin. */
+const opportunityUrl = (id, path = "") => `api/opportunities/${encodeURIComponent(id)}${path}`;
+
 export const api = {
   // Status
   health: () => request("api/health"),
@@ -43,11 +46,10 @@ export const api = {
   getAnatomy: () => request("api/anatomy"),
   saveAnatomy: (parts) => put("api/anatomy", parts),
   resetAnatomy: () => remove("api/anatomy"),
-
   getCoverFields: () => request("api/cover"),
+  saveCoverFields: (fields) => put("api/cover", fields),
   getWorklist: () => request("api/worklist"),
   saveWorklist: (text, categories) => put("api/worklist", { text, categories }),
-  saveCoverFields: (fields) => put("api/cover", fields),
 
   // Fragenkatalog
   getCatalog: () => request("api/catalog"),
@@ -102,25 +104,27 @@ export const api = {
 
   // Opportunity Files
   getOpportunities: () => request("api/opportunities"),
-  getOpportunity: (id) => request(`api/opportunities/${encodeURIComponent(id)}`),
+  getOpportunity: (id) => request(opportunityUrl(id)),
   addOpportunity: (data) => post("api/opportunities", data),
-  saveOpportunity: (id, data) => put(`api/opportunities/${encodeURIComponent(id)}`, data),
-  getCover: (id) => request(`api/opportunities/${encodeURIComponent(id)}/cover`),
-  saveCover: (id, value) => put(`api/opportunities/${encodeURIComponent(id)}/cover`, value),
-  saveAnswer: (id, value) => put(`api/opportunities/${encodeURIComponent(id)}/answers`, value),
-  saveCategory: (id, category, selected) => put(`api/opportunities/${encodeURIComponent(id)}/categories`, { id: category, selected }),
+  saveOpportunity: (id, data) => put(opportunityUrl(id), data),
+  removeOpportunity: (id) => remove(opportunityUrl(id)),
+  getCover: (id) => request(opportunityUrl(id, "/cover")),
+  saveCover: (id, value) => put(opportunityUrl(id, "/cover"), value),
+  saveAnswer: (id, value) => put(opportunityUrl(id, "/answers"), value),
+  addRisk: (id) => post(opportunityUrl(id, "/risks")),
+  saveRisk: (id, risk, field, text) => put(opportunityUrl(id, `/risks/${encodeURIComponent(risk)}`), { field, text }),
+  removeRisk: (id, risk) => remove(opportunityUrl(id, `/risks/${encodeURIComponent(risk)}`)),
+
+  // Arbeitsliste eines Opportunity Files
+  saveCategory: (id, category, selected) => put(opportunityUrl(id, "/categories"), { id: category, selected }),
+  saveProgress: (id, entry) => put(opportunityUrl(id, "/progress"), entry),
   findChecks: (name, categories, passages) => post("api/checks/find", { name, categories, passages }),
   describeChecks: (name, document, categories) => post("api/checks/describe", { name, document, categories }),
-  saveChecks: (id, document, categories, items) => put(`api/opportunities/${encodeURIComponent(id)}/checks`, { document, categories, items }),
-  editCheck: (id, item) => put(`api/opportunities/${encodeURIComponent(id)}/checks/item`, item),
-  saveProgress: (id, entry) => put(`api/opportunities/${encodeURIComponent(id)}/progress`, entry),
-  addRisk: (id) => post(`api/opportunities/${encodeURIComponent(id)}/risks`),
-  saveRisk: (id, risk, field, text) => put(`api/opportunities/${encodeURIComponent(id)}/risks/${encodeURIComponent(risk)}`, { field, text }),
-  removeRisk: (id, risk) => remove(`api/opportunities/${encodeURIComponent(id)}/risks/${encodeURIComponent(risk)}`),
+  saveChecks: (id, document, categories, items) => put(opportunityUrl(id, "/checks"), { document, categories, items }),
+  editCheck: (id, item) => put(opportunityUrl(id, "/checks/item"), item),
   async exportWorklist(data) {
     return (await download("api/opportunities/worklist", data, (status) => `Export fehlgeschlagen (${status})`)).blob();
   },
-  removeOpportunity: (id) => remove(`api/opportunities/${encodeURIComponent(id)}`),
 
   // Ergebnis weitergeben
   createSpotter: (entry) => post("api/spotter", entry),

@@ -3,7 +3,7 @@ import { $, errorHtml, esc, okHtml } from "../dom.js";
 import { api } from "../api.js";
 import { amount, publishReport } from "../report.js";
 import { saveFile } from "../opportunity-file.js";
-import { hint, label, refs } from "./html.js";
+import { hint, label, refs } from "../html.js";
 
 const MAX_NOTES = 10000;   // Grenze von spotter-ARC
 const field = (label, name, attrs = "", extra = "") => `<label for="sp-${name}">${label}</label><div><input id="sp-${name}" class="input" data-entry="${name}" ${attrs}>${extra}</div>`;

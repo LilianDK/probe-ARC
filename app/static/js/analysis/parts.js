@@ -1,11 +1,12 @@
 // Auswertung eines Anatomie-Teils: Dokument, kritische Prüfung, Abgleich mit Legal-Kommentaren und Fragenkatalog.
 // t: Ausschreibung, out: Ergebnis des Teils in t.parts, part: der Teil mit seinen Prompts
 import { api } from "../api.js";
+import { split } from "../dom.js";
 import { byRisk, clauseKey, higherRisk } from "../clauses.js";
 import { selectedPoints } from "../panels/legal.js";
 import { changed, verdictOf } from "../state.js";
 import { attempt, progress, stopIfGone, stopsRun } from "./job.js";
-import { eachPortion, portions, split } from "./portions.js";
+import { eachPortion, portions } from "./portions.js";
 
 const MAX_POINT_CHARS = 6000;   // so viele Zeichen frühere Einwände gehen je Anfrage an die KI
 

@@ -1,3 +1,9 @@
+## 0.9.1 (24.12.2026)
+- Der gesamte Code von App und Oberfläche ist neu geordnet: kleinere Dateien, weniger Doppeltes. Bedienung und Ergebnisse bleiben gleich, gespeicherte Ausschreibungen und Einstellungen gelten weiter
+- Chat: Die Suche in sehr großen Unterlagen hält die App nicht mehr an, andere können währenddessen weiterarbeiten. Sie ist auch schneller und findet dasselbe wie vorher
+- Die SBOM umfasst jetzt auch das Image des Rerankers
+- Pakete unverändert
+
 ## 0.9.0 (24.12.2026)
 - Neu: Risikokatalog in jedem Opportunity File. Das Team trägt Risiken von Hand ein, jede Eingabe wird sofort gespeichert und gilt für alle
 - Der Admin legt im Template fest, welche Felder ein Risiko hat und welchen Typ: Text, Zahl, Datum oder Dropdown mit eigenen Werten. Ein Vorschlag mit acht Feldern ist schon angelegt

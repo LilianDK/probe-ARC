@@ -1,7 +1,7 @@
 // Reiter „Anatomie“: je Teil Zusammenfassung, Deutung, kritische Ziffern und Bieterfragen
 import { $, count, errorHtml, esc } from "../dom.js";
 import { state } from "../state.js";
-import { hint, label, passage, place, points, refs } from "./html.js";
+import { hint, label, passage, place, points, refs } from "../html.js";
 
 const openParts = new Set();   // aufgeklappte Teile, bleiben beim Neuzeichnen offen
 export const closeParts = () => openParts.clear();

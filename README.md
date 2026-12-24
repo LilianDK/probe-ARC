@@ -150,17 +150,18 @@ Der Code ist nach Aufgaben geordnet:
 
 | Ort | Inhalt |
 | --- | --- |
-| `app/api/` | Schnittstellen der App, getrennt nach Einstellungen, Verarbeitung, Chat, Legal-Kommentaren, Berichten und Opportunity Files |
-| `app/llm/` | je Aufgabe an das Sprachmodell eine Datei mit Anfrage, Antwortformat und Prüfung der Antwort |
-| `app/storage/` | alles, was in `data/` gespeichert wird |
+| `app/api/` | Schnittstellen der App, je Aufgabe eine Datei. Hier steht nur, was HTTP betrifft |
+| `app/models/` | Datenmodelle der Schnittstellen |
+| `app/llm/` | je Aufgabe an das Sprachmodell eine Datei mit Anfrage, Antwortformat und Prüfung der Antwort, dazu die Suche für den Chat (`retrieval.py`) |
+| `app/chunks.py`, `app/search.py`, `app/steering.py` | Chunks, hybride Suche und Steering-Datei für den Chat |
+| `app/documents/` | Dateien zum Herunterladen: Word, Excel, ZIP und Management-Bericht (Aussehen: `templates/`) |
+| `app/storage/` | alles, was in `data/` gespeichert wird: Einstellungen, Opportunity Files, Legal-Kommentare und Berichte |
 | `app/defaults.py` | Standardtexte: Kriterien, Anatomie-Teile und alle Prompts, die in der Oberfläche änderbar sind |
-| `app/templates/` | Aussehen und Umblättern des Management-Berichts |
-| `app/static/js/panels/` | aufklappbare Bereiche links |
+| `app/static/js/panels/` | aufklappbare Bereiche links, Gemeinsames in `editor.js` |
 | `app/static/js/analysis/` | Ablauf einer Auswertung |
 | `app/static/js/viewer/` | Ansicht rechts, je Reiter eine Datei |
-| `app/chunks.py`, `app/search.py`, `app/steering.py` | Chunks, hybride Suche und Steering-Datei für den Chat |
-| `app/static/js/chat.js` | Chat als eigenständiger Baustein |
-| `app/static/js/opportunity/` | eigene Seite eines Opportunity Files (`opportunity.html`) |
+| `app/static/js/chat.js`, `ask.js` | Chat als eigenständiger Baustein: Anzeige und Ablauf einer Frage |
+| `app/static/js/opportunity/` | eigene Seite eines Opportunity Files (`opportunity.html`), die Arbeitsliste in `worklist/` |
 | `extractor/` | Text aus PDF, Word, Excel und Textdateien auslesen |
 
 `tools/mock_llm.py` ersetzt das LLM beim Ausprobieren der Oberfläche. Das Aussehen steht in `app/static/css/theme.css`.
@@ -169,8 +170,9 @@ Die Versionsnummer steht in `app/VERSION` und wird bei jeder Änderung hochgezä
 `app/static/release-notes.md` und lassen sich direkt auf GitHub bearbeiten: `## Überschrift`, darunter Punkte mit `- `. Nach dem Speichern auf
 `main` baut GitHub neue Images.
 
-Welche Pakete in welcher Version und mit welcher Lizenz in den Images stecken, steht als SBOM (CycloneDX 1.6) in `sbom/`, je Image eine Datei.
-GitHub Actions erneuert sie nach jedem Bau auf `main`. In Python-Pakete fest eingebaute Bibliotheken, etwa PDFium, sind nicht einzeln aufgeführt.
+Welche Pakete in welcher Version und mit welcher Lizenz in den Images stecken, steht als SBOM (CycloneDX 1.6) in `sbom/`, je Image eine Datei:
+App, Extractor und das fremde Image des Rerankers (llama.cpp). GitHub Actions erneuert sie nach jedem Bau auf `main`. Nicht darin stehen
+in Python-Pakete fest eingebaute Bibliotheken, etwa PDFium, und Modelle: das des Rerankers, das beim Start geladen wird, und die auf dem Server des Sprachmodells.
 
 ## Kubernetes
 

@@ -1,9 +1,9 @@
 // Risikokatalog: Das Team trägt Risiken nach dem Template des Admins ein. Jedes Feld wird einzeln gespeichert
-import { $, count, errorHtml, esc } from "../dom.js";
+import { $, count, errorHtml, esc, isSure } from "../dom.js";
 import { api } from "../api.js";
-import { hint } from "../viewer/html.js";
+import { hint } from "../html.js";
 
-/** Passt ein gespeicherter Wert noch zum Feld? Gleiche Regeln wie _fits in api/opportunities.py. */
+/** Passt ein gespeicherter Wert noch zum Feld? Gleiche Regeln wie RiskField.accepts in app/models/opportunity.py. */
 function fits(field, text) {
   if (field.type === "choice") return field.options.includes(text);
   if (field.type === "number") return /^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(text);
@@ -86,10 +86,7 @@ export function initRisks(id, fields, risks) {
     const button = e.target.closest("button");
     if (!button) return;
     if ("addRisk" in button.dataset) add();
-    if ("delete" in button.dataset) {
-      if (!button.dataset.sure) { button.dataset.sure = "1"; button.textContent = "Löschen?"; return; }   // erst der zweite Klick löscht
-      remove(button.closest("[data-risk]").dataset.risk);
-    }
+    if ("delete" in button.dataset && isSure(button, "Löschen?")) remove(button.closest("[data-risk]").dataset.risk);
   });
   root.addEventListener("change", (e) => {
     if (!e.target.matches("[data-field]")) return;

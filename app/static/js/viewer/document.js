@@ -1,6 +1,6 @@
 // Reiter „Dokument“: PDF auf der richtigen Seite, sonst der Text mit markierter Fundstelle
 import { $, esc } from "../dom.js";
-import { label, place } from "./html.js";
+import { label, place } from "../html.js";
 
 let docUrl = null;   // Adresse der angezeigten PDF im Browser, wird beim Wechsel freigegeben
 

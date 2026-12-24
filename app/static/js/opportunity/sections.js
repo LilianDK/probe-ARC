@@ -1,12 +1,10 @@
 // Inhalt des Opportunity Files, geordnet nach dem, was für das Angebot gebraucht wird
-import { count, esc } from "../dom.js";
+import { count, dateText, esc } from "../dom.js";
 import { VERDICTS } from "../state.js";
-import { hint, label, points, refs } from "../viewer/html.js";
+import { hint, label, points, refs } from "../html.js";
 
 const NOTHING = hint("In den Unterlagen nichts gefunden.");
 const TERMS = ["vertragsmodell", "haftung", "strafen", "ip", "zahlung", "kuendigung", "compliance"];
-
-const date = (iso) => new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 // ---------- Kopf ----------
 /** Tage bis zur Abgabe, nach Kalendertagen am Ort des Lesers. */
@@ -22,14 +20,14 @@ function factsHtml(t) {
   const facts = [
     ["Einstufung", VERDICTS[t.verdict] || VERDICTS.unklar],
     ["Auftraggeber", t.client || "nicht erkannt"],
-    ["Abgabefrist", t.deadline ? `${date(t.deadline)} (${daysLeft(t.deadline)})` : "nicht erkannt"],
+    ["Abgabefrist", t.deadline ? `${dateText(t.deadline)} (${daysLeft(t.deadline)})` : "nicht erkannt"],
     ["Volumen", t.volume_eur == null ? "nicht genannt" : `${t.volume_eur.toLocaleString("de-DE")} €`],
   ];
   return `<dl class="facts">${facts.map(([k, v]) => `<div><dt class="label">${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 }
 
 export function headHtml(t, savedAt) {
-  return `<p class="lead">Arbeitsgrundlage für das Angebot, Stand ${date(savedAt)}. Von einem lokalen Sprachmodell erstellt, es kann Anforderungen übersehen oder falsch deuten. Vor der Abgabe anhand der Unterlagen prüfen.</p>
+  return `<p class="lead">Arbeitsgrundlage für das Angebot, Stand ${dateText(savedAt)}. Von einem lokalen Sprachmodell erstellt, es kann Anforderungen übersehen oder falsch deuten. Vor der Abgabe anhand der Unterlagen prüfen.</p>
     ${t.warnings.length ? `<details class="notice warn"><summary>${count(t.warnings.length, "Hinweis", "Hinweise")} zur Auswertung, Angaben können fehlen</summary><ul>${t.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}`;
 }
 
@@ -80,7 +78,7 @@ const SECTIONS = [
   ["termine", "Termine", dates],
   ["kriterien", "Bewertungskriterien", criteria],
   ["fragenkatalog", "Fragenkatalog", () => '<div id="catalog"></div>'],   // Inhalt aus catalog.js
-  ["arbeitsliste", null, () => '<div id="worklist"></div>', true],   // Name aus den Einstellungen, Inhalt aus worklist.js
+  ["arbeitsliste", null, () => '<div id="worklist"></div>', true],   // Name aus den Einstellungen, Inhalt aus worklist/
   ["risiken", "Risiken", risks],
   ["risikokatalog", "Risikokatalog", () => '<div id="risk-catalog"></div>'],   // Inhalt aus risks.js
   ["vertrag", "Vertrag", contract],

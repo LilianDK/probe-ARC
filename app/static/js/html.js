@@ -1,6 +1,6 @@
-// Bausteine der Ansicht: Quellenverweise und Listen mit Fundstellen.
-// Die data-Attribute der Knöpfe wertet index.js aus.
-import { esc } from "../dom.js";
+// Bausteine für alle Ansichten: Überschriften, Quellenverweise und Listen mit Fundstellen.
+// Die Klicks auf data-passage wertet die jeweilige Seite aus.
+import { esc } from "./dom.js";
 
 export const label = (text) => `<span class="label">${text}</span>`;
 export const hint = (html) => `<p class="hint">${html}</p>`;
