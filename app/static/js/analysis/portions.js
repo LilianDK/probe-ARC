@@ -1,17 +1,6 @@
 // Lange Texte in Portionen teilen, die in das Kontextfenster passen, und Portion für Portion abarbeiten
+import { split } from "../dom.js";
 import { attempt } from "./job.js";
-
-/** Der Reihe nach auf Gruppen verteilen, deren Größe zusammen höchstens limit ist. */
-export function split(items, sizeOf, limit) {
-  const groups = [];
-  let size = Infinity;
-  for (const item of items) {
-    if (size + sizeOf(item) > limit) { groups.push([]); size = 0; }
-    groups.at(-1).push(item);
-    size += sizeOf(item);
-  }
-  return groups;
-}
 
 /** Absätze einer Ausschreibung in Portionen für die KI. */
 export const portions = (t, passages) => split(passages, (p) => p.text.length, t.chunkChars || 12000);

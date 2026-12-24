@@ -9,7 +9,9 @@
   questions       Bieterfragen formulieren
   embeddings      Vektoren für die Suche im Chat berechnen
   reranker        Treffer der Suche im Chat neu sortieren
-  chat            Fragen zu den Unterlagen aus gefundenen Textstellen beantworten
+  retrieval       Absätze zu einer Frage im Chat suchen
+  chat            Fragen zu den Unterlagen aus gefundenen Absätzen beantworten
+  checks          Prüfliste für die Arbeitsliste erstellen
   overview        worum es geht, mit Titel, Auftraggeber, Frist und Volumen
   report          Angaben für den Management-Bericht sammeln und verdichten
 """

@@ -9,6 +9,7 @@ import { initLegal, renderLegal } from "./panels/legal.js";
 import { initChatPrompt, renderChatPromptState } from "./panels/chat-prompt.js";
 import { initCoverFields, renderCoverState } from "./panels/cover.js";
 import { initCatalog, renderCatalogState } from "./panels/catalog.js";
+import { initRiskTemplate, renderRiskTemplateState } from "./panels/risk-template.js";
 import { initReportPrompts } from "./panels/report-prompts.js";
 import { initUpload } from "./panels/upload.js";
 import { initResults, renderResults } from "./results.js";
@@ -18,35 +19,20 @@ import { initMenu } from "./menu.js";
 import { initNotes } from "./notes.js";
 import { checkHealth } from "./health.js";
 
-initTheme();
-initRoamer();
-initNotes();
-initAccess();
-initCriteria();
-initAnatomy();
-initLegal();
-initChatPrompt();
-initReportPrompts();
-initCoverFields();
-initCatalog();
-initUpload();
-initResults();
-initViewer();
+[initTheme, initRoamer, initNotes, initAccess, initCriteria, initAnatomy, initLegal, initChatPrompt, initReportPrompts, initCoverFields,
+  initCatalog, initRiskTemplate, initUpload, initResults, initViewer].forEach((init) => init());
 onChange(renderResults);
 initMenu({ newTab: true, onRemove: (id) => {
   state.tenders.filter((t) => t.fileId === id).forEach((t) => { t.fileId = null; });
   renderResults();
 } });
 
-[state.criteria, state.anatomy, state.legal, state.chatPrompt, state.reportSections, state.coverFields, state.worklist, state.catalog] = await Promise.all([
-  api.getCriteria(), api.getAnatomy(), api.getLegal(), api.getChatPrompt(), api.getReportPrompts(), api.getCoverFields(), api.getWorklist(), api.getCatalog(),
-]);
-renderCriteriaState();
-renderAnatomyState();
-renderLegal();
-renderChatPromptState();
-renderCoverState();
-renderCatalogState();
+// Einstellungen des Admins: Feld in state -> Aufruf
+const SETTINGS = { criteria: api.getCriteria, anatomy: api.getAnatomy, legal: api.getLegal, chatPrompt: api.getChatPrompt, reportSections: api.getReportPrompts,
+  coverFields: api.getCoverFields, worklist: api.getWorklist, catalog: api.getCatalog, riskTemplate: api.getRiskTemplate };
+await Promise.all(Object.entries(SETTINGS).map(async ([field, load]) => { state[field] = await load(); }));
+[renderCriteriaState, renderAnatomyState, renderLegal, renderChatPromptState, renderCoverState, renderCatalogState, renderRiskTemplateState]
+  .forEach((render) => render());
 initAccordion();   // erst nach dem Laden, damit aufgeklappte Abschnitte gefüllt werden
 renderResults();
 checkHealth();

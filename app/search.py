@@ -32,23 +32,29 @@ def _weight(wanted: str, word: str) -> float:
     """1 bei gleichem Wort, weniger bei Wortteilen: "Haftung" passt auch zu "Haftungsobergrenze" und umgekehrt."""
     if wanted == word:
         return 1.0
-    short, long = sorted((wanted, word), key=len)
+    short, long = (wanted, word) if len(wanted) < len(word) else (word, wanted)
     return PARTIAL if len(short) >= MIN_PARTIAL and short in long else 0.0
 
 
 def by_words(texts: list[str], query: str) -> list[int]:
     """Positionen der Texte mit passenden Wörtern, beste zuerst."""
-    counts = [Counter(words(t)) for t in texts]
-    lengths = [sum(c.values()) for c in counts]
+    found_in: dict[str, list[tuple[int, int]]] = {}   # Wort -> [(Position des Textes, Anzahl darin)]
+    lengths = []
+    for i, text in enumerate(texts):
+        counts = Counter(words(text))
+        lengths.append(counts.total())
+        for word, n in counts.items():
+            found_in.setdefault(word, []).append((i, n))
     average = sum(lengths) / len(lengths) if any(lengths) else 1
-    vocabulary = set().union(*counts)
     scores = [0.0] * len(texts)
     for wanted in dict.fromkeys(words(query)):
-        weights = {word: w for word in vocabulary if (w := _weight(wanted, word))}
-        hits = [(i, sum(n * weights[word] for word, n in c.items() if word in weights)) for i, c in enumerate(counts)]
-        hits = [(i, n) for i, n in hits if n]
+        hits: dict[int, float] = {}
+        for word, places in found_in.items():
+            if weight := _weight(wanted, word):
+                for i, n in places:
+                    hits[i] = hits.get(i, 0) + n * weight
         rarity = math.log(1 + (len(texts) - len(hits) + 0.5) / (len(hits) + 0.5))
-        for i, n in hits:
+        for i, n in hits.items():
             scores[i] += rarity * n * (K1 + 1) / (n + K1 * (1 - B + B * lengths[i] / average))
     return sorted((i for i, s in enumerate(scores) if s), key=lambda i: -scores[i])
 

@@ -1,3 +1,15 @@
+## 0.9.1 (24.12.2026)
+- Der gesamte Code von App und Oberfläche ist neu geordnet: kleinere Dateien, weniger Doppeltes. Bedienung und Ergebnisse bleiben gleich, gespeicherte Ausschreibungen und Einstellungen gelten weiter
+- Chat: Die Suche in sehr großen Unterlagen hält die App nicht mehr an, andere können währenddessen weiterarbeiten. Sie ist auch schneller und findet dasselbe wie vorher
+- Die SBOM umfasst jetzt auch das Image des Rerankers
+- Pakete unverändert
+
+## 0.9.0 (24.12.2026)
+- Neu: Risikokatalog in jedem Opportunity File. Das Team trägt Risiken von Hand ein, jede Eingabe wird sofort gespeichert und gilt für alle
+- Der Admin legt im Template fest, welche Felder ein Risiko hat und welchen Typ: Text, Zahl, Datum oder Dropdown mit eigenen Werten. Ein Vorschlag mit acht Feldern ist schon angelegt
+- Ändert sich das Template, geht nichts verloren: Was nicht mehr passt, bleibt beim Risiko als früherer Wert sichtbar
+- Pakete unverändert
+
 ## 0.8.0 (23.12.2026)
 - Neu: Fragenkatalog. Der Admin lädt ihn als Excel, CSV oder Text hoch oder trägt die Fragen von Hand ein, auf Wunsch nach Themen gruppiert
 - Nach jeder Auswertung beantwortet der Chat die Fragen aus den Unterlagen. Die Antworten stehen mit Quelle im Opportunity File und sind von Hand änderbar. Die Auswertung dauert dadurch je Frage länger
@@ -157,6 +169,8 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 - **M9 Kategorien auswählen:** Als Bid-Management möchte ich je Ausschreibung Kategorien hinzufügen und entfernen, damit die Liste nur Nötiges zeigt. Fertig, wenn die Standardkategorien vorausgewählt sind, die Auswahl für alle gilt, sich das Entfernen rückgängig machen lässt und bearbeitete Einträge einer entfernten Kategorie sichtbar bleiben.
 - **M10 Betroffene Dokumente und Stellen:** Als Bid-Management möchte ich je Kategorie sehen, welche Dokumente und Stellen zu prüfen sind und was daran zu klären ist, damit nichts übersehen wird. Fertig, wenn jede Stelle zur Quelle führt, sich die Beschreibung ändern lässt und ein neuer Durchlauf keine Änderung von Hand überschreibt.
 - **M11 Eigene Zeilen:** Als Bid-Management möchte ich Partner, Referenzen, Personen und Aufgaben selbst eintragen, damit alles an einem Ort steht. Fertig, wenn jede Zeile Status und Notiz hat, sich ändern und löschen lässt und eine neue Auswertung sie nicht löscht.
+- **M12 Risikokatalog führen:** Als Bid-Management möchte ich zu jeder Ausschreibung Risiken eintragen, damit sie das Angebot begleiten. Fertig, wenn sich Einträge anlegen, ändern und löschen lassen, der Stand für alle gilt und eine neue Auswertung nichts davon löscht.
+- **M13 Template des Risikokatalogs:** Als Admin möchte ich die Felder eines Risikos samt Typ und Dropdown-Werten festlegen, damit der Katalog zu unserem Vorgehen passt. Fertig, wenn das Template in jedem Opportunity File gilt, sich auf den Standard zurücksetzen lässt und vorhandene Einträge eine Änderung überstehen.
 
 
 ## Bewusst nicht enthalten

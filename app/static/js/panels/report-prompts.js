@@ -1,9 +1,9 @@
 // Prompts der Bestandteile des Management-Berichts bearbeiten
-import { $, confirmClick, errorHtml, esc, okHtml } from "../dom.js";
+import { $, confirmClick, esc } from "../dom.js";
 import { api } from "../api.js";
 import { state } from "../state.js";
 import { locked } from "./access.js";
-import { onOpen, setOpen } from "./accordion.js";
+import { initEditor, saving } from "./editor.js";
 
 const PAGES = { content: "Seite 1: Inhaltliche Analyse", contract: "Seite 2: Vertragliche Analyse" };
 
@@ -14,19 +14,14 @@ function fill() {
   $("report-msg").textContent = "";
 }
 
-async function save(prompts) {
-  try {
-    state.reportSections = await api.saveReportPrompts(prompts);
-    fill();
-    $("report-msg").innerHTML = okHtml("Gespeichert.");
-  } catch (err) {
-    $("report-msg").innerHTML = errorHtml(err.message);
-  }
-}
+const save = (prompts) => saving("report-msg", async () => {
+  state.reportSections = await api.saveReportPrompts(prompts);
+  fill();
+});
+
+const read = () => Object.fromEntries([...document.querySelectorAll("#report-list [data-key]")].map((el) => [el.dataset.key, el.value]));
 
 export function initReportPrompts() {
-  $("report-save").addEventListener("click", () => save(Object.fromEntries([...document.querySelectorAll("#report-list [data-key]")].map((el) => [el.dataset.key, el.value]))));
+  initEditor("report", "report", { fill, save: () => save(read()) });
   confirmClick($("report-reset"), () => save({}));
-  $("report-cancel").addEventListener("click", () => setOpen("report", false));
-  onOpen("report", fill);
 }

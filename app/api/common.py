@@ -14,6 +14,13 @@ from passages import blocks, chunk
 MAX_BYTES = config.MAX_UPLOAD_MB * 1024 * 1024
 
 
+def require_unique(names: Iterable[str], ids: Iterable[str], message: str) -> None:
+    """400, wenn ein Name (ohne Groß/klein) oder eine Kennung doppelt vorkommt."""
+    names, ids = [n.casefold() for n in names], list(ids)
+    if len({*names}) != len(names) or len({*ids}) != len(ids):
+        raise HTTPException(400, message)
+
+
 def dump(items: Iterable[BaseModel]) -> list[dict]:
     return [x.model_dump() for x in items]
 

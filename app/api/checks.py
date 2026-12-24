@@ -3,7 +3,7 @@ from fastapi import APIRouter
 
 from api.common import dump, run_llm
 from llm import checks
-from models import CheckDescribeRequest, CheckFindRequest
+from models.worklist import CheckDescribeRequest, CheckFindRequest
 
 router = APIRouter(prefix="/api/checks")
 

@@ -581,3 +581,57 @@ def test_reference_text_belongs_to_its_question_only():
     assert save(needs_reference=False, reference="Haftung").json()[0]["reference_key"] == ""
     assert client.get("/api/catalog/q1/reference").status_code == 404
     client.put("/api/catalog", json=[])
+
+
+# ---------- Risikokatalog ----------
+def test_risk_template_can_be_changed_and_reset():
+    path = "/api/risk-template"
+    assert client.get(path).json() == {"fields": defaults.RISK_TEMPLATE, "default": defaults.RISK_TEMPLATE}
+    field = {"id": "a", "name": "Schaden", "type": "choice", "options": [" klein ", "", "groß", "klein"]}
+    assert client.put(path, json=[field]).json()["fields"] == [{**field, "options": ["klein", "groß"]}]
+    assert client.put(path, json=[{**field, "type": "number"}]).json()["fields"][0]["options"] == []
+    assert client.put(path, json=[{**field, "options": [" "]}]).status_code == 422
+    assert client.put(path, json=[{**field, "name": " "}]).status_code == 422
+    assert client.put(path, json=[{**field, "type": "farbe"}]).status_code == 422
+    assert client.put(path, json=[field, {**field, "id": "b", "name": "schaden"}]).status_code == 400
+    assert client.put(path, json=[]).json()["fields"] == defaults.RISK_TEMPLATE
+
+
+def test_risks_survive_template_changes_and_new_analysis():
+    template = [{"id": "t", "name": "Titel", "type": "text", "options": []}, {"id": "s", "name": "Stufe", "type": "choice", "options": ["niedrig", "hoch"]}]
+    client.put("/api/risk-template", json=template)
+    path = "/api/opportunities/" + client.post("/api/opportunities", json=report_body()).json()["id"]
+    assert client.get(path).json()["risks"] == []
+    risk = f'{path}/risks/{client.post(path + "/risks").json()["id"]}'
+
+    def put(field, text):
+        return client.put(risk, json={"field": field, "text": text})
+    put("t", " Ausfall ")
+    assert put("s", "hoch").json()["values"] == {"t": {"name": "Titel", "text": "Ausfall"}, "s": {"name": "Stufe", "text": "hoch"}}
+    assert put("s", "mittel").status_code == 400 and put("x", "y").status_code == 400
+
+    client.put("/api/risk-template", json=[{**template[1], "options": ["gelb"]}])   # Feld „Titel“ und Wert „hoch“ entfallen
+    client.put(path, json=report_body())
+    put("s", "gelb")
+    assert client.get(path).json()["risks"][0]["values"] == {"t": {"name": "Titel", "text": "Ausfall"}, "s": {"name": "Stufe", "text": "gelb"}}
+    assert put("s", "").json()["values"] == {"t": {"name": "Titel", "text": "Ausfall"}}
+
+    assert client.delete(risk).status_code == 200 and client.delete(risk).status_code == 404
+    assert put("s", "gelb").status_code == 404 and client.get(path).json()["risks"] == []
+    client.delete(path)
+    assert client.post(path + "/risks").status_code == 404
+    client.put("/api/risk-template", json=[])
+
+
+@pytest.mark.parametrize("kind, good, bad", [
+    ("number", ["12", "-1.5", "1e21"], ["zwölf", "1,5", "nan", "٣"]),
+    ("date", ["2027-02-28"], ["2027-02-30", "28.02.2027", "20270228"]),
+    ("long", ["Zeile 1\nZeile 2"], []),
+])
+def test_risk_values_must_fit_the_type(kind, good, bad):
+    client.put("/api/risk-template", json=[{"id": "f", "name": "Feld", "type": kind}])
+    path = "/api/opportunities/" + client.post("/api/opportunities", json=report_body()).json()["id"]
+    risk = f'{path}/risks/{client.post(path + "/risks").json()["id"]}'
+    assert [client.put(risk, json={"field": "f", "text": x}).status_code for x in good + bad] == [200] * len(good) + [400] * len(bad)
+    client.delete(path)
+    client.put("/api/risk-template", json=[])

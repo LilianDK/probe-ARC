@@ -8,8 +8,8 @@ from pathlib import PurePosixPath
 
 from openpyxl import load_workbook
 
-MAX_QUESTIONS = 500                  # wie in models.Catalog
-MAX_QUESTION = 1500                  # Zeichen, wie in models.CatalogQuestion
+from models.opportunity import MAX_QUESTION, MAX_QUESTIONS
+
 MAX_TOPIC = 100
 MAX_ROWS = 5000                      # so viele Zeilen je Blatt werden höchstens gelesen
 MAX_COLUMNS = 50

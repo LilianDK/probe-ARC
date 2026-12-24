@@ -17,7 +17,7 @@ export function loadProgress(id, list) {
 export const entryOf = (section, text) => entries.get(key(section, text)) || { section, text, status: 0, note: "", category: "" };
 export const entriesOf = (sections) => [...entries.values()].filter((x) => sections.includes(x.section));
 
-// Selbst ergänzte Einträge haben je Kategorie einen eigenen Bereich, damit derselbe Name in mehreren stehen kann (storage/opportunities.py)
+// Selbst ergänzte Einträge haben je Kategorie einen eigenen Bereich, damit derselbe Name in mehreren stehen kann (storage/opportunities/worklist.py)
 const OWN = "eigen:";
 export const isOwn = (section) => section.startsWith(OWN);
 export const ownSection = (category) => OWN + category;

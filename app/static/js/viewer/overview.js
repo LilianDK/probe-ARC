@@ -2,7 +2,7 @@
 import { errorHtml, esc } from "../dom.js";
 import { VERDICTS } from "../state.js";
 import { fileUrl } from "../menu.js";
-import { hint, label, points } from "./html.js";
+import { hint, label, points } from "../html.js";
 import { spotterHtml } from "./spotter.js";
 
 function reportHtml(t) {

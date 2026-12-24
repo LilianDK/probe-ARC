@@ -1,7 +1,7 @@
 // Reiter „Einstufung“: Begründung, Belege und Hinweise
 import { errorHtml, esc } from "../dom.js";
 import { VERDICTS } from "../state.js";
-import { hint, label, place } from "./html.js";
+import { hint, label, place } from "../html.js";
 
 /** Verweise [3] im Text in Knöpfe umwandeln. */
 const withRefs = (text) => esc(text).replace(/\[(\d+)\]/g, '<button class="ref" type="button" data-evidence="$1">[$1]</button>');

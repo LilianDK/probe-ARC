@@ -7,13 +7,14 @@ from html import escape
 from pathlib import Path
 
 from defaults import REPORT_SECTIONS
-from models import ReportItem, ReportRequest, verdict_text
+from models.common import verdict_text
+from models.report import ReportItem, ReportRequest
 
-ROOT = Path(__file__).parent
-CSS = (ROOT / "templates/report.css").read_text(encoding="utf-8")
-JS = (ROOT / "templates/report.js").read_text(encoding="utf-8")
+TEMPLATES = Path(__file__).parent / "templates"
+CSS = (TEMPLATES / "report.css").read_text(encoding="utf-8")
+JS = (TEMPLATES / "report.js").read_text(encoding="utf-8")
 # Icon steckt in der Datei, damit der Bericht auch ohne die App vollständig ist
-ICON = base64.b64encode((ROOT / "static/img/favicon.svg").read_bytes()).decode()
+ICON = base64.b64encode((Path(__file__).parents[1] / "static/img/favicon.svg").read_bytes()).decode()
 
 # Bestandteile je Seite: (Schlüssel, Breite und Farbe des Abschnitts, Art der Liste). "bars" zeigt Gewichtungen als Balken.
 # "ungewoehnlich" fehlt hier, weil dieser Bestandteil als Tabelle erscheint (_clause_rows)

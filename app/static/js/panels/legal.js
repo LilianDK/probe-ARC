@@ -1,8 +1,8 @@
 // Frühere Legal-Kommentare: hochladen, je Organisation verwalten, Prompt für den Abgleich
-import { $, count, errorHtml, esc, okHtml, settings } from "../dom.js";
+import { $, count, errorHtml, esc, isSure, okHtml, settings } from "../dom.js";
 import { api } from "../api.js";
 import { state } from "../state.js";
-import { onOpen, setOpen } from "./accordion.js";
+import { initEditor, saving } from "./editor.js";
 
 const orgs = () => state.legal.organisations;
 let busy = false;
@@ -88,36 +88,36 @@ async function upload(files) {
   message(notes.join("<br>"));
 }
 
-async function savePrompt(text) {
+const savePrompt = (text) => saving("legal-prompt-msg", async () => {
+  state.legal = await api.saveLegalPrompt(text);
+  $("legal-prompt").value = state.legal.prompt;
+});
+
+function fill() {
+  $("legal-prompt").value = state.legal.prompt;
+  $("legal-prompt-msg").textContent = "";
+}
+
+async function removeDocument(id) {
   try {
-    state.legal = await api.saveLegalPrompt(text);
-    $("legal-prompt").value = state.legal.prompt;
-    $("legal-prompt-msg").innerHTML = okHtml("Gespeichert.");
+    state.legal = await api.removeLegal(id);
+    renderLegal();
+    message("");
   } catch (err) {
-    $("legal-prompt-msg").innerHTML = errorHtml(err.message);
+    message(errorHtml(err.message));
   }
 }
 
 export function initLegal() {
+  initEditor("legal", "legal", { fill, save: () => savePrompt($("legal-prompt").value) });
+  $("legal-reset").addEventListener("click", () => savePrompt(""));
   $("legal-pick").addEventListener("click", () => {
     if ($("legal-org").value.trim()) $("legal-file").click(); else upload([]);
   });
   $("legal-file").addEventListener("change", (e) => { upload([...e.target.files]); e.target.value = ""; });
   $("legal-scope").addEventListener("change", (e) => settings.set("legal-scope", e.target.value));
-  $("legal-list").addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-remove]");
-    if (!b) return;
-    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Wirklich entfernen?"; return; }   // erst der zweite Klick löscht
-    try {
-      state.legal = await api.removeLegal(b.dataset.remove);
-      renderLegal();
-      message("");
-    } catch (err) {
-      message(errorHtml(err.message));
-    }
+  $("legal-list").addEventListener("click", (e) => {
+    const button = e.target.closest("[data-remove]");
+    if (button && isSure(button, "Wirklich entfernen?")) removeDocument(button.dataset.remove);
   });
-  $("legal-save").addEventListener("click", () => savePrompt($("legal-prompt").value));
-  $("legal-reset").addEventListener("click", () => savePrompt(""));
-  $("legal-cancel").addEventListener("click", () => setOpen("legal", false));
-  onOpen("legal", () => { $("legal-prompt").value = state.legal.prompt; $("legal-prompt-msg").textContent = ""; });
 }

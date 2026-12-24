@@ -109,6 +109,8 @@ REPORT_SECTIONS = {
     },
 }
 
+REPORT_TITLES = {key: title for sections in REPORT_SECTIONS.values() for key, (title, _) in sections.items()}
+
 # System-Prompt für den Chat mit den Unterlagen (geändert: data/chat_prompt.txt)
 CHAT_PROMPT = (
     "Du beantwortest Fragen zu einer Ausschreibung auf Deutsch, für jemanden, der ein Angebot vorbereitet.\n"
@@ -124,6 +126,20 @@ CATALOG = [
     {"id": "platzhalter-referenz", "topic": "Mit Referenzdokument",
      "question": "Platzhalter: Hier die Frage eintragen, die mit dem Referenzdokument beantwortet werden soll.",
      "needs_reference": True, "reference": ""},
+]
+
+# Template des Risikokatalogs im Opportunity File (geändert: data/risk_template.json)
+# type: text (einzeilig), long (mehrzeilig), number, date oder choice (Dropdown mit den Werten aus options)
+RISK_TEMPLATE = [
+    {"id": "risiko", "name": "Risiko", "type": "long", "options": []},
+    {"id": "kategorie", "name": "Kategorie", "type": "choice",
+     "options": ["Vertrag", "Termine", "Kosten", "Technik", "Personal", "Informationssicherheit und Datenschutz", "Sonstiges"]},
+    {"id": "wahrscheinlichkeit", "name": "Eintrittswahrscheinlichkeit", "type": "choice", "options": ["niedrig", "mittel", "hoch"]},
+    {"id": "auswirkung", "name": "Auswirkung", "type": "choice", "options": ["niedrig", "mittel", "hoch"]},
+    {"id": "massnahme", "name": "Maßnahme", "type": "long", "options": []},
+    {"id": "zustaendig", "name": "Zuständig", "type": "text", "options": []},
+    {"id": "frist", "name": "Frist", "type": "date", "options": []},
+    {"id": "status", "name": "Status", "type": "choice", "options": ["offen", "in Bearbeitung", "erledigt"]},
 ]
 
 # Name der Arbeitsliste im Opportunity File (geändert: data/worklist_name.txt)

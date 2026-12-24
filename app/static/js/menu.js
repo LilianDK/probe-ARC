@@ -1,5 +1,5 @@
 // Menü „Ausschreibungen“ in der Kopfzeile beider Seiten: alle bisher ausgewerteten Ausschreibungen öffnen oder löschen
-import { $, errorHtml, esc } from "./dom.js";
+import { $, dateText, errorHtml, esc, isSure } from "./dom.js";
 import { api } from "./api.js";
 import { VERDICTS } from "./state.js";
 
@@ -15,10 +15,8 @@ let options = {};
 
 export const fileUrl = (id) => `opportunity.html?id=${encodeURIComponent(id)}`;
 
-const day = (iso) => new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-
 function rowHtml(f) {
-  const facts = [f.client, VERDICTS[f.verdict], f.deadline && `Abgabe ${day(f.deadline)}`, `Stand ${day(f.saved_at)}`].filter(Boolean);
+  const facts = [f.client, VERDICTS[f.verdict], f.deadline && `Abgabe ${dateText(f.deadline)}`, `Stand ${dateText(f.saved_at)}`].filter(Boolean);
   const target = f.id === options.current ? ' aria-current="page"' : options.newTab ? ' target="_blank" rel="noopener"' : "";
   return `<div class="file-row"><a href="${fileUrl(f.id)}"${target}><strong>${esc(f.title)}</strong><span class="sub">${esc(facts.join(" · "))}</span></a>
     <button class="secondary" type="button" data-remove="${esc(f.id)}" aria-label="${esc(f.title)} löschen">Löschen</button></div>`;
@@ -68,8 +66,7 @@ export function initMenu(settings) {
   $("menu-filter").addEventListener("input", render);
   $("menu-list").addEventListener("click", (e) => {
     const b = e.target.closest("[data-remove]");
-    if (!b) return;
-    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Mit allen Notizen löschen?"; return; }   // erst der zweite Klick löscht
+    if (!b || !isSure(b, "Mit allen Notizen löschen?")) return;
     e.stopPropagation();   // die Zeile verschwindet, der Klick gälte sonst als außerhalb
     remove(b.dataset.remove);
   });

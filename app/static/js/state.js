@@ -11,6 +11,7 @@ export const state = {
   reportSections: [],                    // Bestandteile des Management-Berichts: {key, kind, title, prompt}
   coverFields: [],                       // Felder auf dem Deckblatt der Opportunity Files: {id, name, question}
   catalog: [],                           // Fragenkatalog: {id, topic, question, needs_reference, reference}
+  riskTemplate: { fields: [], default: [] },   // Felder des Risikokatalogs: {id, name, type, options}
   worklist: { text: "", default: "", categories: [], default_categories: [] },   // Name und Kategorien der Arbeitsliste im Opportunity File
   tenders: [],                           // ein Eintrag je Ausschreibung (siehe newTender)
   selectedId: null,                      // Ausschreibung in der Ansicht rechts

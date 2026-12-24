@@ -2,7 +2,7 @@
 import { api } from "../api.js";
 import { saveBlob } from "../dom.js";
 import { reportData } from "../report.js";
-import { passage } from "./html.js";
+import { passage } from "../html.js";
 
 function exportData(t) {
   const { reasoning, verdict, evidence, note } = t.result;

@@ -66,6 +66,10 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
     Quelle im Opportunity File. Von Hand geänderte bleiben stehen, auch wenn die Frage aus dem Katalog verschwindet. Ändert sich eine Frage, gilt ihre Antwort wieder als offen.
     Eine Frage kann ein Referenzdokument haben, dessen Text der Admin dort einfügt. Die KI durchsucht ihn getrennt von der Ausschreibung und bekommt von beiden je
     höchstens die Hälfte von `kontext` aus der Steering-Datei. Fehlt der Text, wird die Frage nicht gestellt.
+14. **Risikokatalog:** Jedes Opportunity File enthält einen Risikokatalog, den das Team von Hand ausfüllt. Welche Felder ein Risiko hat, legt der Admin unter
+    **Risikokatalog: Template** fest: Name, Reihenfolge und Typ (Text ein- oder mehrzeilig, Zahl, Datum, Dropdown mit eigenen Werten). Das Template gilt für alle
+    Ausschreibungen. Ändert es sich, bleiben eingetragene Werte erhalten: Passt ein Wert nicht mehr zum Feld oder gibt es das Feld nicht mehr, steht er als früherer Wert
+    beim Risiko. Das gilt auch, wenn ein Dropdown-Wert umbenannt wird. Die Risiken aus der Auswertung stehen weiter in eigenen Abschnitten.
 
 Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten Opportunity Files.
 
@@ -120,6 +124,7 @@ Ablauf (RAG):
 - Auf dem Deckblatt ist geprüft, dass die Quelle existiert, nicht, ob die Antwort stimmt. Jedes Feld kostet bei der Auswertung bis zu drei zusätzliche KI-Anfragen, bei erweiterter Suche mehr.
 - Der Fragenkatalog hat höchstens 500 Fragen. Jede kostet so viele KI-Anfragen wie ein Feld des Deckblatts, mit Referenzdokument eine mehr. Texte der Referenzdokumente liegen
   im Klartext in `data/question_catalog.json` und sind für alle Nutzer der Installation sichtbar.
+- Ein Risikokatalog hat höchstens 1000 Einträge, das Template höchstens 50 Felder. Der Katalog wird nicht von der KI befüllt und steht nicht im Excel-Export der Arbeitsliste.
 - Neu auswerten geht nur, solange die Ausschreibung in der Liste der Hauptseite steht. Nach dem Neuladen die Unterlagen erneut hochladen, das ergibt ein neues Opportunity File.
 - Nach einer neuen Auswertung können Einträge anders lauten. Ihr Status und ihre Notizen stehen dann weiter in der Arbeitsliste, mit dem Vermerk „frühere Auswertung“.
 - Es gibt keine Anmeldung. Einstellungen gelten für alle Nutzer der Installation.
@@ -145,17 +150,18 @@ Der Code ist nach Aufgaben geordnet:
 
 | Ort | Inhalt |
 | --- | --- |
-| `app/api/` | Schnittstellen der App, getrennt nach Einstellungen, Verarbeitung, Chat, Legal-Kommentaren, Berichten und Opportunity Files |
-| `app/llm/` | je Aufgabe an das Sprachmodell eine Datei mit Anfrage, Antwortformat und Prüfung der Antwort |
-| `app/storage/` | alles, was in `data/` gespeichert wird |
+| `app/api/` | Schnittstellen der App, je Aufgabe eine Datei. Hier steht nur, was HTTP betrifft |
+| `app/models/` | Datenmodelle der Schnittstellen |
+| `app/llm/` | je Aufgabe an das Sprachmodell eine Datei mit Anfrage, Antwortformat und Prüfung der Antwort, dazu die Suche für den Chat (`retrieval.py`) |
+| `app/chunks.py`, `app/search.py`, `app/steering.py` | Chunks, hybride Suche und Steering-Datei für den Chat |
+| `app/documents/` | Dateien zum Herunterladen: Word, Excel, ZIP und Management-Bericht (Aussehen: `templates/`) |
+| `app/storage/` | alles, was in `data/` gespeichert wird: Einstellungen, Opportunity Files, Legal-Kommentare und Berichte |
 | `app/defaults.py` | Standardtexte: Kriterien, Anatomie-Teile und alle Prompts, die in der Oberfläche änderbar sind |
-| `app/templates/` | Aussehen und Umblättern des Management-Berichts |
-| `app/static/js/panels/` | aufklappbare Bereiche links |
+| `app/static/js/panels/` | aufklappbare Bereiche links, Gemeinsames in `editor.js` |
 | `app/static/js/analysis/` | Ablauf einer Auswertung |
 | `app/static/js/viewer/` | Ansicht rechts, je Reiter eine Datei |
-| `app/chunks.py`, `app/search.py`, `app/steering.py` | Chunks, hybride Suche und Steering-Datei für den Chat |
-| `app/static/js/chat.js` | Chat als eigenständiger Baustein |
-| `app/static/js/opportunity/` | eigene Seite eines Opportunity Files (`opportunity.html`) |
+| `app/static/js/chat.js`, `ask.js` | Chat als eigenständiger Baustein: Anzeige und Ablauf einer Frage |
+| `app/static/js/opportunity/` | eigene Seite eines Opportunity Files (`opportunity.html`), die Arbeitsliste in `worklist/` |
 | `extractor/` | Text aus PDF, Word, Excel und Textdateien auslesen |
 
 `tools/mock_llm.py` ersetzt das LLM beim Ausprobieren der Oberfläche. Das Aussehen steht in `app/static/css/theme.css`.
@@ -164,8 +170,9 @@ Die Versionsnummer steht in `app/VERSION` und wird bei jeder Änderung hochgezä
 `app/static/release-notes.md` und lassen sich direkt auf GitHub bearbeiten: `## Überschrift`, darunter Punkte mit `- `. Nach dem Speichern auf
 `main` baut GitHub neue Images.
 
-Welche Pakete in welcher Version und mit welcher Lizenz in den Images stecken, steht als SBOM (CycloneDX 1.6) in `sbom/`, je Image eine Datei.
-GitHub Actions erneuert sie nach jedem Bau auf `main`. In Python-Pakete fest eingebaute Bibliotheken, etwa PDFium, sind nicht einzeln aufgeführt.
+Welche Pakete in welcher Version und mit welcher Lizenz in den Images stecken, steht als SBOM (CycloneDX 1.6) in `sbom/`, je Image eine Datei:
+App, Extractor und das fremde Image des Rerankers (llama.cpp). GitHub Actions erneuert sie nach jedem Bau auf `main`. Nicht darin stehen
+in Python-Pakete fest eingebaute Bibliotheken, etwa PDFium, und Modelle: das des Rerankers, das beim Start geladen wird, und die auf dem Server des Sprachmodells.
 
 ## Kubernetes
 

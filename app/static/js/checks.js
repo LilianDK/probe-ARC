@@ -1,20 +1,9 @@
 // Prüfliste eines Opportunity Files: Die KI liest alle Unterlagen und listet je Kategorie die betroffenen Dokumente und Stellen
 import { api } from "./api.js";
+import { split } from "./dom.js";
 
 /** Ist die Kategorie in diesem Opportunity File ausgewählt? choices: Entscheidungen des Teams, sonst gilt die Vorauswahl. */
 export const isActive = (category, choices) => choices[category.id] ?? category.preset;
-
-/** Absätze in Portionen von höchstens limit Zeichen. */
-function portions(passages, limit) {
-  const result = [];
-  let size = Infinity;
-  for (const p of passages) {
-    if (size + p.text.length > limit) { result.push([]); size = 0; }
-    result.at(-1).push(p);
-    size += p.text.length;
-  }
-  return result;
-}
 
 /** Funde an derselben Fundstelle zu einem Eintrag zusammenfassen. */
 function mergeByPlace(t, document, found) {
@@ -49,7 +38,7 @@ export async function fillChecks(id, t, categories, { limit, onStep, onChecks = 
     const step = `Unterlagen prüfen ${i + 1}/${documents.length}: ${document}`;
     try {
       const found = [];
-      const batches = portions(t.passages.filter((p) => p.document === document), limit);
+      const batches = split(t.passages.filter((p) => p.document === document), (p) => p.text.length, limit);
       for (const [k, batch] of batches.entries()) {
         onStep(batches.length > 1 ? `${step}, Portion ${k + 1}/${batches.length}` : step);
         found.push(...await api.findChecks(t.name, tasks, batch));

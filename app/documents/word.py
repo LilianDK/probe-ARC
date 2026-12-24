@@ -7,7 +7,7 @@ from docx import Document
 from docx.enum.section import WD_ORIENT
 from docx.shared import Cm, Pt, RGBColor
 
-from models import Passage, Point
+from models.tender import Passage, Point
 
 NAVY, BLUE, MUTED = RGBColor(0x0B, 0x1F, 0x3D), RGBColor(0x1F, 0x5F, 0xBF), RGBColor(0x5B, 0x6B, 0x82)
 

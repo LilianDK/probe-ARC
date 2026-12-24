@@ -92,7 +92,7 @@ jobs:
           git pull --rebase
           git push
 
-  # SBOM der veröffentlichten Images. Läuft nach deploy, damit ein Fehler hier keine Auslieferung aufhält.
+  # SBOM aller Images des Releases. Läuft nach deploy, damit ein Fehler hier keine Auslieferung aufhält.
   sbom:
     needs: deploy
     runs-on: ubuntu-latest
@@ -111,10 +111,12 @@ jobs:
         run: |
           TAG="sha-${GITHUB_SHA::7}"
           mkdir -p sbom
-          for s in app extractor; do
-            "$SYFT" scan "registry:docker.io/${DOCKERHUB_USER}/probe-arc-$s:$TAG" --platform linux/amd64 \
-              -o "cyclonedx-json@1.6=sbom/probe-arc-$s.cdx.json"
-          done
+          scan() {   # Dienst, Image
+            "$SYFT" scan "registry:$2" --platform linux/amd64 -o "cyclonedx-json@1.6=sbom/probe-arc-$1.cdx.json"
+          }
+          scan app "docker.io/${DOCKERHUB_USER}/probe-arc-app:$TAG"
+          scan extractor "docker.io/${DOCKERHUB_USER}/probe-arc-extractor:$TAG"
+          scan reranker "$(yq -e '.reranker.image' charts/probe-arc/values.yaml)"   # fremdes Image (llama.cpp), gehört zum Release
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add sbom
