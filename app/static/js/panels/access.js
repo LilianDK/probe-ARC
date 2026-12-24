@@ -14,7 +14,7 @@ export const disabled = () => (state.admin ? "" : " disabled");
 function render() {
   const { admin } = state;
   $("view-toggle").textContent = `Sicht: ${admin ? "Admin" : "Nicht-Admin"}`;
-  $("view-toggle").title = admin ? "Zur Nicht-Admin-Sicht wechseln" : "Zur Admin-Sicht wechseln, um Prompts zu ändern";
+  $("view-toggle").title = admin ? "Zur Nicht-Admin-Sicht wechseln" : "Zur Admin-Sicht wechseln, um Prompts und Vorgaben zu ändern";
   document.body.classList.toggle("prompts-locked", !admin);
   document.querySelectorAll("[data-prompt]").forEach((el) => { el.readOnly = !admin; });
   document.querySelectorAll("[data-source], [data-preset], [data-needs], [data-type]").forEach((el) => { el.disabled = !admin; });
@@ -22,11 +22,12 @@ function render() {
   document.querySelectorAll("[data-access]").forEach((el) => { el.hidden = admin; });
 }
 
-export function initAccess() {
+/** onSwitch läuft nach jedem Wechsel. Standard: nicht gespeicherte Änderungen verwerfen. */
+export function initAccess(onSwitch = () => { if (!state.admin) refreshOpen(); }) {
   render();
   $("view-toggle").addEventListener("click", () => {
     state.admin = !state.admin;
     render();
-    if (!state.admin) refreshOpen();   // nicht gespeicherte Änderungen verwerfen
+    onSwitch();
   });
 }
