@@ -8,6 +8,7 @@ import { initAnatomy, renderAnatomyState } from "./panels/anatomy.js";
 import { initLegal, renderLegal } from "./panels/legal.js";
 import { initChatPrompt, renderChatPromptState } from "./panels/chat-prompt.js";
 import { initCoverFields, renderCoverState } from "./panels/cover.js";
+import { initWorklistSettings, renderWorklistState } from "./panels/worklist.js";
 import { initCatalog, renderCatalogState } from "./panels/catalog.js";
 import { initRiskTemplate, renderRiskTemplateState } from "./panels/risk-template.js";
 import { initReportPrompts } from "./panels/report-prompts.js";
@@ -20,7 +21,7 @@ import { initNotes } from "./notes.js";
 import { checkHealth } from "./health.js";
 
 [initTheme, initRoamer, initNotes, initAccess, initCriteria, initAnatomy, initLegal, initChatPrompt, initReportPrompts, initCoverFields,
-  initCatalog, initRiskTemplate, initUpload, initResults, initViewer].forEach((init) => init());
+  initWorklistSettings, initCatalog, initRiskTemplate, initUpload, initResults, initViewer].forEach((init) => init());
 onChange(renderResults);
 initMenu({ newTab: true, onRemove: (id) => {
   state.tenders.filter((t) => t.fileId === id).forEach((t) => { t.fileId = null; });
@@ -31,8 +32,8 @@ initMenu({ newTab: true, onRemove: (id) => {
 const SETTINGS = { criteria: api.getCriteria, anatomy: api.getAnatomy, legal: api.getLegal, chatPrompt: api.getChatPrompt, reportSections: api.getReportPrompts,
   coverFields: api.getCoverFields, worklist: api.getWorklist, catalog: api.getCatalog, riskTemplate: api.getRiskTemplate };
 await Promise.all(Object.entries(SETTINGS).map(async ([field, load]) => { state[field] = await load(); }));
-[renderCriteriaState, renderAnatomyState, renderLegal, renderChatPromptState, renderCoverState, renderCatalogState, renderRiskTemplateState]
-  .forEach((render) => render());
+[renderCriteriaState, renderAnatomyState, renderLegal, renderChatPromptState, renderCoverState, renderWorklistState, renderCatalogState,
+  renderRiskTemplateState].forEach((render) => render());
 initAccordion();   // erst nach dem Laden, damit aufgeklappte Abschnitte gefüllt werden
 renderResults();
 checkHealth();

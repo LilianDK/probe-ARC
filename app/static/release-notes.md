@@ -1,3 +1,9 @@
+## 0.10.0 (24.12.2026)
+- Bid-Deckblatt direkt im Opportunity File anlegen: In der Admin-Sicht gibt es dort jetzt „Deckblatt anlegen“ und „Deckblatt bearbeiten“. Die Felder gelten weiter für alle Ausschreibungen
+- Auch im Opportunity File lässt sich oben rechts zwischen Admin- und Nicht-Admin-Sicht wechseln
+- Auf der Hauptseite sind „Bid-Deckblatt“ und „Arbeitsliste“ zwei eigene Abschnitte, vorher standen die Felder des Deckblatts unter den Kategorien
+- Pakete unverändert
+
 ## 0.9.1 (24.12.2026)
 - Der gesamte Code von App und Oberfläche ist neu geordnet: kleinere Dateien, weniger Doppeltes. Bedienung und Ergebnisse bleiben gleich, gespeicherte Ausschreibungen und Einstellungen gelten weiter
 - Chat: Die Suche in sehr großen Unterlagen hält die App nicht mehr an, andere können währenddessen weiterarbeiten. Sie ist auch schneller und findet dasselbe wie vorher

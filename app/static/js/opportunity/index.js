@@ -3,6 +3,7 @@ import { $, errorHtml } from "../dom.js";
 import { api } from "../api.js";
 import { initTheme } from "../appearance.js";
 import { initMenu } from "../menu.js";
+import { initAccess } from "../panels/access.js";
 import { mountChat } from "../chat.js";
 import { initCatalog } from "./catalog.js";
 import { initCover } from "./cover.js";
@@ -27,10 +28,11 @@ const chatTenderOf = (id, t) => ({ id, name: t.title, passages: t.passages, read
 function show(id, { file, fields, worklist, catalog, riskTemplate }) {
   const t = file.data;
   const chatTender = chatTenderOf(id, t);
-  initCover(id, t, fields, file.cover, chatTender);
+  initAccess(initCover(id, t, fields, file.cover, chatTender));
   $("head").innerHTML = headHtml(t, file.saved_at);
   loadProgress(id, file.progress);
   $("sections").innerHTML = sectionsHtml(t, file.titles, worklist.text);
+  $("view-toggle").hidden = false;
   $("side").hidden = false;
   initCatalog(id, t, catalog, file.answers, chatTender, showReference);
   initRisks(id, riskTemplate.fields, file.risks);

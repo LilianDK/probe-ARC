@@ -50,8 +50,8 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
     Text ausgelesen ist, auch während die Auswertung noch läuft.
 11. **Opportunity File:** Jede Auswertung wird unter `data/opportunities/` abgelegt und lässt sich als eigene Seite öffnen, als Arbeitsgrundlage für das
     Angebot. Anforderungen, Nachweise, Deliverables und Bieterfragen haben je einen Status und eine Notiz. Die Arbeitsliste zeigt alle gesammelten Angaben,
-    nicht nur die höchstens fünf je Bestandteil aus dem Bericht. Vorn steht ein Deckblatt aus Titel und eigenen Feldern. Der Admin legt sie unter
-    **Opportunity File: Deckblatt und Arbeitsliste** an, je mit einer Frage, die der Chat nach der Auswertung beantwortet. Von Hand geänderte Werte bleiben beim
+    nicht nur die höchstens fünf je Bestandteil aus dem Bericht. Vorn steht ein Deckblatt aus Titel und eigenen Feldern. Der Admin legt sie direkt auf
+    dem Deckblatt oder unter **Opportunity File: Bid-Deckblatt** auf der Hauptseite an, je mit einer Frage, die der Chat nach der Auswertung beantwortet. Von Hand geänderte Werte bleiben beim
     erneuten Ausfüllen stehen.
 12. **Arbeitsliste:** Sie steht im Opportunity File und ist nach Kategorien gegliedert, die das Team je Ausschreibung hinzufügt oder entfernt. Nach der Auswertung liest die
     KI alle Unterlagen noch einmal und listet je ausgewählter Kategorie die betroffenen Dokumente und Stellen, mit einer Beschreibung, was zu prüfen und zu klären
@@ -60,7 +60,7 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
     die zu ihrem Teil der RFx-Anatomie, zuletzt unter „Sonstiges“. In der Listenansicht lassen sie sich verschieben.
     Der Status geht von 0 % (identifiziert) über 25 % (in Arbeit), 50 % (in QS) und 80 % (in Freigabe) bis 100 % (fertig), der Fortschritt einer Kategorie ist der
     Mittelwert ihrer Einträge. Wird eine Kategorie entfernt, bleibt Bearbeitetes in einer anderen sichtbar. Eigene Zeilen gehen in jeder Kategorie. Der
-    Excel-Export enthält immer die ganze Liste. Name, Kategorien und wonach die KI je Kategorie sucht, ändert der Admin an derselben Stelle wie das Deckblatt.
+    Excel-Export enthält immer die ganze Liste. Name, Kategorien und wonach die KI je Kategorie sucht, ändert der Admin unter **Opportunity File: Arbeitsliste**.
 13. **Fragenkatalog:** Unter **Fragenkatalog** hinterlegt der Admin Fragen, die der Chat nach jeder Auswertung beantwortet. Hochladen lassen sich Excel (.xlsx), CSV und
     Text mit einer Frage je Zeile. Die Spalte „Frage“ ist die Frage, „Thema“ gruppiert. Ohne Überschrift zählt die Spalte mit dem meisten Text. Die Antworten stehen mit
     Quelle im Opportunity File. Von Hand geänderte bleiben stehen, auch wenn die Frage aus dem Katalog verschwindet. Ändert sich eine Frage, gilt ihre Antwort wieder als offen.
@@ -74,7 +74,7 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
 Das Menü **Ausschreibungen** in der Kopfzeile führt zu allen abgelegten Opportunity Files.
 
 Teile, Zuordnung und Prompts sind unter **RFx-Anatomie und Prompts** änderbar, die Merkmale der Einstufung unter **Kriterien für RFI und RFP**.
-Ändern lassen sie sich nur in der Admin-Sicht. Umgeschaltet wird oben rechts, nach jedem Laden gilt die Nicht-Admin-Sicht, die alles nur anzeigt.
+Ändern lassen sie sich nur in der Admin-Sicht. Umgeschaltet wird oben rechts, auf der Hauptseite und im Opportunity File, nach jedem Laden gilt die Nicht-Admin-Sicht, die alles nur anzeigt.
 Nach einer Prompt-Änderung lässt sich ein einzelner Teil neu erstellen.
 
 ## Chat mit den Unterlagen
