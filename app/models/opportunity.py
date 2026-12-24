@@ -33,6 +33,7 @@ class CoverField(BaseModel):
     id: str = Field(min_length=1, max_length=60)
     name: str = Field(max_length=100)
     question: str = Field(max_length=1500)
+    column: Literal[1, 2, 3] = 1              # Platz: 1 = linke Spalte, 2 = rechte Spalte, 3 = über beide Spalten
 
     @field_validator("name", "question")
     @classmethod
