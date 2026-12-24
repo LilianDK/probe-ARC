@@ -1,9 +1,13 @@
 // Alle Aufrufe an das Backend an einer Stelle
+import { withRestart } from "./restart.js";
 
-async function request(path, options = {}) {
-  let r;
-  try { r = await fetch(path, options); } catch { throw Object.assign(new Error("Backend nicht erreichbar."), { fatal: true }); }
-  const body = await r.json().catch(() => ({}));
+/** repeat: Der Aufruf darf nach einem Neustart der App wiederholt werden, weil er nichts neu anlegt und nichts Neueres überschreibt. */
+async function request(path, options = {}, repeat = !options.method) {
+  const { r, body } = await withRestart(async () => {
+    let r;
+    try { r = await fetch(path, options); } catch { throw Object.assign(new Error("Backend nicht erreichbar."), { fatal: true }); }
+    return { r, body: await r.json().catch(() => ({})) };
+  }, repeat);
   // fatal: Backend oder KI-Server fällt aus, weitere Aufrufe haben keinen Sinn
   if (!r.ok) throw Object.assign(new Error(detailText(body.detail) || `Fehler ${r.status}`), { fatal: r.status >= 500 });
   return body;
@@ -17,13 +21,15 @@ function detailText(detail) {
 
 const json = (method, data) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
 const post = (path, data) => request(path, json("POST", data));
-const put = (path, data) => request(path, json("PUT", data));
+const put = (path, data, repeat) => request(path, json("PUT", data), repeat);
+/** Etwas berechnen lassen, ohne dass der Server etwas speichert. */
+const compute = (path, data) => request(path, json("POST", data), true);
 const remove = (path) => request(path, { method: "DELETE" });
 
 function upload(path, file) {
   const body = new FormData();
   body.append("file", file);
-  return request(path, { method: "POST", body });
+  return request(path, { method: "POST", body }, true);   // liest die Datei nur aus
 }
 
 /** Antwort als Datei statt als JSON. */
@@ -38,7 +44,9 @@ const opportunityUrl = (id, path = "") => `api/opportunities/${encodeURIComponen
 
 export const api = {
   // Status
-  health: () => request("api/health"),
+  health: () => request("api/health", {}, false),
+  /** Wartet, falls die App gerade neu startet. Vor Aufrufen, die nicht wiederholt werden dürfen. */
+  ready: () => request("healthz"),
 
   // Einstellungen
   getCriteria: () => request("api/criteria"),
@@ -66,37 +74,37 @@ export const api = {
   extract: (file) => upload("api/extract", file),
 
   // Auswertung
-  signals: (document, sections) => post("api/signals", { document, sections }),
-  classify: (name, signals) => post("api/classify", { name, signals }),
-  assign: (document, sections, parts) => post("api/assign", { document, sections, parts }),
-  writePart: (name, verdict, part, passages) => post("api/part", { name, verdict, part, passages }),
-  mergePart: (name, verdict, part, results) => post("api/part/merge", { name, verdict, part, results }),
-  review: (name, verdict, part, passages) => post("api/review", { name, verdict, part, passages }),
-  questions: (name, verdict, part, passages, known) => post("api/questions", { name, verdict, part, passages, known }),
-  mergeQuestions: (name, part, questions) => post("api/questions/merge", { name, part, questions }),
-  overview: (name, verdict, points, passages) => post("api/overview", { name, verdict, points, passages }),
+  signals: (document, sections) => compute("api/signals", { document, sections }),
+  classify: (name, signals) => compute("api/classify", { name, signals }),
+  assign: (document, sections, parts) => compute("api/assign", { document, sections, parts }),
+  writePart: (name, verdict, part, passages) => compute("api/part", { name, verdict, part, passages }),
+  mergePart: (name, verdict, part, results) => compute("api/part/merge", { name, verdict, part, results }),
+  review: (name, verdict, part, passages) => compute("api/review", { name, verdict, part, passages }),
+  questions: (name, verdict, part, passages, known) => compute("api/questions", { name, verdict, part, passages, known }),
+  mergeQuestions: (name, part, questions) => compute("api/questions/merge", { name, part, questions }),
+  overview: (name, verdict, points, passages) => compute("api/overview", { name, verdict, points, passages }),
 
   // Chat mit den Unterlagen
   getChatPrompt: () => request("api/chat/prompt"),
   saveChatPrompt: (text) => put("api/chat/prompt", { text }),
-  chatIndex: (passages) => post("api/chat/index", { passages }),
-  chatSearch: (data) => post("api/chat/search", data),
-  chatAnswer: (data) => post("api/chat/answer", data),
+  chatIndex: (passages) => compute("api/chat/index", { passages }),
+  chatSearch: (data) => compute("api/chat/search", data),
+  chatAnswer: (data) => compute("api/chat/answer", data),
 
   // Frühere Legal-Kommentare
   getLegal: () => request("api/legal"),
   saveLegalPrompt: (text) => put("api/legal/prompt", { text }),
   extractLegal: (file) => upload("api/legal/extract", file),
-  legalPoints: (document, sections) => post("api/legal/points", { document, sections }),
+  legalPoints: (document, sections) => compute("api/legal/points", { document, sections }),
   addLegal: (organisation, name, points) => post("api/legal/documents", { organisation, name, points }),
   removeLegal: (id) => remove(`api/legal/documents/${encodeURIComponent(id)}`),
-  predict: (name, part, passages, points) => post("api/legal/predict", { name, part, passages, points }),
+  predict: (name, part, passages, points) => compute("api/legal/predict", { name, part, passages, points }),
 
   // Management-Bericht
   getReportPrompts: () => request("api/report/prompts"),
   saveReportPrompts: (prompts) => put("api/report/prompts", prompts),
-  collectAnalysis: (name, kind, passages) => post("api/report/collect", { name, kind, passages }),
-  condense: (name, key, items, passages) => post("api/report/condense", { name, key, items, passages }),
+  collectAnalysis: (name, kind, passages) => compute("api/report/collect", { name, kind, passages }),
+  condense: (name, key, items, passages) => compute("api/report/condense", { name, key, items, passages }),
   saveReport: (data) => post("api/reports", data),
   async previewReport(data) {
     return (await download("api/report", data, (status) => `Der Bericht konnte nicht erstellt werden (${status}).`)).blob();
@@ -106,11 +114,11 @@ export const api = {
   getOpportunities: () => request("api/opportunities"),
   getOpportunity: (id) => request(opportunityUrl(id)),
   addOpportunity: (data) => post("api/opportunities", data),
-  saveOpportunity: (id, data) => put(opportunityUrl(id), data),
+  saveOpportunity: (id, data) => put(opportunityUrl(id), data, true),
   removeOpportunity: (id) => remove(opportunityUrl(id)),
   getCover: (id) => request(opportunityUrl(id, "/cover")),
-  saveCover: (id, value) => put(opportunityUrl(id, "/cover"), value),
-  saveAnswer: (id, value) => put(opportunityUrl(id, "/answers"), value),
+  saveCover: (id, value) => put(opportunityUrl(id, "/cover"), value, !value.edited),
+  saveAnswer: (id, value) => put(opportunityUrl(id, "/answers"), value, !value.edited),
   addRisk: (id) => post(opportunityUrl(id, "/risks")),
   saveRisk: (id, risk, field, text) => put(opportunityUrl(id, `/risks/${encodeURIComponent(risk)}`), { field, text }),
   removeRisk: (id, risk) => remove(opportunityUrl(id, `/risks/${encodeURIComponent(risk)}`)),
@@ -118,9 +126,9 @@ export const api = {
   // Arbeitsliste eines Opportunity Files
   saveCategory: (id, category, selected) => put(opportunityUrl(id, "/categories"), { id: category, selected }),
   saveProgress: (id, entry) => put(opportunityUrl(id, "/progress"), entry),
-  findChecks: (name, categories, passages) => post("api/checks/find", { name, categories, passages }),
-  describeChecks: (name, document, categories) => post("api/checks/describe", { name, document, categories }),
-  saveChecks: (id, document, categories, items) => put(opportunityUrl(id, "/checks"), { document, categories, items }),
+  findChecks: (name, categories, passages) => compute("api/checks/find", { name, categories, passages }),
+  describeChecks: (name, document, categories) => compute("api/checks/describe", { name, document, categories }),
+  saveChecks: (id, document, categories, items) => put(opportunityUrl(id, "/checks"), { document, categories, items }, true),
   editCheck: (id, item) => put(opportunityUrl(id, "/checks/item"), item),
   async exportWorklist(data) {
     return (await download("api/opportunities/worklist", data, (status) => `Export fehlgeschlagen (${status})`)).blob();

@@ -1,3 +1,8 @@
+## 0.14.2 (24.12.2026)
+- Eine laufende Auswertung übersteht den Neustart der App bei einem Update: Sie wartet bis zu fünf Minuten, zeigt „probe-ARC startet neu, es geht gleich weiter“ und macht an derselben Stelle weiter. Vorher brach sie mit „Fehler 503“ ab
+- Was von Hand gespeichert oder neu angelegt wird, wiederholt die App nicht von selbst. Dort steht dann, dass sie gerade neu startet
+- Pakete unverändert
+
 ## 0.14.1 (24.12.2026)
 - Kopfzeile: Das Info-Icon neben der Versionsnummer ist jetzt genauso hoch wie die Nummer und steht auf derselben Linie. Es bleibt gut anklickbar
 - Pakete unverändert
