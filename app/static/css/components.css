@@ -232,10 +232,18 @@ a.button { display: inline-block; padding: var(--space-2) 14px; border-radius: v
   .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cover-grid > * { grid-row: var(--row); grid-column: var(--column); }
 }
-.cover-edit { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
-.cover-edit > #cover-list { flex: 1 1 260px; min-width: 0; }
-.cover-edit figure { position: sticky; top: calc(var(--topbar-height) + var(--space-3)); width: 180px; margin: 0; }
-.sheet { aspect-ratio: 210 / 297; padding: var(--space-3); background: #fff; border: var(--border-width) solid var(--line); box-shadow: 0 2px 8px rgb(0 0 0 / 15%); color: #1c2733; font-size: 10px; }
-.sheet b { display: block; margin-bottom: var(--space-2); font-size: 13px; }
-.sheet .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-.sheet .cover-grid > * { grid-row: var(--row); grid-column: var(--column); overflow: hidden; padding: 3px 4px; background: #e6edf7; border-radius: 2px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Vorschau: 794 px ist die Breite von A4, alle Maße wachsen mit dem Blatt (1em = 1 px im Druck) */
+.sheet-pane { background: var(--viewer-bg); }
+.sheet { container-type: inline-size; aspect-ratio: 210 / 297; background: #fff; box-shadow: 0 2px 12px rgb(0 0 0 / 25%); color: #1c2733; }
+.sheet-page { padding: 38em; font-size: calc(100cqw / 794); overflow-wrap: anywhere; }
+.sheet-page > * { font-size: 14em; }
+.pane .sheet .label { margin: 0; font-size: .8em; color: #5a6675; }
+.pane .sheet-page > .label { font-size: 11em; }
+.sheet strong { display: block; margin: .2em 0 .7em; font-size: 32em; line-height: 1.2; color: #0b1f3f; }
+.sheet .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2em 2em; }
+.sheet .cover-grid > * { grid-row: var(--row); grid-column: var(--column); }
+.sheet p { margin: .3em 0; white-space: pre-wrap; }
+.sheet small { font-size: .85em; color: #5a6675; }
+.pane .sheet small * { margin-top: 0; font-size: inherit; color: inherit; }
+.pane .sheet .ref { color: #1b5cc0; }

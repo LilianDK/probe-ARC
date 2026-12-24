@@ -1,10 +1,18 @@
 // Bid-Deckblatt einstellen: Felder mit ihrer Frage an die Unterlagen
-import { $ } from "../dom.js";
+import { $, esc } from "../dom.js";
+import { sheetHtml } from "../cover-layout.js";
 import { state } from "../state.js";
-import { addField, initFields, saveFields, showFields } from "./cover-fields.js";
+import { closeCover, openCover } from "../viewer/index.js";
+import { onClose } from "./accordion.js";
+import { addField, fieldsIn, initFields, saveFields, showFields } from "./cover-fields.js";
 import { initEditor, saving } from "./editor.js";
 
 export function renderCoverState() { $("cover-count").textContent = state.coverFields.length; }
+
+/** Vorschau rechts. Hier gibt es noch keine Werte, deshalb steht die Frage an ihrer Stelle. */
+function preview() {
+  openCover(sheetHtml("Titel der Ausschreibung", fieldsIn().map((f) => ({ ...f, text: "", note: esc(f.question) }))));
+}
 
 function fill() {
   showFields(state.coverFields);
@@ -19,6 +27,7 @@ const save = () => saving("cover-msg", async () => {
 
 export function initCoverFields() {
   initEditor("cover", "cover", { fill, save });
-  initFields();
+  initFields(preview);
+  onClose("cover", closeCover);
   $("cover-add").addEventListener("click", addField);
 }

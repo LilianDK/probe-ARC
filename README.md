@@ -52,7 +52,7 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
     Angebot. Anforderungen, Nachweise, Deliverables und Bieterfragen haben je einen Status und eine Notiz. Die Arbeitsliste zeigt alle gesammelten Angaben,
     nicht nur die höchstens fünf je Bestandteil aus dem Bericht. Vorn steht ein Deckblatt aus Titel und eigenen Feldern. Der Admin legt sie direkt auf
     dem Deckblatt oder unter **Opportunity File: Bid-Deckblatt** auf der Hauptseite an, je mit einer Frage, die der Chat nach der Auswertung beantwortet. Von Hand geänderte Werte bleiben beim
-    erneuten Ausfüllen stehen. Das Deckblatt hat zwei Spalten: Je Feld wählt der Admin 1 (links), 2 (rechts) oder 3 (über beide) und sieht dazu eine Vorschau als A4-Blatt.
+    erneuten Ausfüllen stehen. Das Deckblatt hat zwei Spalten: Je Feld wählt der Admin 1 (links), 2 (rechts) oder 3 (über beide) und sieht rechts, wie das A4-Blatt aussieht. Im Opportunity File zeigt es der Reiter **Deckblatt** mit den Werten.
 12. **Arbeitsliste:** Sie steht im Opportunity File und ist nach Kategorien gegliedert, die das Team je Ausschreibung hinzufügt oder entfernt. Nach der Auswertung liest die
     KI alle Unterlagen noch einmal und listet je ausgewählter Kategorie die betroffenen Dokumente und Stellen, mit einer Beschreibung, was zu prüfen und zu klären
     ist. Hat ein Dokument mehrere Stellen, bekommt es dazu eine eigene Zeile. Beschreibungen sind änderbar, ein neuer Durchlauf lässt geänderte stehen und

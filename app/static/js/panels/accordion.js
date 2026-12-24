@@ -2,17 +2,21 @@
 import { settings } from "../dom.js";
 
 const openHandlers = {};
+const closeHandlers = {};
 const item = (name) => document.querySelector(`.acc-item[data-acc="${name}"]`);
 
 /** Funktion registrieren, die beim Aufklappen eines Abschnitts läuft. */
 export function onOpen(name, fn) { openHandlers[name] = fn; }
+
+/** Dasselbe beim Zuklappen. */
+export function onClose(name, fn) { closeHandlers[name] = fn; }
 
 export function setOpen(name, open) {
   const el = item(name);
   if (!el) return;
   el.querySelector(".acc-head").setAttribute("aria-expanded", String(open));
   el.querySelector(".acc-body").hidden = !open;
-  if (open) openHandlers[name]?.();
+  (open ? openHandlers : closeHandlers)[name]?.();
   settings.set("acc", { ...settings.get("acc", {}), [name]: open });
 }
 

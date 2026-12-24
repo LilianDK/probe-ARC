@@ -1,3 +1,8 @@
+## 0.14.0 (24.12.2026)
+- Bid-Deckblatt als A4-Blatt auf der rechten Seite: Beim Anlegen und Ändern der Felder sieht der Admin dort, wie es aussieht. Jede Eingabe erscheint sofort. Das ersetzt die kleine Vorschau neben den Feldern
+- Im Opportunity File gibt es rechts den Reiter „Deckblatt“ für alle, mit den Werten der Ausschreibung
+- Pakete unverändert
+
 ## 0.12.0 (24.12.2026)
 - Bid-Deckblatt in zwei Spalten: Der Admin gibt jedem Feld eine 1 (linke Spalte), 2 (rechte Spalte) oder 3 (über beide Spalten). Eine Vorschau zeigt dabei, wie die Felder auf dem A4-Blatt stehen
 - Bildschirm und Ausdruck folgen dieser Anordnung, gedruckt wird auf A4. Auf schmalen Bildschirmen stehen die Felder untereinander
