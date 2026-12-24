@@ -1,7 +1,13 @@
-## 0.11.0 (24.12.2026)
+## 0.13.0 (24.12.2026)
 - Fragenkatalog: Je Ausschreibung wählt das Team im Opportunity File RFI oder RFP. Voreingestellt ist die Einstufung der KI
 - Die KI berücksichtigt die Wahl bei ihren Antwortvorschlägen. Passt eine Frage nicht in die RFI-Phase, sagt sie das klar und nennt den Grund. Das ist etwas anderes als „in den Unterlagen nicht gefunden“
 - Nach einem Wechsel zwischen RFI und RFP lassen sich die Vorschläge neu erstellen. Von Hand Eingetragenes bleibt stehen
+- Pakete unverändert
+
+## 0.12.0 (24.12.2026)
+- Bid-Deckblatt in zwei Spalten: Der Admin gibt jedem Feld eine 1 (linke Spalte), 2 (rechte Spalte) oder 3 (über beide Spalten). Eine Vorschau zeigt dabei, wie die Felder auf dem A4-Blatt stehen
+- Bildschirm und Ausdruck folgen dieser Anordnung, gedruckt wird auf A4. Auf schmalen Bildschirmen stehen die Felder untereinander
+- Vorhandene Felder stehen zunächst abwechselnd links und rechts
 - Pakete unverändert
 
 ## 0.10.0 (24.12.2026)

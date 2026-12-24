@@ -53,7 +53,7 @@ def reset_anatomy():
 @router.get("/cover")
 def get_cover_fields():
     """Felder auf dem Deckblatt der Opportunity Files."""
-    return settings.cover_fields.load()
+    return settings.load_cover_fields()
 
 
 @router.put("/cover")

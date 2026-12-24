@@ -25,6 +25,7 @@ import spotter_client
 from archive import files_from_zip
 from llm import client as llm_client
 from passages import blocks, chunk, locate
+from storage import settings
 
 client = TestClient(main.app)
 SECTIONS = [{"label": "Seite 1", "text": "Die Anfrage ist unver-\nbindlich und dient „nur“ der Information."},
@@ -201,12 +202,19 @@ def test_opportunity_file_is_kept_with_its_progress():
     assert client.get("/api/opportunities/..%2Freports").status_code == 404
 
 
+def test_cover_fields_without_column_alternate_between_left_and_right():
+    settings.cover_fields.save([{"id": f"f{i}", "name": "Feld", "question": "Was?"} for i in range(3)])
+    assert [f["column"] for f in client.get("/api/cover").json()] == [1, 2, 1]
+    settings.cover_fields.save([])
+
+
 def test_cover_fields_are_created_by_the_admin_and_keep_manual_values():
     assert client.get("/api/cover").json() == []
-    fields = [{"id": "f1", "name": "Vergabeart", "question": "Welches Verfahren?"}]
+    fields = [{"id": "f1", "name": "Vergabeart", "question": "Welches Verfahren?", "column": 3}]
     assert client.put("/api/cover", json=fields).json() == fields
     assert client.put("/api/cover", json=fields * 2).status_code == 400
     assert client.put("/api/cover", json=[{**fields[0], "question": " "}]).status_code == 422
+    assert client.put("/api/cover", json=[{**fields[0], "column": 4}]).status_code == 422
     path = "/api/opportunities/" + client.post("/api/opportunities", json=report_body()).json()["id"]
     cover = path + "/cover"
     assert client.get(cover).json() == {}

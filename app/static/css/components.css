@@ -225,3 +225,17 @@ a.button { display: inline-block; padding: var(--space-2) 14px; border-radius: v
 #worklist-box > .label { display: block; margin: var(--space-4) 0 var(--space-1); }
 #catalog-list textarea { margin-top: var(--space-1); }
 .field-type { flex: none; width: auto; }
+
+/* ---------- Bid-Deckblatt: zwei Spalten, --row und --column setzt cover-layout.js ---------- */
+.cover-grid { display: grid; gap: var(--space-3) var(--space-5); }
+@media print, (min-width: 601px) {
+  .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cover-grid > * { grid-row: var(--row); grid-column: var(--column); }
+}
+.cover-edit { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.cover-edit > #cover-list { flex: 1 1 260px; min-width: 0; }
+.cover-edit figure { position: sticky; top: calc(var(--topbar-height) + var(--space-3)); width: 180px; margin: 0; }
+.sheet { aspect-ratio: 210 / 297; padding: var(--space-3); background: #fff; border: var(--border-width) solid var(--line); box-shadow: 0 2px 8px rgb(0 0 0 / 15%); color: #1c2733; font-size: 10px; }
+.sheet b { display: block; margin-bottom: var(--space-2); font-size: 13px; }
+.sheet .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.sheet .cover-grid > * { grid-row: var(--row); grid-column: var(--column); overflow: hidden; padding: 3px 4px; background: #e6edf7; border-radius: 2px; text-overflow: ellipsis; white-space: nowrap; }

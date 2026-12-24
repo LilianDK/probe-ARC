@@ -1,8 +1,8 @@
 // Bid-Deckblatt einstellen: Felder mit ihrer Frage an die Unterlagen
 import { $ } from "../dom.js";
 import { state } from "../state.js";
-import { addField, saveFields, showFields } from "./cover-fields.js";
-import { initEditor, initList, saving } from "./editor.js";
+import { addField, initFields, saveFields, showFields } from "./cover-fields.js";
+import { initEditor, saving } from "./editor.js";
 
 export function renderCoverState() { $("cover-count").textContent = state.coverFields.length; }
 
@@ -19,6 +19,6 @@ const save = () => saving("cover-msg", async () => {
 
 export function initCoverFields() {
   initEditor("cover", "cover", { fill, save });
-  initList("cover-list");
+  initFields();
   $("cover-add").addEventListener("click", addField);
 }
