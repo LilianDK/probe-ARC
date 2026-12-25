@@ -11,7 +11,7 @@ image:
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 # Verbindung zur KI (OpenAI-kompatibel, z. B. Ollama oder vLLM im Cluster).
-# Gilt nur von hier, in der Oberfläche ist sie nicht änderbar. Ein API-Schlüssel kommt als LLM_API_KEY aus dem Secret unten.
+# Voreinstellung: In der Oberfläche lässt sie sich unter „KI-Verbindung“ überschreiben. Ein API-Schlüssel kommt als LLM_API_KEY aus dem Secret unten.
 llm:
   baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
   model: gemma4

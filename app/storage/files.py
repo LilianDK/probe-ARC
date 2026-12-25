@@ -20,16 +20,19 @@ def read_json(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
-def write_text(path: Path, text: str) -> None:
-    """Erst vollständig schreiben, dann ersetzen: Ein Abbruch lässt den alten Stand stehen."""
+def write_text(path: Path, text: str, private: bool = False) -> None:
+    """Erst vollständig schreiben, dann ersetzen: Ein Abbruch lässt den alten Stand stehen. private: nur für den Benutzer der App lesbar."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.tmp")
+    if private:
+        tmp.unlink(missing_ok=True)
+        tmp.touch(mode=0o600)
     tmp.write_text(text, encoding="utf-8")
     tmp.replace(path)
 
 
-def write_json(path: Path, data) -> None:
-    write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
+def write_json(path: Path, data, private: bool = False) -> None:
+    write_text(path, json.dumps(data, ensure_ascii=False, indent=2), private)
 
 
 class TextFile:

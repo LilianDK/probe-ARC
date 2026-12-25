@@ -9,7 +9,7 @@ def _flag(name: str) -> bool:
 
 EXTRACTOR_URL = os.getenv("EXTRACTOR_URL", "http://localhost:8001")
 
-# Sprachmodell (OpenAI-kompatible Schnittstelle)
+# Sprachmodell (OpenAI-kompatible Schnittstelle). Adresse, Modell und Schlüssel lassen sich in der Oberfläche überschreiben (llm/connection.py)
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1").rstrip("/")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "gemma4")

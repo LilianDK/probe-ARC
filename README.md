@@ -19,7 +19,8 @@ docker compose up -d --build
 Dann http://localhost:8765 öffnen. Läuft quackflow-F14 auf demselben Rechner, in der `.env` einen anderen `APP_PORT` setzen.
 Das LLM steht in der `.env`: `LLM_BASE_URL`, `LLM_MODEL` und bei Bedarf `LLM_API_KEY` (Ollama, LM Studio, vLLM oder jede andere
 OpenAI-kompatible Schnittstelle). `LLM_JSON_MODE=false` hilft, falls der Server `response_format` nicht kennt, `LLM_VERIFY_SSL=false` bei
-selbstsignierten Zertifikaten. Nach einer Änderung `docker compose up -d` ausführen. In der Oberfläche ist die Verbindung nicht änderbar.
+selbstsignierten Zertifikaten. Nach einer Änderung `docker compose up -d` ausführen. Das ist die Voreinstellung:
+In der Admin-Sicht lassen sich Adresse, Modell und API-Key unter **KI-Verbindung** ohne Neustart überschreiben und dort auch wieder zurücksetzen.
 
 Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pull bge-m3`. Siehe [Chat mit den Unterlagen](#chat-mit-den-unterlagen).
 
@@ -132,8 +133,11 @@ Ablauf (RAG):
   Jeder kann ohne Passwort zur Admin-Sicht wechseln, der Server prüft keine Rolle, und es wird nicht festgehalten, wer einen Prompt geändert
   hat. Vor einem produktiven Einsatz sollte die Rolle aus der Anmeldung der übergeordneten App kommen und auf dem Server geprüft werden.
 - spotter-ARC verlangt keine Anmeldung zum Anlegen. Seine Adresse steht in `SPOTTER_URL`, im Cluster unter `spotter.baseUrl`.
-- Bis Version 0.2.0 ließ sich die Verbindung in der Oberfläche speichern. Diese `data/llm.json` wird nicht mehr gelesen
-  und beim Start gelöscht, weil sie einen API-Schlüssel im Klartext enthalten kann.
+- Die unter **KI-Verbindung** eingetragene Verbindung liegt samt API-Key im Klartext in `data/llm_connection.json`, lesbar nur für den Benutzer der App. Die Oberfläche
+  bekommt den Key nie zurück, und bei einer neuen Adresse wird er verworfen. Weil es keine Anmeldung gibt, kann aber jeder mit Zugang zur Oberfläche die Adresse
+  ändern. Die Texte der Unterlagen gehen dann dorthin. Wer das nicht will, muss den Zugang zur App beschränken.
+- Embeddings und Reranker nutzen weiter die Adressen aus der Konfiguration, auch wenn unter **KI-Verbindung** ein anderes Sprachmodell steht.
+- Die `data/llm.json` aus Versionen bis 0.2.0 wird nicht gelesen und beim Start gelöscht.
 - Ist Langfuse aktiviert, gehen Dokumentinhalte dorthin, außer mit `LANGFUSE_LOG_CONTENT=false`.
 - Lange Unterlagen werden in Pakete von `LLM_CHUNK_CHARS` Zeichen geteilt. Bei Ollama sollte `OLLAMA_CONTEXT_LENGTH` mindestens 16384 sein.
 
@@ -178,8 +182,9 @@ in Python-Pakete fest eingebaute Bibliotheken, etwa PDFium, und Modelle: das des
 
 Chart: `charts/probe-arc`, Argo CD: `argocd/application.yaml`. GitHub Actions baut die Images bei Push auf `main`, lädt sie zu Docker Hub
 und trägt den Tag in die Values ein. Nötig sind das Repository, die Secrets `DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` und
-optional das Kubernetes-Secret `probe-arc-secrets` (`LLM_API_KEY`, `EMBED_API_KEY`, `RERANK_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`). Adresse und Modell stehen in den Values unter `llm`.
-Eine Auswertung schickt viele einzelne Anfragen. Das Zeitlimit der Plattform muss für eine einzelne LLM-Antwort reichen.
+optional das Kubernetes-Secret `probe-arc-secrets` (`LLM_API_KEY`, `EMBED_API_KEY`, `RERANK_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`). Adresse und Modell stehen in den Values unter `llm`, in der Oberfläche lassen sie sich überschreiben.
+Eine Auswertung schickt viele einzelne Anfragen. Das Zeitlimit der Plattform (HTTPRoute oder Gateway, nicht Teil dieses Charts)
+muss für eine einzelne LLM-Antwort reichen. Sonst bricht das Gateway mit „Fehler 504“ ab, obwohl die App selbst bis zu `llm.timeout` Sekunden wartet.
 
 ## Lizenz
 
