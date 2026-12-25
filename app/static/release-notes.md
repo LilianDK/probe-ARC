@@ -1,3 +1,8 @@
+## 0.15.1 (25.12.2026)
+- Gespeicherte Ausschreibungen lassen sich jetzt auch später an spotter-ARC übertragen: Im Opportunity File, das sich über das Menü „Ausschreibungen“ öffnet, gibt es dafür den Abschnitt „spotter-ARC“. Bisher ging das nur direkt nach der Auswertung
+- Wie bisher sind die Angaben vorausgefüllt und änderbar, und angelegt wird erst mit OK. Das geht in beiden Sichten
+- Pakete unverändert
+
 ## 0.15.0 (25.12.2026)
 - Neu: Unter „KI-Verbindung“ trägt der Admin Adresse, Modell und API-Key eines Sprachmodells ein. Das gilt sofort und ohne Neustart für alle, auch nach einem Update. „Auf Konfiguration zurücksetzen“ stellt das voreingestellte Modell wieder her
 - Der API-Key wird nach dem Speichern nicht mehr angezeigt und nur an die Adresse geschickt, für die er eingetragen wurde

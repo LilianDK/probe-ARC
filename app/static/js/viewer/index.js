@@ -11,7 +11,8 @@ import { renderDocument } from "./document.js";
 import { downloadDocuments } from "./export.js";
 import { passage } from "../html.js";
 import { overviewHtml } from "./overview.js";
-import { fillEntry, initSpotter } from "./spotter.js";
+import { fillEntry } from "../spotter-form.js";
+import { initSpotter } from "./spotter.js";
 import { verdictHtml } from "./verdict.js";
 
 const TABS = ["overview", "verdict", "anatomy", "doc", "chat", "cover"];
@@ -74,7 +75,7 @@ export function renderViewer() {
   document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
   TABS.forEach((name) => { $(`pane-${name}`).hidden = tab !== name || (!t && !cover); });
   if (!t) return;
-  if (setHtml("pane-overview", t, overviewHtml(t))) fillEntry(t);
+  if (setHtml("pane-overview", t, overviewHtml(t))) fillEntry($("pane-overview"), t.entry);
   setHtml("pane-verdict", t, verdictHtml(t));
   setHtml("pane-anatomy", t, anatomyHtml(t));
   chat.show(t);

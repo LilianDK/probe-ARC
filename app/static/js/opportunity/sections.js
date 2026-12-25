@@ -75,6 +75,7 @@ const documents = (t) => `<ul>${t.documents.map((d) => `<li>${esc(d)}</li>`).joi
 
 const SECTIONS = [
   ["auftrag", "Auftrag", briefing],
+  ["spotter", "spotter-ARC", () => '<div id="spotter-entry"></div>'],   // Inhalt aus spotter.js
   ["termine", "Termine", dates],
   ["kriterien", "Bewertungskriterien", criteria],
   ["fragenkatalog", "Fragenkatalog", () => '<div id="catalog"></div>'],   // Inhalt aus catalog.js

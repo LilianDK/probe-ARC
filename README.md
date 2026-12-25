@@ -44,6 +44,7 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
    ob eine Frage an anderer Stelle schon beantwortet ist.
 8. **Überblick:** Am Ende steht eine Zusammenfassung, worum es geht, mit einem Vorschlag für den Eintrag in
    [spotter-ARC](https://github.com/LilianDK/spotter-ARC). Angelegt wird er erst nach Prüfung und Klick auf „OK“, über `POST /api/tenders`.
+   Das geht auch später, im Opportunity File unter „spotter-ARC“.
 9. **Management-Bericht:** Eine HTML-Datei mit zwei Seiten zum Umblättern (Knöpfe, Pfeiltasten, Wischen), im Querformat auf A4 druckbar (bei sehr vielen Angaben mehr als zwei Blätter).
    Seite 1 ist die inhaltliche, Seite 2 die vertragliche Analyse. Beim OK wird er unter `data/reports/` abgelegt und im Eintrag in
    spotter-ARC verlinkt. Er liegt auch im heruntergeladenen ZIP. Jeder der 19 Bestandteile hat seinen eigenen, änderbaren Prompt.
