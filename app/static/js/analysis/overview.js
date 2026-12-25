@@ -1,6 +1,7 @@
-// Gesamtzusammenfassung und Vorschlag für spotter-ARC. Der Eintrag selbst entsteht erst nach OK (viewer/spotter.js).
+// Gesamtzusammenfassung und Vorschlag für spotter-ARC. Der Eintrag selbst entsteht erst nach OK (spotter-form.js).
 import { api } from "../api.js";
-import { VERDICTS, verdictOf } from "../state.js";
+import { verdictOf } from "../state.js";
+import { suggestEntry } from "../spotter-form.js";
 import { attempt } from "./job.js";
 
 const START_CHARS = 4000;   // vom Anfang der Unterlagen, dort stehen meist Titel und Auftraggeber
@@ -14,13 +15,5 @@ export async function summarize(t) {
     start.push(p);
   }
   t.overview = await attempt(t, "Zusammenfassung", () => api.overview(t.name, verdictOf(t), t.parts.flatMap((p) => p.summary), start));
-  if (t.overview && !t.spotter) t.entry = suggestEntry(t);
-}
-
-/** Vorschlag aus der Auswertung, in der Oberfläche änderbar. Feldnamen wie in spotter-ARC. */
-function suggestEntry(t) {
-  const o = t.overview;
-  const notes = [`Einstufung: ${VERDICTS[verdictOf(t)]}`, ...o.summary.map((p) => `- ${p.text}`)].join("\n");
-  return { title: o.title || t.name, client: o.client, deadline: o.deadline || "", volume_eur: o.volume_eur ?? "",
-    source: "probe-ARC", url: "", notes: notes.slice(0, 10000) };
+  if (t.overview && !t.spotter) t.entry = suggestEntry({ ...t.overview, title: t.overview.title || t.name, verdict: verdictOf(t) });
 }
