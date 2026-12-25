@@ -3,6 +3,7 @@ import { api } from "./api.js";
 import { onChange, state } from "./state.js";
 import { initAccordion } from "./panels/accordion.js";
 import { initAccess } from "./panels/access.js";
+import { initConnection, renderConnectionState } from "./panels/connection.js";
 import { initCriteria, renderCriteriaState } from "./panels/criteria.js";
 import { initAnatomy, renderAnatomyState } from "./panels/anatomy.js";
 import { initLegal, renderLegal } from "./panels/legal.js";
@@ -20,7 +21,7 @@ import { initMenu } from "./menu.js";
 import { initNotes } from "./notes.js";
 import { checkHealth } from "./health.js";
 
-[initTheme, initRoamer, initNotes, initAccess, initCriteria, initAnatomy, initLegal, initChatPrompt, initReportPrompts, initCoverFields,
+[initTheme, initRoamer, initNotes, initAccess, initConnection, initCriteria, initAnatomy, initLegal, initChatPrompt, initReportPrompts, initCoverFields,
   initWorklistSettings, initCatalog, initRiskTemplate, initUpload, initResults, initViewer].forEach((init) => init());
 onChange(renderResults);
 initMenu({ newTab: true, onRemove: (id) => {
@@ -29,10 +30,10 @@ initMenu({ newTab: true, onRemove: (id) => {
 } });
 
 // Einstellungen des Admins: Feld in state -> Aufruf
-const SETTINGS = { criteria: api.getCriteria, anatomy: api.getAnatomy, legal: api.getLegal, chatPrompt: api.getChatPrompt, reportSections: api.getReportPrompts,
+const SETTINGS = { llm: api.getLlm, criteria: api.getCriteria, anatomy: api.getAnatomy, legal: api.getLegal, chatPrompt: api.getChatPrompt, reportSections: api.getReportPrompts,
   coverFields: api.getCoverFields, worklist: api.getWorklist, catalog: api.getCatalog, riskTemplate: api.getRiskTemplate };
 await Promise.all(Object.entries(SETTINGS).map(async ([field, load]) => { state[field] = await load(); }));
-[renderCriteriaState, renderAnatomyState, renderLegal, renderChatPromptState, renderCoverState, renderWorklistState, renderCatalogState,
+[renderConnectionState, renderCriteriaState, renderAnatomyState, renderLegal, renderChatPromptState, renderCoverState, renderWorklistState, renderCatalogState,
   renderRiskTemplateState].forEach((render) => render());
 initAccordion();   // erst nach dem Laden, damit aufgeklappte Abschnitte gefüllt werden
 renderResults();

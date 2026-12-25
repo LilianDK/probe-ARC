@@ -1,10 +1,12 @@
-"""Einstellungen ansehen und ändern: Kriterien, RFx-Anatomie, Felder des Deckblatts, Template des Risikokatalogs und Arbeitsliste."""
+"""Einstellungen ansehen und ändern: KI-Verbindung, Kriterien, RFx-Anatomie, Felder des Deckblatts, Template des Risikokatalogs und Arbeitsliste."""
 from fastapi import APIRouter, HTTPException
 
 import config
 import defaults
 from api.common import dump, require_unique
+from llm import connection
 from models.common import TextSetting
+from models.connection import LlmConnection
 from models.opportunity import CoverField, RiskTemplate
 from models.tender import Part
 from models.worklist import WorklistSettings
@@ -15,6 +17,26 @@ router = APIRouter(prefix="/api")
 
 def _require_unique(items: list, message: str) -> None:
     require_unique((x.name for x in items), (x.id for x in items), message)
+
+
+@router.get("/llm")
+def get_llm():
+    """Verbindung zum Sprachmodell. Der API-Schlüssel wird nie ausgegeben, nur ob es einen gibt."""
+    server = connection.current()
+    return {"base_url": server.base_url, "model": server.model, "has_key": bool(server.api_key), "custom": server.custom}
+
+
+@router.put("/llm")
+def put_llm(body: LlmConnection):
+    connection.save(body.base_url, body.model, body.api_key)
+    return get_llm()
+
+
+@router.delete("/llm")
+def reset_llm():
+    """Zurück zur Verbindung aus der Konfiguration. Der eingetragene Schlüssel wird gelöscht."""
+    settings.reset_llm_connection()
+    return get_llm()
 
 
 @router.get("/criteria")

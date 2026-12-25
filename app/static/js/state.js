@@ -4,6 +4,7 @@ export const VERDICTS = { RFI: "eher RFI", RFP: "eher RFP", unklar: "nicht einde
 
 export const state = {
   admin: false,                          // Sicht: Admin kann Prompts ändern, Standard ist Nicht-Admin (panels/access.js)
+  llm: { base_url: "", model: "", has_key: false, custom: false },   // Verbindung zum Sprachmodell, der Schlüssel bleibt auf dem Server
   criteria: { text: "", default: "" },   // Kriterien für RFI und RFP
   anatomy: [],                           // Teile der RFx-Anatomie: {id, name, description, prompt, question_prompt, review_prompt}
   legal: { prompt: "", default: "", organisations: [] },   // frühere Legal-Kommentare

@@ -1,3 +1,10 @@
+## 0.15.0 (25.12.2026)
+- Neu: Unter „KI-Verbindung“ trägt der Admin Adresse, Modell und API-Key eines Sprachmodells ein. Das gilt sofort und ohne Neustart für alle, auch nach einem Update. „Auf Konfiguration zurücksetzen“ stellt das voreingestellte Modell wieder her
+- Der API-Key wird nach dem Speichern nicht mehr angezeigt und nur an die Adresse geschickt, für die er eingetragen wurde
+- „Fehler 504“ nennt jetzt die Ursache: Das Sprachmodell hat länger gebraucht, als das Gateway vor probe-ARC wartet
+- Modelle, die keine Temperatur annehmen, funktionieren ebenfalls
+- Pakete unverändert
+
 ## 0.14.1 (24.12.2026)
 - Kopfzeile: Das Info-Icon neben der Versionsnummer ist jetzt genauso hoch wie die Nummer und steht auf derselben Linie. Es bleibt gut anklickbar
 - Pakete unverändert

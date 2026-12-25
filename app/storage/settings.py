@@ -15,6 +15,7 @@ risk_template = ListFile("risk_template.json", defaults.RISK_TEMPLATE, empty_res
 
 REPORT_PROMPTS_FILE = DATA / "report_prompts.json"
 OLD_LLM_FILE = DATA / "llm.json"
+LLM_FILE = DATA / "llm_connection.json"
 
 
 def load_cover_fields() -> list[dict]:
@@ -33,8 +34,21 @@ def save_report_prompts(prompts: dict[str, str]) -> None:
     write_json(REPORT_PROMPTS_FILE, {key: prompts.get(key, "").strip() for key in defaults.REPORT_TITLES})
 
 
+def load_llm_connection() -> dict | None:
+    """In der Oberfläche eingetragene Verbindung zum Sprachmodell. None = es gilt die Konfiguration."""
+    return read_json(LLM_FILE, None)
+
+
+def save_llm_connection(connection: dict) -> None:
+    write_json(LLM_FILE, connection, private=True)   # enthält den API-Schlüssel
+
+
+def reset_llm_connection() -> None:
+    LLM_FILE.unlink(missing_ok=True)
+
+
 def remove_old_llm_settings() -> None:
-    """Bis Version 0.2.0 lag hier die KI-Verbindung samt API-Schlüssel im Klartext. Sie wird nicht mehr gebraucht."""
+    """Bis Version 0.2.0 lag hier die KI-Verbindung samt API-Schlüssel im Klartext. Sie gilt nicht mehr, die heutige steht in LLM_FILE."""
     try:
         OLD_LLM_FILE.unlink(missing_ok=True)
     except OSError as exc:  # die App soll deshalb nicht ausfallen

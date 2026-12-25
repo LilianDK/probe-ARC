@@ -5,7 +5,7 @@ async function request(path, options = {}) {
   try { r = await fetch(path, options); } catch { throw Object.assign(new Error("Backend nicht erreichbar."), { fatal: true }); }
   const body = await r.json().catch(() => ({}));
   // fatal: Backend oder KI-Server fällt aus, weitere Aufrufe haben keinen Sinn
-  if (!r.ok) throw Object.assign(new Error(detailText(body.detail) || `Fehler ${r.status}`), { fatal: r.status >= 500 });
+  if (!r.ok) throw Object.assign(new Error(detailText(body.detail) || statusText(r.status)), { fatal: r.status >= 500 });
   return body;
 }
 
@@ -14,6 +14,11 @@ function detailText(detail) {
   if (Array.isArray(detail)) return detail.map((d) => d.msg.replace(/^Value error, /, "")).join("; ");
   return detail;
 }
+
+// Antwort ohne Fehlertext der App: Sie kommt vom Gateway davor
+const statusText = (status) => (status === 504
+  ? "Fehler 504: Die KI hat länger gebraucht, als das Gateway vor probe-ARC wartet. Abhilfe: ein schnelleres Modell unter „KI-Verbindung“ oder ein höheres Zeitlimit am Gateway."
+  : `Fehler ${status}`);
 
 const json = (method, data) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
 const post = (path, data) => request(path, json("POST", data));
@@ -41,6 +46,9 @@ export const api = {
   health: () => request("api/health"),
 
   // Einstellungen
+  getLlm: () => request("api/llm"),
+  saveLlm: (data) => put("api/llm", data),
+  resetLlm: () => remove("api/llm"),
   getCriteria: () => request("api/criteria"),
   saveCriteria: (text) => put("api/criteria", { text }),
   getAnatomy: () => request("api/anatomy"),
