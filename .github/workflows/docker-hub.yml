@@ -104,6 +104,11 @@ jobs:
         id: syft
         with:
           syft-version: v1.58.0
+      - name: Bei Docker Hub anmelden   # sonst sind private Images nicht lesbar
+        uses: docker/login-action@v3
+        with:
+          username: ${{ env.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: SBOM erzeugen und ablegen
         env:
           SYFT: ${{ steps.syft.outputs.cmd }}
