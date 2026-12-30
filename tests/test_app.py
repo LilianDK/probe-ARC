@@ -21,7 +21,6 @@ from openpyxl import Workbook, load_workbook
 import config
 import defaults
 import main
-import spotter_client
 from archive import files_from_zip
 from llm import client as llm_client
 from passages import blocks, chunk, locate
@@ -358,27 +357,6 @@ def test_overview_checks_deadline_and_sources(monkeypatch):
     r = client.post("/api/overview", json={"name": "A", "verdict": "RFP", "points": [{"text": "x", "sources": [1]}]}).json()
     assert r == {"title": "T", "client": "", "deadline": None, "deadline_sources": [], "volume_eur": None,
                  "summary": [{"text": "A", "sources": [1]}]}
-
-
-def spotter(monkeypatch, existing, calls):
-    def handle(request):
-        calls.append(request.method)
-        if request.method == "GET":
-            return httpx.Response(200, json=existing)
-        return httpx.Response(201, json={"id": "neu", **json.loads(request.content)})
-    real = httpx.AsyncClient
-    monkeypatch.setattr(config, "SPOTTER_URL", "http://spotter")
-    monkeypatch.setattr(spotter_client.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handle), **kw))
-
-
-def test_spotter_entry_is_created_once(monkeypatch):
-    calls = []
-    spotter(monkeypatch, [{"title": "Alt", "example": False}], calls)
-    assert client.post("/api/spotter", json={"title": "Neu", "deadline": "2027-03-12"}).json()["id"] == "neu"
-    assert calls == ["GET", "POST"]
-    assert client.post("/api/spotter", json={"title": "alt"}).status_code == 502
-    assert client.post("/api/spotter", json={"title": " "}).status_code == 422
-    assert calls == ["GET", "POST", "GET"]
 
 
 def test_errors_distinguish_outage_from_bad_answer(monkeypatch):

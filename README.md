@@ -43,10 +43,10 @@ Der Chat braucht zusätzlich ein Embedding-Modell, bei Ollama einmal `ollama pul
    Fundstelle. Aussagen aus den anderen Teilen kennt sie dabei nur in zusammengefasster Form, vor dem Versand also prüfen,
    ob eine Frage an anderer Stelle schon beantwortet ist.
 8. **Überblick:** Am Ende steht eine Zusammenfassung, worum es geht, mit einem Vorschlag für den Eintrag in
-   [spotter-ARC](https://github.com/LilianDK/spotter-ARC). Angelegt wird er erst nach Prüfung und Klick auf „OK“, über `POST /api/tenders`.
+   [spotter-ARC](https://github.com/LilianDK/spotter-ARC). Nach der Prüfung lädt man ihn als Datei herunter und in spotter-ARC hoch.
    Das geht auch später, im Opportunity File unter „spotter-ARC“.
 9. **Management-Bericht:** Eine HTML-Datei mit zwei Seiten zum Umblättern (Knöpfe, Pfeiltasten, Wischen), im Querformat auf A4 druckbar (bei sehr vielen Angaben mehr als zwei Blätter).
-   Seite 1 ist die inhaltliche, Seite 2 die vertragliche Analyse. Beim OK wird er unter `data/reports/` abgelegt und im Eintrag in
+   Seite 1 ist die inhaltliche, Seite 2 die vertragliche Analyse. Beim Herunterladen der Datei für spotter-ARC wird er unter `data/reports/` abgelegt und im Eintrag in
    spotter-ARC verlinkt. Er liegt auch im heruntergeladenen ZIP. Jeder der 19 Bestandteile hat seinen eigenen, änderbaren Prompt.
 10. **Chat:** Im Reiter „Chat“ beantwortet die KI Fragen zu den Unterlagen, auch Rückfragen, jede Aussage mit Quelle. Das geht, sobald der
     Text ausgelesen ist, auch während die Auswertung noch läuft.
@@ -133,7 +133,7 @@ Ablauf (RAG):
 - **Bekannte Schwäche, für den Prototyp bewusst so gewählt:** Admin-Sicht und Nicht-Admin-Sicht trennen nur die Ansichten, sie sind kein Schutz.
   Jeder kann ohne Passwort zur Admin-Sicht wechseln, der Server prüft keine Rolle, und es wird nicht festgehalten, wer einen Prompt geändert
   hat. Vor einem produktiven Einsatz sollte die Rolle aus der Anmeldung der übergeordneten App kommen und auf dem Server geprüft werden.
-- spotter-ARC verlangt keine Anmeldung zum Anlegen. Seine Adresse steht in `SPOTTER_URL`, im Cluster unter `spotter.baseUrl`.
+- probe-ARC und spotter-ARC sprechen nicht direkt miteinander. Der Eintrag geht als Datei hinüber: hier herunterladen, in spotter-ARC (ab 0.10.0) unter „Datei aus probe-ARC“ hochladen.
 - Die unter **KI-Verbindung** eingetragene Verbindung liegt samt API-Key im Klartext in `data/llm_connection.json`, lesbar nur für den Benutzer der App. Die Oberfläche
   bekommt den Key nie zurück, und bei einer neuen Adresse wird er verworfen. Weil es keine Anmeldung gibt, kann aber jeder mit Zugang zur Oberfläche die Adresse
   ändern. Die Texte der Unterlagen gehen dann dorthin. Wer das nicht will, muss den Zugang zur App beschränken.

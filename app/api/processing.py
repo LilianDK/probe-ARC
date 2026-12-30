@@ -4,8 +4,6 @@ from datetime import datetime
 
 from fastapi import APIRouter, File, HTTPException, Response, UploadFile
 
-import config
-import spotter_client
 from api.common import MAX_BYTES, dump, extract_chunks, read_upload, run_llm
 from archive import files_from_zip
 from documents.tender_zip import build_archive
@@ -13,7 +11,7 @@ from llm import anatomy, classification, findings, questions
 from llm.overview import overview
 from models.export import ExportRequest
 from models.tender import (AssignRequest, ClassifyRequest, MergeRequest, OverviewRequest, PartRequest, QuestionMergeRequest, QuestionRequest,
-                           SignalRequest, SpotterEntry)
+                           SignalRequest)
 from storage import settings
 
 router = APIRouter(prefix="/api")
@@ -93,16 +91,6 @@ async def merge_questions(body: QuestionMergeRequest):
 async def create_overview(body: OverviewRequest):
     """Gesamtzusammenfassung und Vorschlag für den Eintrag in spotter-ARC. Legt nichts an."""
     return await run_llm(overview(body.name, body.verdict, dump(body.points), dump(body.passages)))
-
-
-@router.post("/spotter", status_code=201)
-async def create_spotter_entry(body: SpotterEntry):
-    """Eintrag in spotter-ARC anlegen. Die Oberfläche ruft das nur auf, wenn OK gedrückt wurde."""
-    try:
-        created = await spotter_client.create(body.model_dump(mode="json"))
-    except spotter_client.SpotterError as exc:
-        raise HTTPException(502, str(exc))
-    return {"id": created.get("id"), "url": config.SPOTTER_PUBLIC_URL}
 
 
 @router.post("/export")

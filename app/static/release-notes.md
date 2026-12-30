@@ -1,7 +1,13 @@
-## 0.15.2 (30.12.2026)
+## 0.16.1 (30.12.2026)
 - Große PDFs: Das Auslesen braucht jetzt auch bei 300 dicht beschriebenen Seiten nur rund 100 MB Speicher statt fast 4 GB. Vorher konnte der Extractor schon bei etwa 80 solchen Seiten abstürzen. Es geht auch etwas schneller, und für sehr große Dateien ist bis zu zehn Minuten Zeit statt zwei
 - Eine laufende Auswertung übersteht den Neustart der App bei einem Update: Sie wartet bis zu fünf Minuten, zeigt „probe-ARC startet neu, es geht gleich weiter“ und macht an derselben Stelle weiter. Vorher brach sie mit „Fehler 503“ ab. Große Unterlagen traf das eher, weil ihre Auswertung länger läuft
 - Was von Hand gespeichert oder neu angelegt wird, wiederholt die App nicht von selbst. Dort steht dann, dass sie gerade neu startet
+- Pakete unverändert
+
+## 0.16.0 (30.12.2026)
+- Neu: Der Eintrag für spotter-ARC wird jetzt als Datei heruntergeladen und in spotter-ARC unter „Datei aus probe-ARC“ hochgeladen. Das ersetzt die direkte Übertragung, eine Verbindung zwischen den Anwendungen ist nicht mehr nötig. Dafür braucht es spotter-ARC ab 0.10.0
+- Das geht direkt nach der Auswertung und später im Opportunity File. Der Management-Bericht ist wie bisher verlinkt
+- Die Einstellungen `SPOTTER_URL` und `spotter.baseUrl` entfallen
 - Pakete unverändert
 
 ## 0.15.1 (25.12.2026)
@@ -169,8 +175,8 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 
 ## I. Eintrag in spotter-ARC
 - **I1 Eintrag vorschlagen:** Als Bid-Management möchte ich einen ausgefüllten Vorschlag für spotter-ARC, damit ich nichts abtippe. Fertig, wenn Titel, Auftraggeber, Abgabefrist, Volumen und Notiz vorbelegt sind, soweit bekannt, und sich ändern lassen.
-- **I2 Erst nach OK anlegen:** Als Bid-Management möchte ich den Eintrag selbst freigeben, damit nichts Falsches in spotter-ARC landet. Fertig, wenn ohne Klick auf OK nichts angelegt wird und ein schon vorhandener Titel abgelehnt wird.
-- **I3 Bericht verlinken:** Als Management möchte ich den Bericht aus spotter-ARC öffnen, damit ich ihn nicht suchen muss. Fertig, wenn er beim OK unter einer nicht erratbaren Adresse abgelegt und im Eintrag verlinkt wird.
+- **I2 Als Datei übergeben:** Als Bid-Management möchte ich den geprüften Eintrag als Datei herunterladen und in spotter-ARC hochladen, damit die Übergabe ohne Verbindung zwischen den Anwendungen klappt. Fertig, wenn spotter-ARC die Datei annimmt und einen schon vorhandenen Titel ablehnt.
+- **I3 Bericht verlinken:** Als Management möchte ich den Bericht aus spotter-ARC öffnen, damit ich ihn nicht suchen muss. Fertig, wenn er beim Herunterladen unter einer nicht erratbaren Adresse abgelegt und im Eintrag verlinkt wird.
 
 ## J. Quellen und Dokumente
 - **J1 Zur Textstelle springen:** Als Bid-Management möchte ich von jeder Quelle direkt ins Original springen, damit ich Aussagen schnell prüfe. Fertig, wenn bei PDF die richtige Seite und bei anderen Dateien der Text mit markierter Stelle erscheint.

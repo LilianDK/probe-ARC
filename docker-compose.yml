@@ -18,8 +18,6 @@ services:
       EXTRACTOR_URL: http://extractor:8001
       DATA_DIR: /data
       PUBLIC_URL: ${PUBLIC_URL:-}
-      SPOTTER_URL: ${SPOTTER_URL-http://host.docker.internal:8766}
-      SPOTTER_PUBLIC_URL: ${SPOTTER_PUBLIC_URL-http://localhost:8766}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-gemma4}
