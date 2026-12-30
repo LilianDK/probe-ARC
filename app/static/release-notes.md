@@ -1,3 +1,9 @@
+## 0.17.0 (30.12.2026)
+- Sicherheit: App und Extractor laufen jetzt auf gehärteten Docker-Images (Docker Hardened Images), wie bei Bloodhound. Sie enthalten keine Shell und keinen Paketmanager und laufen nicht mehr als root
+- Im Cluster ist nichts umzustellen. Wer probe-ARC mit Docker Compose unter Linux betreibt, muss den Ordner `data` einmal für den neuen Benutzer freigeben, die Schritte stehen in der README
+- Zum Selberbauen ist einmal `docker login dhi.io` nötig, mit einem kostenlosen Docker-Konto
+- Python-Pakete der App unverändert. Die Systempakete kommen jetzt aus dem gehärteten Debian 13
+
 ## 0.16.1 (30.12.2026)
 - Große PDFs: Das Auslesen braucht jetzt auch bei 300 dicht beschriebenen Seiten nur rund 100 MB Speicher statt fast 4 GB. Vorher konnte der Extractor schon bei etwa 80 solchen Seiten abstürzen. Es geht auch etwas schneller, und für sehr große Dateien ist bis zu zehn Minuten Zeit statt zwei
 - Eine laufende Auswertung übersteht den Neustart der App bei einem Update: Sie wartet bis zu fünf Minuten, zeigt „probe-ARC startet neu, es geht gleich weiter“ und macht an derselben Stelle weiter. Vorher brach sie mit „Fehler 503“ ab. Große Unterlagen traf das eher, weil ihre Auswertung länger läuft

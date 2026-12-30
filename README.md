@@ -12,9 +12,15 @@ Browser ──► app (FastAPI, :8765) ──► extractor (FastAPI, :8001)   Un
 ## Start
 
 ```bash
+docker login dhi.io         # einmalig, mit kostenlosem Docker-Konto
 cp .env.example .env        # LLM_BASE_URL und LLM_MODEL eintragen
 docker compose up -d --build
 ```
+
+App und Extractor bauen auf [Docker Hardened Images](https://docs.docker.com/dhi/) auf. Sie enthalten weder Shell noch Paketmanager und laufen
+als Benutzer `nonroot` (65532) statt als root. Unter Linux muss dieser Benutzer in `data/` schreiben dürfen, auch nach einem Update von
+einer Version vor 0.17.0: `sudo chown -R 65532:65532 data`. Alternativ in der `.env` `APP_USER` auf den eigenen Benutzer setzen,
+zum Beispiel `1000:1000`. Mit Docker Desktop ist nichts zu tun.
 
 Dann http://localhost:8765 öffnen. Läuft quackflow-F14 auf demselben Rechner, in der `.env` einen anderen `APP_PORT` setzen.
 Das LLM steht in der `.env`: `LLM_BASE_URL`, `LLM_MODEL` und bei Bedarf `LLM_API_KEY` (Ollama, LM Studio, vLLM oder jede andere
@@ -182,7 +188,7 @@ in Python-Pakete fest eingebaute Bibliotheken, etwa PDFium, und Modelle: das des
 ## Kubernetes
 
 Chart: `charts/probe-arc`, Argo CD: `argocd/application.yaml`. GitHub Actions baut die Images bei Push auf `main`, lädt sie zu Docker Hub
-und trägt den Tag in die Values ein. Nötig sind das Repository, die Secrets `DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` und
+und trägt den Tag in die Values ein. Nötig sind das Repository, die Secrets `DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` (gilt auch für die Basis-Images auf `dhi.io`) und
 optional das Kubernetes-Secret `probe-arc-secrets` (`LLM_API_KEY`, `EMBED_API_KEY`, `RERANK_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`). Adresse und Modell stehen in den Values unter `llm`, in der Oberfläche lassen sie sich überschreiben.
 Eine Auswertung schickt viele einzelne Anfragen. Das Zeitlimit der Plattform (HTTPRoute oder Gateway, nicht Teil dieses Charts)
 muss für eine einzelne LLM-Antwort reichen. Sonst bricht das Gateway mit „Fehler 504“ ab, obwohl die App selbst bis zu `llm.timeout` Sekunden wartet.

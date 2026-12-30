@@ -10,6 +10,7 @@ services:
   app:
     build: ./app
     image: ${DOCKERHUB_USER:-probe-arc}/probe-arc-app:${TAG:-latest}
+    user: ${APP_USER:-65532:65532}   # muss in ./data schreiben dürfen, siehe README
     restart: unless-stopped
     depends_on: [extractor]
     ports:
