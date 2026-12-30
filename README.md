@@ -17,7 +17,7 @@ cp .env.example .env        # LLM_BASE_URL und LLM_MODEL eintragen
 docker compose up -d --build
 ```
 
-App und Extractor bauen auf [Docker Hardened Images](https://docs.docker.com/dhi/) auf. Sie enthalten weder Shell noch Paketmanager und laufen
+App und Extractor bauen auf [Docker Hardened Images](https://docs.docker.com/dhi/) auf. Sie enthalten weder Shell noch apt (pip bringt das Basis-Image mit) und laufen
 als Benutzer `nonroot` (65532) statt als root. Unter Linux muss dieser Benutzer in `data/` schreiben dürfen, auch nach einem Update von
 einer Version vor 0.17.0: `sudo chown -R 65532:65532 data`. Alternativ in der `.env` `APP_USER` auf den eigenen Benutzer setzen,
 zum Beispiel `1000:1000`. Mit Docker Desktop ist nichts zu tun.

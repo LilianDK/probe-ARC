@@ -1,5 +1,5 @@
 ## 0.17.0 (30.12.2026)
-- Sicherheit: App und Extractor laufen jetzt auf gehärteten Docker-Images (Docker Hardened Images), wie bei Bloodhound. Sie enthalten keine Shell und keinen Paketmanager und laufen nicht mehr als root
+- Sicherheit: App und Extractor laufen jetzt auf gehärteten Docker-Images (Docker Hardened Images), wie bei Bloodhound. Sie enthalten keine Shell und kein apt (die Paketverwaltung von Debian) und laufen nicht mehr als root. Pythons pip bringt das Basis-Image weiterhin mit
 - Im Cluster ist nichts umzustellen. Wer probe-ARC mit Docker Compose unter Linux betreibt, muss den Ordner `data` einmal für den neuen Benutzer freigeben, die Schritte stehen in der README
 - Zum Selberbauen ist einmal `docker login dhi.io` nötig, mit einem kostenlosen Docker-Konto
 - Python-Pakete der App unverändert. Die Systempakete kommen jetzt aus dem gehärteten Debian 13
