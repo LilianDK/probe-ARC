@@ -11,6 +11,9 @@
   font-size: var(--text-sm);
 }
 .notice.warn { border-left-color: var(--warn); }
+/* Hinweis beim Neustart der App (js/restart.js) */
+.restart-note { position: fixed; left: 50%; bottom: var(--space-5); transform: translateX(-50%); z-index: 50; }
+@media print { .restart-note { display: none; } }
 
 /* ---------- Aufklappbare Abschnitte mit Trennstrich ---------- */
 .acc { padding-top: 0; padding-bottom: 0; }

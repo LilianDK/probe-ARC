@@ -17,7 +17,10 @@ export async function saveFile(t) {
   t.fileError = null;
   try {
     if (t.fileId) await api.saveOpportunity(t.fileId, fileData(t));
-    else t.fileId = (await api.addOpportunity(fileData(t))).id;
+    else {
+      await api.ready();
+      t.fileId = (await api.addOpportunity(fileData(t))).id;
+    }
     await loadMenu();
   } catch (err) {
     t.fileError = `Das Opportunity File konnte nicht gespeichert werden: ${err.message}`;

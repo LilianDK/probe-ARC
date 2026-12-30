@@ -50,3 +50,12 @@ def test_docx_uses_headings_as_location():
 def test_unreadable_files_are_reported():
     assert client.post("/extract", files={"file": ("a.pdf", b"kaputt")}).status_code == 422
     assert client.post("/extract", files={"file": ("a.exe", b"x")}).status_code == 400
+
+
+def test_pdf_pages_are_released(monkeypatch):
+    """Jede Seite belegt über 10 MB, große PDFs sprengten sonst die Speichergrenze."""
+    closed = set()
+    monkeypatch.setattr(extractor.pdfplumber.page.Page, "close", lambda page: closed.add(page.page_number))
+    monkeypatch.setattr(extractor.pdfplumber.pdf.PDF, "close", lambda pdf: None)   # schließt sonst alle Seiten erst ganz am Ende
+    r = client.post("/extract", files={"file": ("a.pdf", pdf_with_comment(b"(x)"))}).json()
+    assert closed == {1} and r["page_count"] == 1

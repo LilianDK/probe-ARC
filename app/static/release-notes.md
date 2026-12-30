@@ -1,3 +1,9 @@
+## 0.16.1 (30.12.2026)
+- Große PDFs: Das Auslesen braucht jetzt auch bei 300 dicht beschriebenen Seiten nur rund 100 MB Speicher statt fast 4 GB. Vorher konnte der Extractor schon bei etwa 80 solchen Seiten abstürzen. Es geht auch etwas schneller, und für sehr große Dateien ist bis zu zehn Minuten Zeit statt zwei
+- Eine laufende Auswertung übersteht den Neustart der App bei einem Update: Sie wartet bis zu fünf Minuten, zeigt „probe-ARC startet neu, es geht gleich weiter“ und macht an derselben Stelle weiter. Vorher brach sie mit „Fehler 503“ ab. Große Unterlagen traf das eher, weil ihre Auswertung länger läuft
+- Was von Hand gespeichert oder neu angelegt wird, wiederholt die App nicht von selbst. Dort steht dann, dass sie gerade neu startet
+- Pakete unverändert
+
 ## 0.16.0 (30.12.2026)
 - Neu: Der Eintrag für spotter-ARC wird jetzt als Datei heruntergeladen und in spotter-ARC unter „Datei aus probe-ARC“ hochgeladen. Das ersetzt die direkte Übertragung, eine Verbindung zwischen den Anwendungen ist nicht mehr nötig. Dafür braucht es spotter-ARC ab 0.10.0
 - Das geht direkt nach der Auswertung und später im Opportunity File. Der Management-Bericht ist wie bisher verlinkt
