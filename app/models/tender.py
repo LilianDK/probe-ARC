@@ -1,10 +1,9 @@
-"""Ausschreibung auswerten: Einstufung, RFx-Anatomie, Bieterfragen, Überblick und Eintrag in spotter-ARC."""
-from datetime import date
+"""Ausschreibung auswerten: Einstufung, RFx-Anatomie, Bieterfragen, Überblick und Angaben für spotter-ARC."""
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from models.common import Amount, Located, Name, Prompt, Verdict, not_blank
+from models.common import Located, Name, Prompt, Verdict, not_blank
 
 
 class Part(BaseModel):
@@ -111,26 +110,3 @@ class OverviewRequest(BaseModel):
     verdict: Verdict
     points: list[Point] = []        # Zusammenfassungen aller Teile
     passages: list[Passage] = []    # Anfang der Unterlagen, dort stehen meist Titel und Auftraggeber
-
-
-class SpotterEntry(BaseModel):
-    """Entspricht TenderIn in spotter-ARC. Status und Phase setzt spotter-ARC selbst (entdeckt, forming)."""
-    title: str = Field(min_length=1, max_length=300)
-    client: str = Field("", max_length=200)
-    source: str = Field("", max_length=200)
-    url: str = Field("", max_length=2000)
-    deadline: date | None = None
-    volume_eur: Amount | None = None
-    notes: str = Field("", max_length=10000)
-
-    @field_validator("title")
-    @classmethod
-    def title_not_blank(cls, v: str) -> str:
-        return not_blank(v, "Bitte einen Titel eintragen.")
-
-    @field_validator("url")
-    @classmethod
-    def only_web_links(cls, v: str) -> str:
-        if v and not v.lower().startswith(("http://", "https://")):
-            raise ValueError("Der Link muss mit http:// oder https:// beginnen.")
-        return v

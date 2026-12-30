@@ -54,7 +54,7 @@ def preview(body: ReportRequest):
 
 @router.post("/api/reports", status_code=201)
 def save(body: ReportRequest):
-    """Bericht ablegen, damit spotter-ARC darauf verlinken kann. Die Oberfläche ruft das erst nach OK auf."""
+    """Bericht ablegen, damit spotter-ARC darauf verlinken kann. Die Oberfläche ruft das beim Herunterladen der Datei auf."""
     path = f"berichte/{reports.save_report(render(body))}.html"
     return {"path": path, "url": f"{config.PUBLIC_URL}/{path}" if config.PUBLIC_URL else None}
 

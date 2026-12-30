@@ -1,4 +1,4 @@
-// Reiter „Überblick“: worum es geht, Management-Bericht und Eintrag in spotter-ARC
+// Reiter „Überblick“: worum es geht, Management-Bericht und Datei für spotter-ARC
 import { errorHtml, esc } from "../dom.js";
 import { VERDICTS } from "../state.js";
 import { fileUrl } from "../menu.js";

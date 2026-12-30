@@ -37,9 +37,6 @@ STEERING_FILE = os.getenv("STEERING_FILE", "../charts/probe-arc/steering.toml")
 DATA_DIR = os.getenv("DATA_DIR", "./data")
 # Adresse dieser App für andere (Link zum Bericht in spotter-ARC). Leer = Adresse, unter der die Oberfläche geöffnet ist
 PUBLIC_URL = os.getenv("PUBLIC_URL", "").rstrip("/")
-# spotter-ARC: Adresse für den Server und (für den Link in der Oberfläche) für den Browser
-SPOTTER_URL = os.getenv("SPOTTER_URL", "").rstrip("/")
-SPOTTER_PUBLIC_URL = os.getenv("SPOTTER_PUBLIC_URL", "").rstrip("/")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
 
 # Langfuse-Tracing (optional; aktiv, sobald Public und Secret Key gesetzt sind)

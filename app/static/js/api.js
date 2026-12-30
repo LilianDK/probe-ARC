@@ -135,7 +135,6 @@ export const api = {
   },
 
   // Ergebnis weitergeben
-  createSpotter: (entry) => post("api/spotter", entry),
   async exportZip(data) {
     const r = await download("api/export", data, (status) => `Export fehlgeschlagen (${status})`);
     const name = (r.headers.get("Content-Disposition") || "").match(/filename="(.+)"/)?.[1] || "rfx-anatomie.zip";
