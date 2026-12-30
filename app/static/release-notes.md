@@ -1,6 +1,19 @@
-## 0.14.2 (24.12.2026)
-- Eine laufende Auswertung übersteht den Neustart der App bei einem Update: Sie wartet bis zu fünf Minuten, zeigt „probe-ARC startet neu, es geht gleich weiter“ und macht an derselben Stelle weiter. Vorher brach sie mit „Fehler 503“ ab
+## 0.15.2 (30.12.2026)
+- Große PDFs: Das Auslesen braucht jetzt auch bei 300 dicht beschriebenen Seiten nur rund 100 MB Speicher statt fast 4 GB. Vorher konnte der Extractor schon bei etwa 80 solchen Seiten abstürzen. Es geht auch etwas schneller, und für sehr große Dateien ist bis zu zehn Minuten Zeit statt zwei
+- Eine laufende Auswertung übersteht den Neustart der App bei einem Update: Sie wartet bis zu fünf Minuten, zeigt „probe-ARC startet neu, es geht gleich weiter“ und macht an derselben Stelle weiter. Vorher brach sie mit „Fehler 503“ ab. Große Unterlagen traf das eher, weil ihre Auswertung länger läuft
 - Was von Hand gespeichert oder neu angelegt wird, wiederholt die App nicht von selbst. Dort steht dann, dass sie gerade neu startet
+- Pakete unverändert
+
+## 0.15.1 (25.12.2026)
+- Gespeicherte Ausschreibungen lassen sich jetzt auch später an spotter-ARC übertragen: Im Opportunity File, das sich über das Menü „Ausschreibungen“ öffnet, gibt es dafür den Abschnitt „spotter-ARC“. Bisher ging das nur direkt nach der Auswertung
+- Wie bisher sind die Angaben vorausgefüllt und änderbar, und angelegt wird erst mit OK. Das geht in beiden Sichten
+- Pakete unverändert
+
+## 0.15.0 (25.12.2026)
+- Neu: Unter „KI-Verbindung“ trägt der Admin Adresse, Modell und API-Key eines Sprachmodells ein. Das gilt sofort und ohne Neustart für alle, auch nach einem Update. „Auf Konfiguration zurücksetzen“ stellt das voreingestellte Modell wieder her
+- Der API-Key wird nach dem Speichern nicht mehr angezeigt und nur an die Adresse geschickt, für die er eingetragen wurde
+- „Fehler 504“ nennt jetzt die Ursache: Das Sprachmodell hat länger gebraucht, als das Gateway vor probe-ARC wartet
+- Modelle, die keine Temperatur annehmen, funktionieren ebenfalls
 - Pakete unverändert
 
 ## 0.14.1 (24.12.2026)

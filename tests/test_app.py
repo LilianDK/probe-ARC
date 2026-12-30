@@ -396,8 +396,7 @@ def test_llm_client_falls_back_to_plain_json_mode(monkeypatch):
         if formats[-1] == "json_schema":
             return httpx.Response(400, json={"error": "unbekannt"})
         return httpx.Response(200, json={"choices": [{"message": {"content": '<think>{"x": 0}</think>```json\n{"a": 1}\n```'}}]})
-    real = httpx.AsyncClient
-    monkeypatch.setattr(llm_client.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handle), **{**kw, "verify": True}))
+    llm_server(monkeypatch, handle)
     assert asyncio.run(llm_client.ask("test", "system", "user", {})) == {"a": 1}
     assert formats == ["json_schema", "json_object"]
 
@@ -411,8 +410,64 @@ def test_anatomy_can_be_changed_and_reset():
     assert client.delete("/api/anatomy").json()[0]["prompt"] != "Neu"
 
 
-def test_llm_connection_comes_only_from_environment():
-    assert client.get("/api/llm-settings").status_code == 404
+def llm_server(monkeypatch, handle):
+    """Alle Aufrufe an ein Sprachmodell gehen an handle."""
+    real = httpx.AsyncClient
+    monkeypatch.setattr(llm_client.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handle), **{**kw, "verify": True}))
+
+
+def test_llm_connection_can_be_changed_and_reset(monkeypatch):
+    calls = []
+
+    def handle(request):
+        calls.append((str(request.url), request.headers.get("authorization"), json.loads(request.content)["model"]))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+    llm_server(monkeypatch, handle)
+    saved = client.put("/api/llm", json={"base_url": " https://ki.example/v1/chat/completions/ ", "model": " gross ", "api_key": " sk-geheim "})
+    assert saved.json() == {"base_url": "https://ki.example/v1", "model": "gross", "has_key": True, "custom": True}
+    asyncio.run(llm_client.ask("t", "s", "u", {}))
+    assert calls == [("https://ki.example/v1/chat/completions", "Bearer sk-geheim", "gross")]
+    assert "sk-geheim" not in client.get("/api/llm").text + repr(llm_client.connection.current())
+    assert settings.LLM_FILE.stat().st_mode & 0o077 == 0
+    assert client.delete("/api/llm").json() == {"base_url": config.LLM_BASE_URL, "model": config.LLM_MODEL, "has_key": False, "custom": False}
+    assert not settings.LLM_FILE.exists()
+
+
+def test_api_key_is_never_sent_to_another_address(monkeypatch):
+    monkeypatch.setattr(config, "LLM_API_KEY", "aus-konfiguration")
+
+    def put(url, key=""):
+        client.put("/api/llm", json={"base_url": url, "model": "m", "api_key": key})
+        return llm_client.connection.current().api_key
+    assert put(config.LLM_BASE_URL) == "aus-konfiguration"
+    assert put("https://fremd.example/v1") == ""
+    assert put("https://a.example/v1", "sk-a") == "sk-a"
+    assert put("https://a.example/v1") == "sk-a"        # gleiche Adresse: bleibt
+    assert put("https://b.example/v1") == ""
+    assert put("https://a.example/v1") == ""            # auch auf dem Rückweg nicht mehr da
+    client.delete("/api/llm")
+
+
+@pytest.mark.parametrize("change", [{"base_url": ""}, {"base_url": "server/v1"}, {"base_url": "file:///etc/passwd"}, {"base_url": "https://a:b@server/v1"},
+                                    {"base_url": "https://server/v1?key=x"}, {"base_url": "https://[x/v1"}, {"model": " "}, {"api_key": "zwei teile"}])
+def test_bad_llm_connection_is_rejected(change):
+    assert client.put("/api/llm", json={"base_url": "https://server/v1", "model": "m", **change}).status_code == 422
+    assert not client.get("/api/llm").json()["custom"]
+
+
+def test_models_without_adjustable_temperature_work(monkeypatch):
+    sent = []
+
+    def handle(request):
+        sent.append("temperature" in json.loads(request.content))
+        if sent[-1]:
+            return httpx.Response(400, json={"error": {"message": "Unsupported value: 'temperature'"}})
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"a": 1}'}}]})
+    llm_server(monkeypatch, handle)
+    assert asyncio.run(llm_client.ask("t", "s", "u", {})) == {"a": 1} and sent == [True, False]
+
+
+def test_llm_file_of_old_versions_is_ignored():
     # Datei früherer Versionen: darf nicht mehr wirken
     (Path(config.DATA_DIR) / "llm.json").write_text('{"base_url": "http://alt/v1", "model": "alt", "api_key": "geheim"}')
     health = client.get("/api/health")

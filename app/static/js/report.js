@@ -26,8 +26,8 @@ export async function openReport(t) {
   }
 }
 
-/** Bericht auf dem Server ablegen und seine Adresse liefern. */
-export async function publishReport(t) {
-  const { path, url } = await api.saveReport(reportData(t));
+/** Bericht auf dem Server ablegen und seine Adresse liefern. data: Angaben wie aus reportData. */
+export async function publishReport(data) {
+  const { path, url } = await api.saveReport(data);
   return url || new URL(path, document.baseURI).href;
 }

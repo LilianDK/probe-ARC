@@ -47,7 +47,8 @@ def _pdf_comments(page, number: int) -> list[dict]:
     """Anmerkungen einer PDF-Seite: Kommentartext und die markierte Stelle. Namen der Verfasser bleiben weg."""
     result = []
     try:
-        annots, words = page.annots, page.extract_words()
+        annots = page.annots
+        words = page.extract_words() if annots else []
     except Exception:  # fehlerhafte Anmerkungen dürfen das Auslesen des Textes nicht verhindern
         return result
     for a in annots:
@@ -62,11 +63,12 @@ def _pdf_comments(page, number: int) -> list[dict]:
 
 
 def _pdf(data: bytes) -> Extracted:
-    comments = []
+    sections, comments = [], []
     with pdfplumber.open(io.BytesIO(data)) as pdf:
         for i, page in enumerate(pdf.pages, 1):
             comments += _pdf_comments(page, i)
-        sections = [{"label": f"Seite {i}", "text": page.extract_text() or ""} for i, page in enumerate(pdf.pages, 1)]
+            sections.append(_section(f"Seite {i}", [page.extract_text() or ""]))
+            page.close()   # sonst bleibt jede Seite mit über 10 MB im Speicher
     return Extracted(sections, comments, len(sections))
 
 

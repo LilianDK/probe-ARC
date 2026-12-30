@@ -11,6 +11,7 @@ import { loadProgress } from "./progress.js";
 import { initRisks } from "./risks.js";
 import { headHtml, sectionsHtml } from "./sections.js";
 import { openSide, showReference, showSource } from "./side.js";
+import { initSpotter } from "./spotter.js";
 import { initWorklist } from "./worklist/index.js";
 
 /** Opportunity File und die Einstellungen des Admins. */
@@ -34,6 +35,7 @@ function show(id, { file, fields, worklist, catalog, riskTemplate }) {
   $("sections").innerHTML = sectionsHtml(t, file.titles, worklist.text);
   $("view-toggle").hidden = false;
   $("side").hidden = false;
+  initSpotter(t, file.cover.title?.text || t.title);
   initCatalog(id, t, catalog, file.answers, chatTender, showReference);
   initRisks(id, riskTemplate.fields, file.risks);
   initWorklist(id, t, file.titles, worklist, file);

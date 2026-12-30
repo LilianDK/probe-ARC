@@ -6,26 +6,26 @@ import httpx
 
 import config
 import tracing
+from llm import connection
 
-HEADERS = {"Authorization": f"Bearer {config.LLM_API_KEY}"} if config.LLM_API_KEY else {}
 
-
-def _client(timeout: float, headers: dict = HEADERS) -> httpx.AsyncClient:
+def _client(timeout: float, headers: dict) -> httpx.AsyncClient:
     return httpx.AsyncClient(timeout=timeout, verify=config.LLM_VERIFY_SSL, headers=headers)
 
 
 async def ask(name: str, system: str, user: str, schema: dict, max_tokens: int = 0) -> dict:
     """Anfrage stellen und das JSON-Objekt aus der Antwort liefern. name: Bezeichnung im Tracing. max_tokens: 0 = keine Grenze."""
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-    payload = {"model": config.LLM_MODEL, "messages": messages, "temperature": config.LLM_TEMPERATURE}
+    server = connection.current()
+    payload = {"model": server.model, "messages": messages, "temperature": config.LLM_TEMPERATURE}
     if max_tokens:
         payload["max_tokens"] = max_tokens
     if config.LLM_JSON_MODE:
         payload["response_format"] = {"type": "json_schema", "json_schema": {"name": "antwort", "strict": True, "schema": schema}}
-    with tracing.observe(name, as_type="generation", model=config.LLM_MODEL,
+    with tracing.observe(name, as_type="generation", model=server.model,
                          model_parameters={"temperature": config.LLM_TEMPERATURE, "json_mode": config.LLM_JSON_MODE},
                          input=tracing.content(messages)) as span:
-        data = await _post(payload)
+        data = await _post(server, payload)
         try:
             content = data["choices"][0]["message"].get("content") or ""
         except (KeyError, IndexError, TypeError, AttributeError):
@@ -36,10 +36,13 @@ async def ask(name: str, system: str, user: str, schema: dict, max_tokens: int =
     return parse_json(content)
 
 
-async def _post(payload: dict):
-    url = f"{config.LLM_BASE_URL}/chat/completions"
-    async with _client(config.LLM_TIMEOUT) as client:
+async def _post(server: connection.Connection, payload: dict):
+    url = f"{server.base_url}/chat/completions"
+    async with _client(config.LLM_TIMEOUT, server.headers) as client:
         resp = await client.post(url, json=payload)
+        if resp.status_code == 400 and "temperature" in resp.text:  # manche Modelle lassen die Temperatur nicht einstellen
+            payload = {key: value for key, value in payload.items() if key != "temperature"}
+            resp = await client.post(url, json=payload)
         if resp.status_code in (400, 422) and config.LLM_JSON_MODE:  # Server kennt kein JSON-Schema: einfacher JSON-Modus
             resp = await client.post(url, json={**payload, "response_format": {"type": "json_object"}})
     resp.raise_for_status()
@@ -70,10 +73,10 @@ def parse_json(content: str) -> dict:
 
 async def check() -> dict:
     """Prüft, ob der KI-Server erreichbar ist und das eingestellte Modell kennt."""
-    status, models = await _models(config.LLM_BASE_URL, HEADERS)
-    result = {"llm_base_url": config.LLM_BASE_URL, "llm_model": config.LLM_MODEL,
-              "llm": status or _known(config.LLM_MODEL, models), "llm_models": models}
-    return result
+    server = connection.current()
+    status, models = await _models(server.base_url, server.headers)
+    return {"llm_base_url": server.base_url, "llm_model": server.model, "llm": status or _known(server.model, models), "llm_models": models,
+            "llm_custom": server.custom}
 
 
 async def check_model(base_url: str, model: str, headers: dict) -> str:

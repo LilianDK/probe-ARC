@@ -3,7 +3,7 @@ import httpx
 
 import config
 
-TIMEOUT = 120
+TIMEOUT = 600   # große PDFs: je nach CPU mehrere Seiten pro Sekunde
 
 
 class ExtractorError(Exception):

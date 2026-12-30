@@ -88,6 +88,34 @@
   <div id="health" class="notice">Status wird geprüft …</div>
 
   <div class="acc panel">
+    <section class="acc-item" data-acc="llm">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="llm-box">
+        <span class="acc-caret">▸</span> KI-Verbindung <span id="llm-state" class="acc-meta label"></span>
+      </button>
+      <div id="llm-box" class="acc-body" hidden>
+        <p class="notice" data-access hidden>Nur Ansicht. Zum Ändern oben rechts zur Admin-Sicht wechseln.</p>
+        <p class="hint">Hier tragen Sie das Sprachmodell ein, das die Unterlagen auswertet und im Chat antwortet. Es braucht eine OpenAI-kompatible Schnittstelle. Die Verbindung gilt sofort für alle Nutzer dieser Installation, auch für eine laufende Auswertung.</p>
+        <p class="hint">Die Texte der Unterlagen gehen an diese Adresse. Bei einem Anbieter im Internet verlassen sie also das eigene Netz.</p>
+        <div class="form-grid">
+          <label for="llm-url">Adresse</label>
+          <input id="llm-url" data-prompt class="input" type="url" maxlength="500" placeholder="https://server/v1" spellcheck="false" title="Meist mit /v1 am Ende">
+          <label for="llm-model">Modell</label>
+          <input id="llm-model" data-prompt class="input" list="llm-models" maxlength="200" placeholder="Name des Modells beim Anbieter" spellcheck="false">
+          <label for="llm-key">API-Key</label>
+          <input id="llm-key" data-prompt class="input" type="password" maxlength="2000" autocomplete="new-password" spellcheck="false">
+        </div>
+        <datalist id="llm-models"></datalist>
+        <p class="hint">Ein gespeicherter API-Key wird nicht mehr angezeigt. Bei einer neuen Adresse muss er neu eingetragen werden.</p>
+        <div id="llm-msg" class="msg" role="status"></div>
+        <div class="panel-foot">
+          <button id="llm-reset" data-admin class="ghost" type="button">Auf Konfiguration zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="llm-cancel" data-close class="ghost" type="button">Abbrechen</button>
+          <button id="llm-save" data-admin class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
     <section class="acc-item" data-acc="criteria">
       <button class="acc-head" type="button" aria-expanded="false" aria-controls="criteria-box">
         <span class="acc-caret">▸</span> Kriterien für RFI und RFP <span id="criteria-state" class="acc-meta label">Standard</span>

@@ -23,8 +23,8 @@ const chatModels = ({ embedding, embed_model, reranker, rerank_model }) =>
 function message(h) {
   if (h.llm === "model_missing") {
     const available = (h.llm_models || []).map(code).join(", ") || "keine";
-    return { warn: true, html: `Das Modell ${code(h.llm_model)} fehlt im LLM-Server. Bitte einmal ${code(`ollama pull ${h.llm_model}`)} ausführen`
-      + ` oder in der Konfiguration ${code("LLM_MODEL")} auf ein vorhandenes Modell setzen. Verfügbar: ${available}.` };
+    return { warn: true, html: `Das Modell ${code(h.llm_model)} fehlt im LLM-Server. Bitte in der Admin-Sicht unter „KI-Verbindung“ ein vorhandenes Modell eintragen`
+      + ` oder, bei Ollama, einmal ${code(`ollama pull ${h.llm_model}`)} ausführen. Verfügbar: ${available}.` };
   }
   if (h.extractor === "ok" && h.llm === "ok") {
     const notes = chatNotes(h.chat);
@@ -32,9 +32,10 @@ function message(h) {
       + notes.map((n) => `<br>${n}`).join("") };
   }
   return { warn: true, html: `Eingeschränkt: Extractor ${esc(h.extractor)} · LLM ${code(h.llm_model)} ${esc(h.llm)}.`
-    + (h.llm === "ok" ? "" : ` Bitte ${code("LLM_BASE_URL")} und ${code("LLM_API_KEY")} in der Konfiguration prüfen.`) };
+    + (h.llm === "ok" ? "" : " Bitte in der Admin-Sicht unter „KI-Verbindung“ Adresse und API-Key prüfen.") };
 }
 
+/** Liefert den Status, null ohne Antwort. */
 export async function checkHealth() {
   const box = $("health");
   try {
@@ -43,8 +44,10 @@ export async function checkHealth() {
     const { warn, html } = message(h);
     box.className = "notice" + (warn ? " warn" : "");
     box.innerHTML = html;
+    return h;
   } catch {
     box.className = "notice warn";
     box.textContent = "Backend nicht erreichbar.";
+    return null;
   }
 }
