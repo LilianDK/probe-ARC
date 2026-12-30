@@ -1,9 +1,9 @@
-// Eintrag in spotter-ARC im Reiter „Überblick“. Formular und Anlegen stehen in spotter-form.js.
+// Datei für spotter-ARC im Reiter „Überblick“. Formular und Download stehen in spotter-form.js.
 import { $ } from "../dom.js";
 import { reportData } from "../report.js";
 import { saveFile } from "../opportunity-file.js";
 import { refs } from "../html.js";
-import { entryHtml, sendEntry } from "../spotter-form.js";
+import { downloadEntry, entryHtml } from "../spotter-form.js";
 
 export function spotterHtml(t) {
   const sources = t.overview.deadline_sources;
@@ -26,6 +26,6 @@ export function initSpotter(current, render) {
   pane.addEventListener("submit", (e) => {
     e.preventDefault();
     const t = current();
-    if (t) sendEntry(e.target, t, t.analysis ? reportData(t) : null, render);
+    if (t) downloadEntry(e.target, t, t.analysis ? reportData(t) : null, render);
   });
 }

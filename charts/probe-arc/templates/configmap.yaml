@@ -9,8 +9,6 @@ data:
   DATA_DIR: /data
   APP_BUILD: {{ .Values.image.tag | quote }}
   PUBLIC_URL: {{ .Values.publicUrl | quote }}
-  SPOTTER_URL: {{ .Values.spotter.baseUrl | quote }}
-  SPOTTER_PUBLIC_URL: {{ .Values.spotter.publicUrl | quote }}
   MAX_UPLOAD_MB: {{ .Values.maxUploadMb | quote }}
   LLM_BASE_URL: {{ .Values.llm.baseUrl | quote }}
   LLM_MODEL: {{ .Values.llm.model | quote }}

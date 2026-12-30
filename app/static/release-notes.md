@@ -1,3 +1,9 @@
+## 0.16.0 (30.12.2026)
+- Neu: Der Eintrag für spotter-ARC wird jetzt als Datei heruntergeladen und in spotter-ARC unter „Datei aus probe-ARC“ hochgeladen. Das ersetzt die direkte Übertragung, eine Verbindung zwischen den Anwendungen ist nicht mehr nötig. Dafür braucht es spotter-ARC ab 0.10.0
+- Das geht direkt nach der Auswertung und später im Opportunity File. Der Management-Bericht ist wie bisher verlinkt
+- Die Einstellungen `SPOTTER_URL` und `spotter.baseUrl` entfallen
+- Pakete unverändert
+
 ## 0.15.1 (25.12.2026)
 - Gespeicherte Ausschreibungen lassen sich jetzt auch später an spotter-ARC übertragen: Im Opportunity File, das sich über das Menü „Ausschreibungen“ öffnet, gibt es dafür den Abschnitt „spotter-ARC“. Bisher ging das nur direkt nach der Auswertung
 - Wie bisher sind die Angaben vorausgefüllt und änderbar, und angelegt wird erst mit OK. Das geht in beiden Sichten
@@ -163,8 +169,8 @@ Alle Funktionen, die in der Anwendung stecken (Stand 0.3.4), so beschrieben, als
 
 ## I. Eintrag in spotter-ARC
 - **I1 Eintrag vorschlagen:** Als Bid-Management möchte ich einen ausgefüllten Vorschlag für spotter-ARC, damit ich nichts abtippe. Fertig, wenn Titel, Auftraggeber, Abgabefrist, Volumen und Notiz vorbelegt sind, soweit bekannt, und sich ändern lassen.
-- **I2 Erst nach OK anlegen:** Als Bid-Management möchte ich den Eintrag selbst freigeben, damit nichts Falsches in spotter-ARC landet. Fertig, wenn ohne Klick auf OK nichts angelegt wird und ein schon vorhandener Titel abgelehnt wird.
-- **I3 Bericht verlinken:** Als Management möchte ich den Bericht aus spotter-ARC öffnen, damit ich ihn nicht suchen muss. Fertig, wenn er beim OK unter einer nicht erratbaren Adresse abgelegt und im Eintrag verlinkt wird.
+- **I2 Als Datei übergeben:** Als Bid-Management möchte ich den geprüften Eintrag als Datei herunterladen und in spotter-ARC hochladen, damit die Übergabe ohne Verbindung zwischen den Anwendungen klappt. Fertig, wenn spotter-ARC die Datei annimmt und einen schon vorhandenen Titel ablehnt.
+- **I3 Bericht verlinken:** Als Management möchte ich den Bericht aus spotter-ARC öffnen, damit ich ihn nicht suchen muss. Fertig, wenn er beim Herunterladen unter einer nicht erratbaren Adresse abgelegt und im Eintrag verlinkt wird.
 
 ## J. Quellen und Dokumente
 - **J1 Zur Textstelle springen:** Als Bid-Management möchte ich von jeder Quelle direkt ins Original springen, damit ich Aussagen schnell prüfe. Fertig, wenn bei PDF die richtige Seite und bei anderen Dateien der Text mit markierter Stelle erscheint.

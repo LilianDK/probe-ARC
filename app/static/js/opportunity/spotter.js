@@ -1,7 +1,7 @@
-// Eintrag in spotter-ARC aus einer gespeicherten Ausschreibung. Formular und Anlegen stehen in spotter-form.js.
+// Datei für spotter-ARC aus einer gespeicherten Ausschreibung. Formular und Download stehen in spotter-form.js.
 import { $ } from "../dom.js";
 import { amount } from "../report.js";
-import { entryHtml, fillEntry, sendEntry, suggestEntry } from "../spotter-form.js";
+import { downloadEntry, entryHtml, fillEntry, suggestEntry } from "../spotter-form.js";
 
 /** Angaben für den Bericht, die geprüften Werte kommen aus dem Formular. null = es gibt keinen Bericht. */
 function reportOf(t, entry) {
@@ -22,7 +22,7 @@ export function initSpotter(t, title) {
   root.addEventListener("input", (e) => { if (e.target.dataset.entry) s.entry[e.target.dataset.entry] = e.target.value; });
   root.addEventListener("submit", (e) => {
     e.preventDefault();
-    sendEntry(e.target, s, reportOf(t, s.entry), render);
+    downloadEntry(e.target, s, reportOf(t, s.entry), render);
   });
   render();
 }

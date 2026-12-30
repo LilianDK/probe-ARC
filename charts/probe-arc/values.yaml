@@ -49,10 +49,6 @@ langfuse:
 existingSecret: probe-arc-secrets
 # Adresse von probe-ARC für andere, für den Link zum Management-Bericht in spotter-ARC
 publicUrl: ""
-# spotter-ARC für den Eintrag nach OK. baseUrl: Adresse im Cluster, publicUrl: Adresse für den Browser. Leer = aus
-spotter:
-  baseUrl: ""
-  publicUrl: ""
 maxUploadMb: "50"
 # Kriterien, Anatomie, Prompts, Legal-Punkte und Berichte werden dauerhaft gespeichert.
 persistence:

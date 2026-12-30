@@ -1,7 +1,6 @@
-// Eintrag in spotter-ARC: Vorschlag, Formular und Anlegen, gleich im Überblick und im Opportunity File.
-// Angelegt wird erst, wenn OK gedrückt wird. s: {entry, spotter, spotterError, sending, reportUrl}
-import { errorHtml, esc, okHtml } from "./dom.js";
-import { api } from "./api.js";
+// Datei für spotter-ARC: Vorschlag, Formular und Download, gleich im Überblick und im Opportunity File.
+// Dort legt „Datei aus probe-ARC“ daraus den Eintrag an. s: {entry, savedAs, spotterError, sending, reportUrl}
+import { errorHtml, esc, okHtml, saveBlob } from "./dom.js";
 import { amount, publishReport } from "./report.js";
 import { hint, label } from "./html.js";
 import { VERDICTS } from "./state.js";
@@ -24,16 +23,13 @@ function localLinkHint(reportUrl) {
     : "";
 }
 
-function createdHtml(s) {
-  const link = /^https?:/.test(s.spotter.url) ? ` <a href="${esc(s.spotter.url)}" target="_blank" rel="noopener">spotter-ARC öffnen</a>` : "";
-  return `${label("Eintrag in spotter-ARC")}<p>${okHtml(`Angelegt: ${s.spotter.title}.`)}${link}</p>${localLinkHint(s.reportUrl)}`;
-}
+const messageHtml = (s) => (s.spotterError ? errorHtml(s.spotterError)
+  : s.savedAs ? `${okHtml(`Heruntergeladen: ${s.savedAs}.`)} Jetzt in spotter-ARC auf „Datei aus probe-ARC“ klicken und sie auswählen.` : "");
 
 /** deadlineSource: HTML mit der Quelle der Abgabefrist, kann leer sein. */
 export function entryHtml(s, deadlineSource = "") {
-  if (s.spotter) return createdHtml(s);
-  return `${label("Eintrag in spotter-ARC")}
-    <p class="hint">Bitte prüfen und bei Bedarf ändern. Angelegt wird der Eintrag erst mit OK, mit Status „Entdeckt“. Dabei wird auch der Management-Bericht abgelegt und verlinkt. Wer den Link kennt, kann ihn ohne Anmeldung öffnen.</p>
+  return `${label("Datei für spotter-ARC")}
+    <p class="hint">Bitte prüfen und bei Bedarf ändern. Die Datei in spotter-ARC unter „Datei aus probe-ARC“ hochladen, dort entsteht daraus der Eintrag. Beim Herunterladen wird auch der Management-Bericht abgelegt und in der Datei verlinkt. Wer den Link kennt, kann ihn ohne Anmeldung öffnen.</p>
     <form novalidate><div class="form-grid">
       ${field("Titel", "title", 'maxlength="300"')}
       ${field("Auftraggeber", "client", 'maxlength="200"')}
@@ -42,37 +38,49 @@ export function entryHtml(s, deadlineSource = "") {
       ${field("Quelle", "source", 'maxlength="200"')}
       ${field("Link", "url", 'type="url" maxlength="2000" placeholder="leer = Link zum Management-Bericht"')}
       <label for="sp-notes">Notiz</label><textarea id="sp-notes" class="input" data-entry="notes" rows="7" maxlength="${MAX_NOTES}"></textarea>
-    </div><div class="msg" data-spotter-msg>${s.spotterError ? errorHtml(s.spotterError) : ""}</div>
-    <div class="panel-foot"><button class="primary" type="submit"${s.sending ? " disabled" : ""}>${s.sending ? "Wird angelegt …" : "OK, in spotter-ARC anlegen"}</button></div></form>`;
+    </div><div class="msg" role="status" data-spotter-msg>${messageHtml(s)}</div>${s.savedAs ? localLinkHint(s.reportUrl) : ""}
+    <div class="panel-foot"><button class="primary" type="submit"${s.sending ? " disabled" : ""}>${s.sending ? "Wird erstellt …" : "Datei für spotter-ARC herunterladen"}</button></div></form>`;
 }
 
 export function fillEntry(root, entry) {
   root.querySelectorAll("[data-entry]").forEach((el) => { el.value = entry?.[el.dataset.entry] ?? ""; });
 }
 
-/** Bericht ablegen und den Eintrag mit Link darauf anlegen. Ein eigener Link bleibt, der Bericht steht dann in der Notiz. */
-async function createEntry(s, report) {
-  const entry = { ...s.entry, deadline: s.entry.deadline || null, volume_eur: amount(s.entry.volume_eur) };
+/** Was spotter-ARC ablehnen würde, gleich hier melden. */
+function check(form, entry) {
+  if (!entry.title.trim()) throw new Error("Bitte einen Titel eintragen.");
+  if (["deadline", "volume_eur"].some((name) => !form.querySelector(`[data-entry="${name}"]`).validity.valid)) throw new Error("Frist oder Volumen ist nicht richtig ausgefüllt.");
+  if (entry.url && !/^https?:\/\//i.test(entry.url)) throw new Error("Der Link muss mit http:// oder https:// beginnen.");
+}
+
+/** Bericht ablegen und den Eintrag mit Link darauf zusammenstellen. Ein eigener Link bleibt, der Bericht steht dann in der Notiz. */
+async function buildEntry(s, report) {
+  const e = s.entry;
+  const entry = { title: e.title.trim().slice(0, 300), client: (e.client || "").slice(0, 200), source: e.source, url: e.url,
+    deadline: e.deadline || null, volume_eur: amount(e.volume_eur), notes: e.notes };
   if (report) {
     s.reportUrl = await publishReport(report);
     if (!entry.url) entry.url = s.reportUrl;
     else entry.notes = `Management-Bericht: ${s.reportUrl}\n${entry.notes}`.slice(0, MAX_NOTES);
   }
-  return { ...(await api.createSpotter(entry)), title: entry.title };
+  return entry;
 }
 
-/** OK gedrückt. report: Angaben für den Bericht oder null, wenn es keinen gibt. */
-export async function sendEntry(form, s, report, render) {
-  if (s.sending || s.spotter) return;
-  if ([...form.elements].some((el) => el.validity.badInput)) {
-    form.querySelector("[data-spotter-msg]").innerHTML = errorHtml("Frist oder Volumen ist nicht richtig ausgefüllt.");
-    return;
-  }
-  s.sending = true;
-  s.spotterError = null;
-  render();
+const fileName = (title) => `${title.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 80) || "ausschreibung"}.spotter.json`;
+
+/** Datei erstellen und im Browser speichern. report: Angaben für den Bericht oder null, wenn es keinen gibt. */
+export async function downloadEntry(form, s, report, render) {
+  if (s.sending) return;
+  s.spotterError = s.savedAs = null;
   try {
-    s.spotter = await createEntry(s, report);
+    check(form, s.entry);
+    s.sending = true;
+    render();
+    const entry = await buildEntry(s, report);
+    const name = fileName(entry.title);
+    // Aufbau wie in spotter-ARC, static/js/import.js
+    saveBlob(new Blob([JSON.stringify({ format: "spotter-arc", version: 1, tender: entry }, null, 2)], { type: "application/json" }), name);
+    s.savedAs = name;
   } catch (err) {
     s.spotterError = err.message;
   }

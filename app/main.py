@@ -15,7 +15,6 @@ Aufbau:
   archive.py           Unterlagen aus ZIP-Archiven holen
   origin.py            Schreibzugriffe fremder Webseiten ablehnen
   extractor_client.py  Aufrufe an den Extractor-Microservice
-  spotter_client.py    Eintrag in spotter-ARC anlegen
   static/              Oberfläche (Aussehen: static/css/theme.css)
 """
 import os
