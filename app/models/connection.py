@@ -9,8 +9,8 @@ from models.common import not_blank
 
 
 class LlmConnection(BaseModel):
-    base_url: Annotated[str, Field(max_length=500)]
-    model: Annotated[str, Field(max_length=200)]
+    base_url: Annotated[str, Field(max_length=500)]  # Adresse des Sprachmodells, z. B. https://server/v1
+    model: Annotated[str, Field(max_length=200)]  # Name des Modells
     api_key: Annotated[str, Field(max_length=2000)] = ""   # leer = bisherigen Schlüssel behalten, wenn die Adresse gleich bleibt
 
     @field_validator("base_url")

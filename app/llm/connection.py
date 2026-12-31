@@ -7,9 +7,9 @@ from storage import settings
 
 @dataclass(frozen=True)
 class Connection:
-    base_url: str
-    model: str
-    api_key: str = field(default="", repr=False)
+    base_url: str  # Adresse des Sprachmodells, z. B. https://server/v1
+    model: str  # Name des Modells
+    api_key: str = field(default="", repr=False)  # Schlüssel für den Zugang, leer = ohne
     custom: bool = False   # in der Oberfläche eingetragen
 
     @property

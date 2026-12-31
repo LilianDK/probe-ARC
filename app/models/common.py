@@ -33,4 +33,4 @@ class Located(BaseModel):
 
 class TextSetting(BaseModel):
     """Kriterien oder Prompt. Leer = Standard."""
-    text: Prompt
+    text: Prompt  # Text der Kriterien oder des Prompts
