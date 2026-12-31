@@ -18,7 +18,7 @@ export const fileUrl = (id) => `opportunity.html?id=${encodeURIComponent(id)}`;
 function rowHtml(f) {
   const facts = [f.client, VERDICTS[f.verdict], f.deadline && `Abgabe ${dateText(f.deadline)}`, `Stand ${dateText(f.saved_at)}`].filter(Boolean);
   const target = f.id === options.current ? ' aria-current="page"' : options.newTab ? ' target="_blank" rel="noopener"' : "";
-  return `<div class="file-row"><a href="${fileUrl(f.id)}"${target}><strong>${esc(f.title)}</strong><span class="sub">${esc(facts.join(" · "))}</span></a>
+  return `<div class="file-row"><a href="${fileUrl(f.id)}"${target}><strong translate="no">${esc(f.title)}</strong><span class="sub">${esc(facts.join(" · "))}</span></a>
     <button class="secondary" type="button" data-remove="${esc(f.id)}" aria-label="${esc(f.title)} löschen">Löschen</button></div>`;
 }
 
@@ -64,6 +64,7 @@ export function initMenu(settings) {
   $("menu").innerHTML = PANEL;
   $("menu-toggle").addEventListener("click", () => setOpen($("menu").hidden));
   $("menu-filter").addEventListener("input", render);
+  document.addEventListener("lang:change", render);   // Datum in der Schreibweise der Sprache
   $("menu-list").addEventListener("click", (e) => {
     const b = e.target.closest("[data-remove]");
     if (!b || !isSure(b, "Mit allen Notizen löschen?")) return;

@@ -4,7 +4,8 @@ from hashlib import sha256
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
-from api.common import dump, read_upload, require_unique
+import translations
+from api.common import Language, dump, read_upload, require_unique
 from catalog import read_catalog
 from models.opportunity import Catalog
 from passages import blocks
@@ -14,9 +15,9 @@ router = APIRouter(prefix="/api/catalog")
 
 
 @router.get("")
-def get_catalog():
+def get_catalog(lang: Language):
     """Fragen, die der Chat zu jeder Ausschreibung beantwortet. reference_key ändert sich mit dem Text des Referenzdokuments."""
-    return [{**q, "reference_key": _reference_key(q)} for q in settings.catalog.load()]
+    return translations.setting("catalog", [{**q, "reference_key": _reference_key(q)} for q in settings.catalog.load()], lang)
 
 
 def _reference_key(question: dict) -> str:
@@ -35,10 +36,11 @@ def get_reference(question_id: str):
 
 
 @router.put("")
-def put_catalog(questions: Catalog):
+def put_catalog(questions: Catalog, lang: Language):
     require_unique((q.question for q in questions), (q.id for q in questions), "Jede Frage darf im Katalog nur einmal vorkommen.")
-    settings.catalog.save(dump(questions))
-    return get_catalog()
+    settings.catalog.save(translations.accept_setting("catalog", dump(questions), lang))
+    translations.worker.wake()
+    return get_catalog(lang)
 
 
 @router.post("/read")

@@ -1,5 +1,5 @@
 // Inhalt des Opportunity Files, geordnet nach dem, was für das Angebot gebraucht wird
-import { count, dateText, esc } from "../dom.js";
+import { asIs, count, dateText, esc } from "../dom.js";
 import { VERDICTS } from "../state.js";
 import { hint, label, points, refs } from "../html.js";
 
@@ -21,7 +21,7 @@ function factsHtml(t) {
     ["Einstufung", VERDICTS[t.verdict] || VERDICTS.unklar],
     ["Auftraggeber", t.client || "nicht erkannt"],
     ["Abgabefrist", t.deadline ? `${dateText(t.deadline)} (${daysLeft(t.deadline)})` : "nicht erkannt"],
-    ["Volumen", t.volume_eur == null ? "nicht genannt" : `${t.volume_eur.toLocaleString("de-DE")} €`],
+    ["Volumen", t.volume_eur == null ? "nicht genannt" : `${t.volume_eur.toLocaleString(Lang.locale)} €`],
   ];
   return `<dl class="facts">${facts.map(([k, v]) => `<div><dt class="label">${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 }
@@ -32,7 +32,7 @@ export function headHtml(t, savedAt) {
 }
 
 // ---------- Bausteine ----------
-export const itemHtml = (t, i) => `${i.label ? `<strong>${esc(i.label)}</strong> ` : ""}${esc(i.text)} ${refs(t, i)}${i.unverified ? ' <span class="no-source">Zahl prüfen</span>' : ""}`;
+export const itemHtml = (t, i) => `${i.label ? `<strong translate="no">${esc(i.label)}</strong> ` : ""}${asIs(i.text)} ${refs(t, i)}${i.unverified ? ' <span class="no-source">Zahl prüfen</span>' : ""}`;
 
 /** Alle Angaben zu einem Bestandteil, gleichlautende einmal. Ohne sie die verdichteten aus dem Bericht. */
 export function all(t, key) {
@@ -58,9 +58,9 @@ function criteria(t) {
   }).join("")}</ul>` : NOTHING;
 }
 
-const riskHtml = (t, c) => `<div class="evidence risk-${c.risk}"><span class="risk">Risiko ${c.risk}</span> <strong>${esc([c.clause, c.topic].filter(Boolean).join(" · "))}</strong>
-  ${c.quote ? `<q>${esc(c.quote)}</q>` : ""}<span class="finding">${esc(c.issue)} ${refs(t, c)}</span>
-  ${c.measure ? `<span class="finding"><strong>Handlungsmöglichkeit:</strong> ${esc(c.measure)}</span>` : ""}
+const riskHtml = (t, c) => `<div class="evidence risk-${c.risk}"><span class="risk">Risiko ${c.risk}</span> <strong translate="no">${esc([c.clause, c.topic].filter(Boolean).join(" · "))}</strong>
+  ${c.quote ? `<q translate="no">${esc(c.quote)}</q>` : ""}<span class="finding">${asIs(c.issue)} ${refs(t, c)}</span>
+  ${c.measure ? `<span class="finding"><strong>Handlungsmöglichkeit:</strong> ${asIs(c.measure)}</span>` : ""}
   ${c.legal ? '<span class="finding">Legal hat Vergleichbares schon beanstandet.</span>' : ""}</div>`;
 
 const contract = (t, titles) => (t.clauses.length ? t.clauses.map((c) => riskHtml(t, c)).join("") : hint("Keine ungünstigen Ziffern gefunden. Das ersetzt keine eigene Durchsicht."))
@@ -71,7 +71,7 @@ const risks = (t) => list(t, all(t, "risiken"));
 const anatomy = (t) => t.parts.map((p) => `<details class="part"><summary>${esc(p.name)}</summary><div class="part-body">
   ${p.error ? hint(esc(p.error)) : points(t, "Zusammenfassung", p.summary) + points(t, "Deutung", p.interpretation) || NOTHING}</div></details>`).join("") || NOTHING;
 
-const documents = (t) => `<ul>${t.documents.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>`;
+const documents = (t) => `<ul>${t.documents.map((d) => `<li translate="no">${esc(d)}</li>`).join("")}</ul>`;
 
 const SECTIONS = [
   ["auftrag", "Auftrag", briefing],

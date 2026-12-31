@@ -1,4 +1,4 @@
-// Release Notes: zeigt release-notes.md in einem Fenster.
+// Release Notes: zeigt release-notes.md in einem Fenster, auf Englisch release-notes.en.md.
 // Unterstützt "## Überschrift", "- Punkt", **fett**, [Text](https://…) und normale Absätze.
 import { $, esc, errorHtml } from "./dom.js";
 
@@ -25,7 +25,7 @@ function render(text) {
 async function open() {
   $("notes").showModal();
   try {
-    const r = await fetch("release-notes.md", { cache: "no-cache" });
+    const r = await fetch(Lang.current === "en" ? "release-notes.en.md" : "release-notes.md", { cache: "no-cache" });
     if (!r.ok) throw new Error();
     $("notes-body").innerHTML = render(await r.text()) || '<p class="hint">Noch keine Einträge.</p>';
   } catch {

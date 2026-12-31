@@ -250,3 +250,11 @@ a.button { display: inline-block; padding: var(--space-2) 14px; border-radius: v
 .sheet small { font-size: .85em; color: #5a6675; }
 .pane .sheet small * { margin-top: 0; font-size: inherit; color: inherit; }
 .pane .sheet .ref { color: #1b5cc0; }
+
+/* ---------- Übersetzungen der Eingaben (js/translations.js) ---------- */
+.translations { margin: 12px 0; font-size: .875rem }
+.translations p { margin: 6px 0 }
+.translations summary { cursor: pointer }
+.tr-log details { margin: 8px 0 0; padding: 8px 12px; border: 1px solid var(--line, currentColor); border-radius: 8px }
+.tr-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+.tr-pair p { white-space: pre-wrap; overflow-wrap: anywhere }

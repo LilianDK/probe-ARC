@@ -21,5 +21,5 @@ export function sheetHtml(title, fields) {
   const places = placed(fields);
   return `<div class="sheet"><div class="sheet-page"><span class="label">Opportunity File</span><strong>${esc(title)}</strong>
     <div class="cover-grid">${fields.map((f, i) => `<div ${places[i]}><span class="label">${esc(f.name) || "Name des Feldes"}</span>
-      <p>${esc(f.text)}</p><small>${f.note}</small></div>`).join("")}</div></div></div>`;
+      <p translate="no">${esc(f.text)}</p><small>${f.note}</small></div>`).join("")}</div></div></div>`;
 }

@@ -1,7 +1,7 @@
 // Gemeinsames der Abschnitte, in denen der Admin etwas ändert: speichern und melden, Listen von Einträgen bearbeiten
 import { $, errorHtml, okHtml } from "../dom.js";
 import { state } from "../state.js";
-import { onOpen, setOpen } from "./accordion.js";
+import { onOpen, setOpen, settled } from "./accordion.js";
 
 /** Aktion mit Speichern ausführen, danach steht das Ergebnis im Meldungsfeld. */
 export async function saving(message, action, done = "Gespeichert.") {
@@ -12,6 +12,8 @@ export async function saving(message, action, done = "Gespeichert.") {
     return;
   }
   $(message).innerHTML = okHtml(done);
+  const section = $(message).closest(".acc-item");
+  if (section) settled(section.dataset.acc);
 }
 
 /** Knöpfe eines Abschnitts verbinden. id: Anfang der Kennungen im HTML, fill: Felder mit dem gespeicherten Stand füllen. */

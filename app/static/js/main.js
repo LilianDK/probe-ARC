@@ -12,6 +12,7 @@ import { initCoverFields, renderCoverState } from "./panels/cover.js";
 import { initWorklistSettings, renderWorklistState } from "./panels/worklist.js";
 import { initCatalog, renderCatalogState } from "./panels/catalog.js";
 import { initRiskTemplate, renderRiskTemplateState } from "./panels/risk-template.js";
+import { initLanguages } from "./panels/languages.js";
 import { initReportPrompts } from "./panels/report-prompts.js";
 import { initUpload } from "./panels/upload.js";
 import { initResults, renderResults } from "./results.js";
@@ -35,6 +36,7 @@ const SETTINGS = { llm: api.getLlm, criteria: api.getCriteria, anatomy: api.getA
 await Promise.all(Object.entries(SETTINGS).map(async ([field, load]) => { state[field] = await load(); }));
 [renderConnectionState, renderCriteriaState, renderAnatomyState, renderLegal, renderChatPromptState, renderCoverState, renderWorklistState, renderCatalogState,
   renderRiskTemplateState].forEach((render) => render());
+initLanguages();
 initAccordion();   // erst nach dem Laden, damit aufgeklappte Abschnitte gefüllt werden
 renderResults();
 checkHealth();
