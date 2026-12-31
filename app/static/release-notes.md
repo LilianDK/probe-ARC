@@ -1,3 +1,7 @@
+## 0.17.1 (30.12.2026)
+- Oben auf jeder Seite steht jetzt der Hinweis, dass probe-ARC ein Prototyp ist und gerade nutzerzentrierte Tests laufen
+- Pakete unverändert
+
 ## 0.17.0 (30.12.2026)
 - Sicherheit: App und Extractor laufen jetzt auf gehärteten Docker-Images (Docker Hardened Images), wie bei Bloodhound. Sie enthalten keine Shell und kein apt (die Paketverwaltung von Debian) und laufen nicht mehr als root. Pythons pip bringt das Basis-Image weiterhin mit
 - Im Cluster ist nichts umzustellen. Wer probe-ARC mit Docker Compose unter Linux betreibt, muss den Ordner `data` einmal für den neuen Benutzer freigeben, die Schritte stehen in der README
