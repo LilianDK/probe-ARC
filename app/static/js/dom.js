@@ -6,6 +6,9 @@ export const $ = (id) => document.getElementById(id);
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+/** Inhalte aus Unterlagen, KI oder Eingaben: Der Umschalter für Englisch lässt sie stehen (lang.js). */
+export const asIs = (s) => `<span translate="no">${esc(s)}</span>`;
+
 /** Base64 aus der API in Bytes umwandeln. */
 export const base64ToBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
@@ -17,7 +20,7 @@ export const okHtml = (text) => `<span class="status-ok">${esc(text)}</span>`;
 export const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /** Datum für die Anzeige, z. B. "24.12.2026". */
-export const dateText = (iso) => new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+export const dateText = (iso) => new Date(iso).toLocaleDateString(Lang.locale, { day: "2-digit", month: "2-digit", year: "numeric" });
 
 /** Der Reihe nach auf Gruppen verteilen, deren Größe zusammen höchstens limit ist. */
 export function split(items, sizeOf, limit) {
@@ -41,7 +44,7 @@ export function isSure(button, question) {
 
 /** Eine Aktion erst beim zweiten Klick ausführen, weil dabei eigene Prompts verloren gehen. Nach vier Sekunden zurück auf Anfang. */
 export function confirmClick(button, action) {
-  const label = button.textContent;
+  const label = Lang.source(button);   // der deutsche Text, auch wenn gerade der englische dasteht
   let timer = null;
   const reset = () => { clearTimeout(timer); timer = null; button.textContent = label; };
   button.addEventListener("click", () => {

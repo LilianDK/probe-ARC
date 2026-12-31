@@ -15,7 +15,7 @@ const NONE = '<span class="null">–</span>';
 function row(t) {
   const r = t.result;
   return `<tr class="${t.id === state.selectedId ? "selected" : ""}" data-id="${t.id}"><td class="id">${t.id}</td>`
-    + `<td class="file"><strong>${esc(t.name)}</strong><span class="sub">${count(t.docs.length, "Dokument", "Dokumente")}</span></td>`
+    + `<td class="file"><strong translate="no">${esc(t.name)}</strong><span class="sub">${count(t.docs.length, "Dokument", "Dokumente")}</span></td>`
     + `<td>${r ? `<span class="verdict ${r.verdict}">${VERDICTS[r.verdict]}</span>` : NONE}</td>`
     + `<td>${r ? `${r.counts.RFI} RFI · ${r.counts.RFP} RFP` : NONE}</td><td>${statusCell(t)}</td></tr>`;
 }

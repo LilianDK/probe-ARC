@@ -1,3 +1,7 @@
+## 0.18.0 (31.12.2026)
+- Neu: Die ganze Anwendung gibt es jetzt auch auf Englisch. Der Knopf „EN“ oder „DE“ oben rechts schaltet die Sprache um, der Browser merkt sich die Wahl. Auswertungen bleiben in der Sprache, in der die KI sie geschrieben hat
+- Pakete unverändert
+
 ## 0.17.2 (31.12.2026)
 - An der Bedienung ändert sich nichts. Im Quellcode steht jetzt an jedem Datenfeld, was es bedeutet. Der Datenkatalog von KIMS-F14 liest das dort aus
 - Pakete unverändert

@@ -1,5 +1,5 @@
 // Fragenkatalog des Admins mit den Antworten zu dieser Ausschreibung, von Hand änderbar
-import { $, errorHtml, esc } from "../dom.js";
+import { asIs, $, errorHtml, esc } from "../dom.js";
 import { api } from "../api.js";
 import { answerOf, fillCatalog, isWaiting } from "../file-questions.js";
 import { hint, label, refs } from "../html.js";
@@ -23,14 +23,14 @@ export function initCatalog(id, t, catalog, answers, chatTender, onReference) {
 
   function originHtml(q) {
     const a = answerOf(q, answers);
-    const changed = a && a.question !== q.question ? `<span class="hint">Die Frage lautete damals: ${esc(a.question)}</span>` : "";
+    const changed = a && a.question !== q.question ? `<span class="hint">Die Frage lautete damals: ${asIs(a.question)}</span>` : "";
     if (!a && isWaiting(q)) return '<span class="no-source">Wartet auf den Text des Referenzdokuments. Der Admin fügt ihn im Fragenkatalog ein.</span>';
     if (!a?.references.length || a.edited) return origin(t, a, "noch nicht beantwortet") + changed;
     const own = a.references.map((r, i) => `<button class="ref" type="button" data-reference="${i}" title="${esc(`Referenzdokument, ${r.location}`)}">[R${i + 1}]</button>`).join("");
     return `<span class="hint">Ausschreibung:</span> ${a.sources.length ? refs(t, a) : '<span class="hint">keine Stelle</span>'} <span class="hint">Referenzdokument:</span> ${own}`;
   }
 
-  const rowHtml = (q, i) => `<div class="qa" data-row="${i}"><label for="qa-${i}">${esc(q.question)}${q.needs_reference ? ` ${MARK}` : ""}</label>
+  const rowHtml = (q, i) => `<div class="qa" data-row="${i}"><label for="qa-${i}">${asIs(q.question)}${q.needs_reference ? ` ${MARK}` : ""}</label>
     <textarea id="qa-${i}" class="input" rows="1" maxlength="5000" placeholder="Antwort">${esc(answerOf(q, answers)?.text)}</textarea>
     <span class="cover-origin">${originHtml(q)}</span></div>`;
 

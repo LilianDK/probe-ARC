@@ -1,7 +1,7 @@
 // Einträge der Arbeitsliste: {section, text, kind, html, origins, sources}, dazu category, check und exportText, wo es passt.
 // section und text kennzeichnen den Eintrag, daran hängen Status und Notiz (progress.js).
 // origins: Quellen (sources) der Kategorien, in die der Eintrag gehört, wichtigste zuerst
-import { esc } from "../../dom.js";
+import { asIs, esc } from "../../dom.js";
 import { passage, place, refs } from "../../html.js";
 import { entriesOf, ownEntries } from "../progress.js";
 import { all, itemHtml } from "../sections.js";
@@ -25,11 +25,11 @@ const itemRow = (t, section, i) => ({ section, text: joined([i.label, i.text], "
 function clauseRow(t, c) {
   const name = joined([c.clause, c.topic], " · ");
   return { section: CLAUSES, text: joined([name, c.issue], ": "), sources: c.sources, origins: partsOf(t, c.sources),
-    html: `<strong>${esc(name)}</strong> ${esc(c.issue)} ${refs(t, c)}` };
+    html: `<strong translate="no">${esc(name)}</strong> ${asIs(c.issue)} ${refs(t, c)}` };
 }
 
 const questionRow = (t, part, q) => ({ section: QUESTIONS, text: q.question, sources: q.sources, origins: [part.id],
-  html: `<strong>${esc(q.question)}</strong> <span class="question-why">${esc(joined([q.topic, q.issue], ": "))} ${refs(t, q)}</span>` });
+  html: `<strong translate="no">${esc(q.question)}</strong> <span class="question-why">${asIs(joined([q.topic, q.issue], ": "))} ${refs(t, q)}</span>` });
 
 /** Alle Einträge aus der Auswertung. Einträge mit Stand aus einer früheren Auswertung stehen am Ende. */
 export function resultRows(t, titles) {
@@ -41,7 +41,7 @@ export function resultRows(t, titles) {
   ].map((r) => ({ ...r, kind: kinds[r.section] }));
   const unique = new Map(rows.map((r) => [`${r.section}|${r.text}`, r]));
   const old = entriesOf([...KINDS, QUESTIONS, CLAUSES]).filter((x) => !unique.has(`${x.section}|${x.text}`))
-    .map((x) => ({ section: x.section, text: x.text, kind: `${kinds[x.section]}, frühere Auswertung`, html: esc(x.text), origins: [`kind:${x.section}`], sources: [] }));
+    .map((x) => ({ section: x.section, text: x.text, kind: `${kinds[x.section]}, frühere Auswertung`, html: asIs(x.text), origins: [`kind:${x.section}`], sources: [] }));
   return [...unique.values(), ...old];
 }
 
@@ -49,7 +49,7 @@ export function resultRows(t, titles) {
 /** Daran hängen Status und Notiz. Gleich wie _check_key in storage/opportunities/worklist.py. */
 export const checkKey = (x) => `${x.category}|${x.document}|${x.whole ? "*" : x.location}`;
 
-const checkHtml = (t, x) => `<strong>${esc(x.whole ? x.document : place(x))}</strong> ${x.sources.length ? refs(t, x) : ""}
+const checkHtml = (t, x) => `<strong translate="no">${esc(x.whole ? x.document : place(x))}</strong> ${x.sources.length ? refs(t, x) : ""}
         <textarea class="input" rows="1" maxlength="5000" data-check placeholder="${CHECK_LABEL}" aria-label="${CHECK_LABEL}">${esc(x.text)}</textarea>`;
 
 /** Dokumente und Stellen in der Reihenfolge der Unterlagen. */

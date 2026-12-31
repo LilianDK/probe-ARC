@@ -17,7 +17,7 @@ function reveal() {
 /** Stelle des Referenzdokuments, das nur zu einer Frage des Fragenkatalogs gehört. */
 export function showReference({ location, text }) {
   openSide("source");
-  $("pane-source").innerHTML = `${label(`Referenzdokument, ${esc(location)}`)}<p class="source-text hit">${esc(text)}</p>${hint("Diese Stelle stammt nicht aus der Ausschreibung.")}`;
+  $("pane-source").innerHTML = `${label(`Referenzdokument, ${esc(location)}`)}<p translate="no" class="source-text hit">${esc(text)}</p>${hint("Diese Stelle stammt nicht aus der Ausschreibung.")}`;
   reveal();
 }
 
@@ -28,7 +28,7 @@ export function showSource(t, number) {
   const near = t.passages.slice(Math.max(0, number - 1 - CONTEXT), number + CONTEXT).filter((p) => p.document === found.document);
   const pane = $("pane-source");
   openSide("source");
-  pane.innerHTML = label(`[${number}] ${esc(place(found))}`) + near.map((p) => `<p class="source-text${p === found ? " hit" : ""}">${esc(p.text)}</p>`).join("");
+  pane.innerHTML = label(`[${number}] ${esc(place(found))}`) + near.map((p) => `<p translate="no" class="source-text${p === found ? " hit" : ""}">${esc(p.text)}</p>`).join("");
   pane.scrollTop = pane.querySelector(".hit").offsetTop - pane.offsetTop - 20;
   reveal();
 }
