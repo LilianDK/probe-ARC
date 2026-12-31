@@ -1,16 +1,20 @@
 """Gemeinsames für alle Schnittstellen: Uploads lesen und Fehler in HTTP-Antworten übersetzen."""
 from collections.abc import Awaitable, Iterable
+from typing import Annotated
 
 import httpx
-from fastapi import HTTPException, UploadFile
+from fastapi import Depends, Header, HTTPException, UploadFile
 from pydantic import BaseModel
 
 import config
 import extractor_client
 import tracing
+from bilingual import language
 from llm.client import error_text
 from passages import blocks, chunk
 
+# Sprache der eingetragenen Texte in Anfrage und Antwort: de oder en, ohne Angabe Deutsch
+Language = Annotated[str, Depends(lambda x_language=Header(None): language(x_language))]
 MAX_BYTES = config.MAX_UPLOAD_MB * 1024 * 1024
 
 

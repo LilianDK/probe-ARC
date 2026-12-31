@@ -12,6 +12,7 @@ Aufbau:
   chunks.py            Unterlagen für die Suche in überlappende Chunks schneiden
   search.py            Chunks zu einer Frage suchen
   catalog.py           Fragenkatalog aus Excel, CSV oder Text lesen
+  translations.py      Eingaben in zwei Sprachen (Regeln: bilingual.py, Ablage: bilingual_texts.py)
   archive.py           Unterlagen aus ZIP-Archiven holen
   origin.py            Schreibzugriffe fremder Webseiten ablehnen
   extractor_client.py  Aufrufe an den Extractor-Microservice
@@ -29,6 +30,7 @@ import config
 import extractor_client
 import steering
 import tracing
+import translations
 from api import catalog, chat, checks, legal, opportunities, processing, reports, settings
 from llm import client as llm_client
 from llm import embeddings, reranker
@@ -45,7 +47,9 @@ BUILD = os.getenv("APP_BUILD", "").strip()
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     remove_old_llm_settings()
+    translations.worker.start()
     yield
+    translations.worker.stop()
     tracing.flush()
 
 

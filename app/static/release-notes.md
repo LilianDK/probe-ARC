@@ -1,3 +1,10 @@
+## 0.19.0 (31.12.2026)
+- Neu: Was Menschen eintragen, gibt es jetzt auf Deutsch und Englisch. Wer einen Text in einer Sprache ändert, überschreibt damit die andere Fassung. Das eigene Sprachmodell übersetzt im Hintergrund und holt nach, was ohne Verbindung liegen bleibt
+- Das gilt im Opportunity File für Deckblatt, Antworten im Fragenkatalog, Risiken, Notizen und Beschreibungen der Prüfliste, dazu für Deckblattfelder, Fragenkatalog, Kategorien und das Template des Risikokatalogs
+- Unter „Übersetzungen“ steht zu jeder Übersetzung Quelle, Richtung, Zeitpunkt, Modell und Version der Anweisung
+- Die KI bekommt Fragen weiterhin genau in dem Wortlaut, den jemand geschrieben hat. Ihre eigenen Texte, Kriterien und Prompts werden nicht übersetzt
+- Pakete unverändert
+
 ## 0.18.0 (31.12.2026)
 - Neu: Die ganze Anwendung gibt es jetzt auch auf Englisch. Der Knopf „EN“ oder „DE“ oben rechts schaltet die Sprache um, der Browser merkt sich die Wahl. Auswertungen bleiben in der Sprache, in der die KI sie geschrieben hat
 - Pakete unverändert

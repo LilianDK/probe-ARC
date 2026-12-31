@@ -1,3 +1,10 @@
+## 0.19.0 (31 December 2026)
+- New: what people enter is now available in German and English. Whoever changes a text in one language overwrites the other version. Your own language model translates in the background and catches up on what is left over without a connection
+- In the opportunity file this applies to the cover sheet, answers in the question catalogue, risks, notes and descriptions in the checklist, and among the settings to cover sheet fields, question catalogue, categories and the risk catalogue template
+- Under “Translations”, every translation is listed with source, direction, time, model and prompt version
+- The AI still receives questions exactly in the wording someone wrote. Its own texts, criteria and prompts are not translated
+- Packages unchanged
+
 ## 0.18.0 (31 December 2026)
 - New: the whole application is now available in English as well. The button “EN” or “DE” at the top right switches the language, and the browser remembers the choice. Evaluations stay in the language in which the AI wrote them
 - Packages unchanged

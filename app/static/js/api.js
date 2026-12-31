@@ -1,11 +1,14 @@
 // Alle Aufrufe an das Backend an einer Stelle
 import { withRestart } from "./restart.js";
 
+/** Sprache, in der die Seite eingetragene Texte geladen hat. In ihr gehen Änderungen zurück, auch wenn inzwischen umgeschaltet wurde. */
+export const texts = { language: Lang.current };
+
 /** repeat: Der Aufruf darf nach einem Neustart der App wiederholt werden, weil er nichts neu anlegt und nichts Neueres überschreibt. */
 async function request(path, options = {}, repeat = !options.method) {
   const { r, body } = await withRestart(async () => {
     let r;
-    try { r = await fetch(path, options); } catch { throw Object.assign(new Error("Backend nicht erreichbar."), { fatal: true }); }
+    try { r = await fetch(path, { ...options, headers: { ...options.headers, "X-Language": texts.language } }); } catch { throw Object.assign(new Error("Backend nicht erreichbar."), { fatal: true }); }
     return { r, body: await r.json().catch(() => ({})) };
   }, repeat);
   // fatal: Backend oder KI-Server fällt aus, weitere Aufrufe haben keinen Sinn
@@ -76,6 +79,10 @@ export const api = {
   // Template des Risikokatalogs
   getRiskTemplate: () => request("api/risk-template"),
   saveRiskTemplate: (fields) => put("api/risk-template", fields),
+
+  // Herkunft der Übersetzungen
+  getSettingTranslations: (name) => request(`api/translations/${name}`),
+  getFileTranslations: (id) => request(opportunityUrl(id, "/translations")),
 
   // Unterlagen
   unzip: (file) => upload("api/unzip", file),

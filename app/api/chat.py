@@ -7,6 +7,7 @@ from llm import chat, retrieval
 from models.chat import ChatIndexRequest, ChatRequest
 from models.common import TextSetting
 from storage import settings
+from translations import original_question
 
 router = APIRouter(prefix="/api/chat")
 
@@ -32,12 +33,12 @@ async def index(body: ChatIndexRequest):
 @router.post("/search")
 async def search(body: ChatRequest):
     """Absätze suchen, die zur Frage passen."""
-    return await run_llm(retrieval.find_passages(body.name, body.question, dump(body.history), dump(body.passages),
+    return await run_llm(retrieval.find_passages(body.name, original_question(body.question), dump(body.history), dump(body.passages),
                                                  dump(body.parts), body.only, body.half))
 
 
 @router.post("/answer")
 async def answer(body: ChatRequest):
     """Frage aus den gefundenen Absätzen beantworten, jede Aussage mit Quellen."""
-    return await run_llm(chat.answer(body.name, body.question, dump(body.history), dump(body.passages),
+    return await run_llm(chat.answer(body.name, original_question(body.question), dump(body.history), dump(body.passages),
                                      settings.chat_prompt.load()))

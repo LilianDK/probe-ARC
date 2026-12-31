@@ -1,7 +1,8 @@
 """Opportunity File: Arbeitsgrundlage für das Angebot, je Ausschreibung eine eigene Seite (static/opportunity.html)."""
 from fastapi import APIRouter, HTTPException, Response
 
-from api.common import dump
+import translations
+from api.common import Language, dump
 from defaults import REPORT_TITLES
 from documents.worklist_xlsx import build
 from models.opportunity import CatalogAnswer, CoverValue, Opportunity, RiskField, RiskValue
@@ -17,9 +18,15 @@ def _split(body: Opportunity) -> tuple[dict, dict]:
     return data, {key: data[key] for key in ("title", "client", "verdict", "deadline")}
 
 
+def _saved(opportunity_id: str, part: str, content, lang: str):
+    """Antwort nach dem Speichern, die Übersetzung läuft im Hintergrund an."""
+    translations.worker.wake()
+    return translations.part(opportunity_id, part, content, lang)
+
+
 @router.get("")
-def get_list():
-    return file.listing()
+def get_list(lang: Language):
+    return [translations.title(x, lang) for x in file.listing()]
 
 
 @router.post("", status_code=201)
@@ -35,8 +42,14 @@ def export_worklist(body: WorklistExport):
 
 
 @router.get("/{opportunity_id}")
-def get_one(opportunity_id: str):
-    return {**file.load(opportunity_id), "titles": REPORT_TITLES}
+def get_one(opportunity_id: str, lang: Language):
+    return {**translations.file(file.load(opportunity_id), lang), "titles": REPORT_TITLES}
+
+
+@router.get("/{opportunity_id}/translations")
+def get_translations(opportunity_id: str):
+    """Herkunft der Übersetzungen: Quelle, Übersetzung, Richtung, Zeit, Modell und Version der Anweisung."""
+    return translations.of_file(opportunity_id)
 
 
 @router.put("/{opportunity_id}")
@@ -47,8 +60,10 @@ def replace(opportunity_id: str, body: Opportunity):
 
 
 @router.put("/{opportunity_id}/progress")
-def put_progress(opportunity_id: str, body: Progress):
+def put_progress(opportunity_id: str, body: Progress, lang: Language):
+    body.note = translations.accept(opportunity_id, body.note, lang)
     worklist.set_progress(opportunity_id, body.model_dump(exclude={"remove"}), body.remove)
+    translations.worker.wake()
     return body
 
 
@@ -58,32 +73,38 @@ def put_category(opportunity_id: str, body: CategoryChoice):
 
 
 @router.put("/{opportunity_id}/checks")
-def put_checks(opportunity_id: str, body: CheckResult):
+def put_checks(opportunity_id: str, body: CheckResult, lang: Language):
     """Vorschläge der KI zu einem Dokument speichern."""
-    return worklist.save_checks(opportunity_id, body.document, body.categories, dump(body.items))
+    return translations.part(opportunity_id, "checks", worklist.save_checks(opportunity_id, body.document, body.categories, dump(body.items)), lang)
 
 
 @router.put("/{opportunity_id}/checks/item")
-def put_check(opportunity_id: str, body: CheckItem):
+def put_check(opportunity_id: str, body: CheckItem, lang: Language):
     """Beschreibung eines Dokuments oder einer Stelle von Hand ändern."""
-    return worklist.edit_check(opportunity_id, body.model_dump())
+    body.text = translations.accept(opportunity_id, body.text.strip(), lang)
+    return _saved(opportunity_id, "checks", worklist.edit_check(opportunity_id, body.model_dump()), lang)
 
 
 @router.get("/{opportunity_id}/cover")
-def get_cover(opportunity_id: str):
-    return file.load(opportunity_id)["cover"]
+def get_cover(opportunity_id: str, lang: Language):
+    return translations.part(opportunity_id, "cover", file.load(opportunity_id)["cover"], lang)
 
 
 @router.put("/{opportunity_id}/cover")
-def put_cover(opportunity_id: str, body: CoverValue):
+def put_cover(opportunity_id: str, body: CoverValue, lang: Language):
     """Einen Wert auf dem Deckblatt speichern. Befüllte Werte überschreiben nichts, was von Hand eingetragen ist."""
-    return values.set_cover(opportunity_id, body.field, body.model_dump(exclude={"field"}))
+    if body.edited:
+        body.text = translations.accept(opportunity_id, body.text, lang)
+    return _saved(opportunity_id, "cover", values.set_cover(opportunity_id, body.field, body.model_dump(exclude={"field"})), lang)
 
 
 @router.put("/{opportunity_id}/answers")
-def put_answer(opportunity_id: str, body: CatalogAnswer):
+def put_answer(opportunity_id: str, body: CatalogAnswer, lang: Language):
     """Antwort auf eine Frage des Katalogs speichern. Antworten der KI überschreiben nichts, was von Hand eingetragen ist."""
-    return values.set_answer(opportunity_id, body.field, body.model_dump(exclude={"field"}))
+    if body.edited:
+        body.text = translations.accept(opportunity_id, body.text, lang)
+    body.question = translations.original_question(body.question)
+    return _saved(opportunity_id, "answers", values.set_answer(opportunity_id, body.field, body.model_dump(exclude={"field"})), lang)
 
 
 @router.post("/{opportunity_id}/risks", status_code=201)
@@ -96,7 +117,7 @@ def add_risk(opportunity_id: str):
 
 
 @router.put("/{opportunity_id}/risks/{risk_id}")
-def put_risk(opportunity_id: str, risk_id: str, body: RiskValue):
+def put_risk(opportunity_id: str, risk_id: str, body: RiskValue, lang: Language):
     """Ein Feld speichern. Alle anderen Werte des Eintrags bleiben, auch die zu Feldern, die nicht mehr im Template stehen."""
     field = next((f for f in settings.risk_template.load() if f["id"] == body.field), None)
     if field is None:
@@ -104,7 +125,10 @@ def put_risk(opportunity_id: str, risk_id: str, body: RiskValue):
     text = body.text.strip()
     if text and not RiskField(**field).accepts(text):
         raise HTTPException(400, f"Der Wert passt nicht zum Feld „{field['name']}“. Wurde das Template geändert, bitte die Seite neu laden.")
-    return risks.set_risk(opportunity_id, risk_id, field["id"], field["name"], text)
+    if field["type"] in ("text", "long"):   # Werte eines Dropdowns, Zahlen und Daten sind in beiden Sprachen gleich
+        text = translations.accept(opportunity_id, text, lang)
+    risk = risks.set_risk(opportunity_id, risk_id, field["id"], field["name"], text)
+    return _saved(opportunity_id, "risks", [risk], lang)[0]
 
 
 @router.delete("/{opportunity_id}/risks/{risk_id}")
@@ -114,6 +138,7 @@ def delete_risk(opportunity_id: str, risk_id: str):
 
 
 @router.delete("/{opportunity_id}")
-def delete(opportunity_id: str):
+def delete(opportunity_id: str, lang: Language):
     file.delete(opportunity_id)
-    return get_list()
+    translations.worker.wake()   # löscht auch die Übersetzungen
+    return get_list(lang)

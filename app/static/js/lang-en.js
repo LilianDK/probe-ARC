@@ -316,6 +316,7 @@ window.LANG_EN = {
   "erreichbar": "reachable",
   "Bitte in der Admin-Sicht unter „KI-Verbindung“ Adresse und API-Key prüfen.": "Please check the address and API key in the admin view under “AI connection”.",
   // Chat
+  "Stellen Sie eine Frage zu den Unterlagen, zum Beispiel: Bis wann muss das Angebot vorliegen? Welche Referenzen werden verlangt? Gibt es eine Obergrenze für die Haftung?": "Ask a question about the documents, for example: By when must the bid be submitted? Which references are required? Is there an upper limit on liability?",
   "Stellen Sie eine Frage zu den Unterlagen, zum Beispiel: Bis wann muss das Angebot vorliegen?": "Ask a question about the documents, for example: By when must the bid be submitted?",
   "Welche Referenzen werden verlangt? Gibt es eine Obergrenze für die Haftung?": "Which references are required? Is there a cap on liability?",
   "Suchen in": "Search in",
@@ -525,6 +526,16 @@ window.LANG_EN = {
   "Bitte einen Titel eintragen.": "Please enter a title.",
   "Frist oder Volumen ist nicht richtig ausgefüllt.": "Deadline or volume is not filled in correctly.",
   "Der Link muss mit http:// oder https:// beginnen.": "The link must start with http:// or https://.",
+  // Übersetzung der Eingaben
+  "Die Texte dieses Formulars sind englisch. Was Sie ändern, wird ins Deutsche übersetzt und ersetzt dort die bisherige Fassung.": "The texts in this form are in English. What you change is translated into German and replaces the previous German version.",
+  "Die Texte dieses Formulars sind deutsch. Was Sie ändern, wird ins Englische übersetzt und ersetzt dort die bisherige Fassung.": "The texts in this form are in German. What you change is translated into English and replaces the previous English version.",
+  "Übersetzungen": "Translations",
+  "Übersetzung ausstehend: 1 Text": "Translation pending: 1 text",
+  "Übersetzung ausstehend: {n} Texte": "Translation pending: {n} texts",
+  "Version der Anweisung": "Prompt version",
+  "Eingegeben von": "Entered by",
+  "Die Eingaben auf dieser Seite stehen noch in der bisherigen Sprache, damit der Chat und offene Formulare erhalten bleiben.": "The entries on this page are still in the previous language so that the chat and open forms are kept.",
+  "Seite neu laden": "Reload page",
   // Meldungen der KI und des Servers
   "KI-Antwort war unbrauchbar: {t}": "AI response was unusable: {t}",
   "KI-Fehler {n}: {a}": "AI error {n}: {a}",

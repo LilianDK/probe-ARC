@@ -36,12 +36,27 @@ The interface is available in German and English, on the main page and in the op
 switch to (“EN” or “DE”). The browser remembers the choice for both pages; without one, the app starts in German. Switching keeps everything that has been typed.
 
 - The switch covers the interface, the messages of the server, numbers, dates and the release notes.
-- Everything the AI wrote (summaries, findings, questions, answers), prompts, notes and custom fields stay as they are. The prompts are German, so evaluations are
+- What people enter is translated in both directions, see below. Everything the AI wrote (summaries, findings, questions, answers) and prompts stay as they are. The prompts are German, so evaluations are
   in German whatever language is selected. Management reports and downloaded files stay in German.
 
 German is the language in the code. The English texts are in `app/static/js/lang-en.js` (German text → English text), and `app/static/js/lang.js`
 applies them to the page. Elements with `translate="no"` are never translated. `tests/test_lang.py` fails if a text of the pages or a message of the
 server has no English version.
+
+### Translation of the entries
+
+In what people enter, German and English have equal rank. Whoever changes a text in one language makes it the source, and the connected LLM overwrites the other version in the background. A translation never starts another one.
+
+- **Opportunity file:** values on the cover sheet and answers in the question catalogue that were entered by hand, text fields of the risk catalogue, notes, and descriptions of the checklist that were edited by hand.
+- **Settings:** names and questions of the cover sheet fields, topics and questions of the question catalogue, names and descriptions of the worklist categories, and field names of the risk catalogue template.
+- **Not translated:** uploaded documents, everything the AI wrote, criteria, anatomy and prompts, reference documents, values of dropdowns, own rows of the worklist (their text identifies them) and the chat, because a delay there would disturb the conversation. Entries of fewer than three words are the same in both languages.
+- **The AI uses the original:** the app stores the wording someone wrote. When the AI answers a question of the cover sheet or the catalogue, it receives this wording, whatever the language of the interface. The translation is only for display.
+- **Without a model:** the text is saved, both languages show the original, and the page says “Übersetzung ausstehend” (translation pending). The app tries again after every save and every 5 minutes. Texts from before this function count as German and are translated the same way.
+- **Check:** an answer that is empty, far too long or short, or that has lost a number is rejected, and the translation stays pending until the next restart or change.
+- **Lineage:** `data/translations.db` records source, translation, direction, time, model and prompt version of every translation. There is no login, so no person is recorded. The pages show the list under “Übersetzungen” (translations), the API under `GET /api/opportunities/{id}/translations` and `GET /api/translations/{cover|catalog|worklist|risks}`. The server log contains direction, model and prompt version, but neither texts nor IDs. If an opportunity file is deleted, its translations are deleted as well.
+- **API:** the header `X-Language: de` or `en` sets the language of these texts in requests and answers, without it German applies.
+
+The rules and the prompt are in `app/bilingual.py`, the storage is in `app/bilingual_texts.py`, and `app/translations.py` connects both to the data of the app.
 
 ## Sequence
 

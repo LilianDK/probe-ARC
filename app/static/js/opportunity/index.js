@@ -1,6 +1,7 @@
 // Eigene Seite eines Opportunity Files: laden und alle Abschnitte verdrahten
 import { $, errorHtml } from "../dom.js";
-import { api } from "../api.js";
+import { api, texts } from "../api.js";
+import { showTranslations } from "../translations.js";
 import { initTheme } from "../appearance.js";
 import { initMenu } from "../menu.js";
 import { initAccess } from "../panels/access.js";
@@ -22,6 +23,29 @@ async function load(id) {
   return { file, fields, worklist, catalog, riskTemplate };
 }
 
+/** Herkunft der Übersetzungen unter den Abschnitten, kurz nach jeder Eingabe neu. */
+function initTranslations(id) {
+  $("sections").insertAdjacentHTML("beforeend", '<div id="file-translations" class="panel" hidden></div>');
+  const load = () => showTranslations($("file-translations"), () => api.getFileTranslations(id));
+  let timer;
+  document.querySelector("main").addEventListener("change", () => { clearTimeout(timer); timer = setTimeout(load, 3000); });
+  load();
+}
+
+/** Nach dem Umschalten die Eingaben in der anderen Sprache holen. Gespeichert ist alles, nur der Chat steht allein auf der Seite. */
+function initLanguage(chatTender) {
+  document.addEventListener("lang:change", () => {
+    $("language-note")?.remove();
+    if (texts.language === Lang.current) return;
+    document.activeElement?.blur();   // speichert, was gerade eingegeben wird
+    const busy = chatTender.chat.length || document.querySelector("[data-new], [data-save]");
+    if (!busy) { setTimeout(() => location.reload(), 600); return; }
+    $("head").insertAdjacentHTML("beforebegin", `<p id="language-note" class="hint">Die Eingaben auf dieser Seite stehen noch in der bisherigen Sprache, damit der Chat und offene Formulare erhalten bleiben.
+      <button class="secondary" type="button">Seite neu laden</button></p>`);
+    $("language-note").querySelector("button").addEventListener("click", () => location.reload());
+  });
+}
+
 /** Dieselbe Ausschreibung in der Form, die der Chat braucht (chat.js). */
 const chatTenderOf = (id, t) => ({ id, name: t.title, passages: t.passages, readable: t.passages.length > 0, chat: [],
   parts: t.parts.map((p) => ({ id: p.id, name: p.name, description: p.description, passages: p.numbers.map((number) => ({ number })) })) });
@@ -39,6 +63,8 @@ function show(id, { file, fields, worklist, catalog, riskTemplate }) {
   initCatalog(id, t, catalog, file.answers, chatTender, showReference);
   initRisks(id, riskTemplate.fields, file.risks);
   initWorklist(id, t, file.titles, worklist, file);
+  initTranslations(id);
+  initLanguage(chatTender);
   mountChat($("pane-chat"), { onSource: (p) => showSource(t, p.number) }).show(chatTender);
   document.querySelector(".tabs").addEventListener("click", (e) => {
     const tab = e.target.closest("[data-side]");

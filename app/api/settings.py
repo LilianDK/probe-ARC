@@ -1,9 +1,12 @@
 """Einstellungen ansehen und ändern: KI-Verbindung, Kriterien, RFx-Anatomie, Felder des Deckblatts, Template des Risikokatalogs und Arbeitsliste."""
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException
 
 import config
 import defaults
-from api.common import dump, require_unique
+import translations
+from api.common import Language, dump, require_unique
 from llm import connection
 from models.common import TextSetting
 from models.connection import LlmConnection
@@ -73,44 +76,53 @@ def reset_anatomy():
 
 
 @router.get("/cover")
-def get_cover_fields():
+def get_cover_fields(lang: Language):
     """Felder auf dem Deckblatt der Opportunity Files."""
-    return settings.load_cover_fields()
+    return translations.setting("cover", settings.load_cover_fields(), lang)
 
 
 @router.put("/cover")
-def put_cover_fields(fields: list[CoverField]):
+def put_cover_fields(fields: list[CoverField], lang: Language):
     _require_unique(fields, "Die Namen der Felder müssen eindeutig sein.")
-    settings.cover_fields.save(dump(fields))
-    return get_cover_fields()
+    settings.cover_fields.save(translations.accept_setting("cover", dump(fields), lang))
+    translations.worker.wake()
+    return get_cover_fields(lang)
 
 
 @router.get("/risk-template")
-def get_risk_template():
+def get_risk_template(lang: Language):
     """Felder des Risikokatalogs in den Opportunity Files."""
-    return {"fields": settings.risk_template.load(), "default": defaults.RISK_TEMPLATE}
+    return {"fields": translations.setting("risks", settings.risk_template.load(), lang), "default": defaults.RISK_TEMPLATE}
 
 
 @router.put("/risk-template")
-def put_risk_template(fields: RiskTemplate):
+def put_risk_template(fields: RiskTemplate, lang: Language):
     """Eine leere Liste setzt auf den Standard zurück. Schon eingetragene Werte bleiben in den Opportunity Files."""
     _require_unique(fields, "Die Namen der Felder im Risikokatalog müssen eindeutig sein.")
-    settings.risk_template.save(dump(fields))
-    return get_risk_template()
+    settings.risk_template.save(translations.accept_setting("risks", dump(fields), lang))
+    translations.worker.wake()
+    return get_risk_template(lang)
 
 
 @router.get("/worklist")
-def get_worklist():
+def get_worklist(lang: Language):
     """Name und Kategorien der Arbeitsliste im Opportunity File."""
-    return {"text": settings.worklist_name.load(), "default": defaults.WORKLIST_NAME, "categories": settings.categories.load(),
+    return {"text": settings.worklist_name.load(), "default": defaults.WORKLIST_NAME, "categories": translations.setting("worklist", settings.categories.load(), lang),
             "default_categories": defaults.WORKLIST_CATEGORIES, "statuses": defaults.STATUSES, "chunk_chars": config.LLM_CHUNK_CHARS}
 
 
 @router.put("/worklist")
-def put_worklist(body: WorklistSettings):
+def put_worklist(body: WorklistSettings, lang: Language):
     """Ein leerer Name oder keine Kategorien setzen jeweils auf den Standard zurück."""
     categories = body.categories or []
     _require_unique(categories, "Die Namen der Kategorien müssen eindeutig sein.")
     settings.worklist_name.save(" ".join(body.text.split()))
-    settings.categories.save(dump(categories))
-    return get_worklist()
+    settings.categories.save(translations.accept_setting("worklist", dump(categories), lang))
+    translations.worker.wake()
+    return get_worklist(lang)
+
+
+@router.get("/translations/{name}")
+def get_translations(name: Literal["cover", "catalog", "worklist", "risks"]):
+    """Herkunft der Übersetzungen einer Vorgabe."""
+    return translations.of_setting(name)
